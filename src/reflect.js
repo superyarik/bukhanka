@@ -4,6 +4,7 @@
  */
 import * as T from 'three';
 import {V,world,clamp,mat} from './asset.js';
+import {rim} from './mirror-width.js';
 
 const eye=V(.47,.167,1.688);
 const up=V(0,0,1);
@@ -24,7 +25,7 @@ function aim(id) {
     const s=id==='L'?1:-1,e=s===1?'.001':'';
     const pivot=V(s*1.038,-.446,1.55);
     return {
-        pivot,surface:pivot.clone(),basis:rot(.06,s*.03,s*.327),
+        pivot:V(s*1.038,-.446,1.434),surface:pivot.clone(),basis:rot(.06,s*.03,s*.327),
         names:['Зеркало'+e,'Кант зеркала'+e,'Отражающая вставка'+e],
         width:.131,height:.239,round:.04,goal:V(1.065*s,4.73,1.327),relief:.0302,optic:s>0?24:14
     };
@@ -54,17 +55,20 @@ class Glass{
         // Recompute the pane position about the mounting point.
         this.source=surface.clone().addScaledVector(V().setFromMatrixColumn(basis,1),relief);
         this.center=this.source.clone();
-        // A small head movement toward the centre aisle clears the passenger
-        // door's A pillar. The right arm pivots at the outer mounting point.
-        this.viewpoint=id==='R'?V(.306,.304,1.68):id==='L'?V(.49,.182,1.69):eye.clone();
+        // The driver leans towards the centre aisle to see through the right-hand quarter glass.
+        // The posts pivot inside their mounting pads. The heads swivel about the lower stud.
+        this.viewpoint=id==='R'?V(.291,.304,1.69):id==='L'?V(.49,.182,1.69):eye.clone();
         this.mount=pivot.clone();
         this.arms=[];
-        if(id==='R'){
-            const h=V(-.883,-.453,1.443);
-            this.arm=mat().makeRotationZ(-38*rad);
-            this.arm.setPosition(h.clone().sub(h.clone().applyMatrix4(this.arm)));
-            this.mount.applyMatrix4(this.arm);
-            this.arms=['Дуга зеркала','Ось зеркала'].map(name=>map.get(name));
+        if(id!=='C'){
+            this.sign=id==='R'?-1:1;
+            this.base=V(.896*this.sign,-.453,1.443);
+            this.swing=id==='L'?26.67911995725736:31.77790658266775;
+            this.arm=mat();
+            this.arms=['Дуга зеркала','Ось зеркала'].map(name=>map.get(name+(id==='L'?'.001':'')));
+            // The compact mobile index omits some vertices that define the outside dimension.
+            this.outer=rim[id].map(p=>V(...p));
+            this.pivotArm(0);
         }
         const inverse=basis.clone().invert();
         let normal;
@@ -96,14 +100,28 @@ class Glass{
         this.bounds=new T.Sphere(V(),.5*Math.hypot(w,h));
         this.test={visible:false,renders:0};
     }
+    pivotArm(extra){
+        const h=this.base;
+        this.arm.makeRotationZ(this.sign*(this.swing-extra)*rad);
+        this.arm.setPosition(h.clone().sub(h.clone().applyMatrix4(this.arm)));
+        this.mount.copy(this.spec.pivot).applyMatrix4(this.arm);
+    }
     set(h,v) {
         this.calibration.set(h,v,0);
+        // Beyond the first five degrees the second joint swings forward as well.
+        // This leaves room for the entire sweep of the opening quarter glass.
+        if(this.arm)this.pivotArm(1.5*Math.max(0,-v-5)+.75*Math.max(0,Math.abs(h)-5));
         const a=this.yaw+h*rad,b=this.tilt+v*rad;
         const n=V(-Math.sin(a)*Math.cos(b),Math.cos(a)*Math.cos(b),Math.sin(b));
         const R=mat().makeBasis(...axes(n)).multiply(this.inverse);
         const p=this.spec.pivot;
         this.delta=R.setPosition(this.mount.clone().sub(p.clone().applyMatrix4(R)));
         this.center.copy(this.source).applyMatrix4(this.delta);
+        if(this.outer){
+            const q=V();
+            this.extent=0;
+            for(const p of this.outer)this.extent=Math.max(this.extent,this.sign*q.copy(p).applyMatrix4(this.delta).x);
+        }
     }
     orient() {
         for(const p of this.parts)p.matrix.premultiply(this.delta);
@@ -158,10 +176,13 @@ class Glass{
 }
 export class RearView {
     constructor(app) {
-        this.a=app;this.id='C';this.decks=null;this.frustum=new T.Frustum();
+        this.rule=document.getElementById('mirrorRule');
+        this.a=app;this.id='C';this.mode='eye';this.decks=null;this.frustum=new T.Frustum();
     }
     get active(){return this.a.ui.panel==='mirrors'}
     get current(){return this.decks?.[this.id]}
+    get span(){return this.decks?Math.round((this.decks.L.extent+this.decks.R.extent)*1000):0}
+    get doorsClosed(){return !['Door_FL','Door_FR'].some(k=>this.a.d[k]||this.a.drive.live[k])}
     get horizontal(){return this.current?.calibration.x||0}
     get vertical(){return this.current?.calibration.y||0}
     prepare(){
@@ -206,8 +227,9 @@ export class RearView {
     }
     enable(s){
         const a=this.a;
-        if(!a.cam.interior||s.only||s.explode||s.slice||s.single!=null||s.located||s.mode||
-           !['driver','cab','dash','mirror'].includes(a.cam.name))return;
+        const outside=this.active&&a.cam.name==='mirror-ext';
+        if(s.only||s.explode||s.slice||s.single!=null||s.located||s.mode)return;
+        if(!outside&&(!a.cam.interior||!['driver','cab','dash','mirror'].includes(a.cam.name)))return;
         this.prepare();
         Object.defineProperty(s,'rearView',{value:this});
     }
@@ -235,26 +257,58 @@ export class RearView {
         for(const mirror of live)mirror.mesh.visible=true;
     }
     hide(){for(const mirror of Object.values(this.decks||{}))mirror.mesh.visible=false}
-    open(id='C'){
+    measure(photo){
+        const {cam,width:w,height:h}=this.a,rule=this.rule;
+        const show=!photo&&!this.a.minimal&&this.active&&this.doorsClosed&&this.mode==='front'&&cam.name==='mirror-ext'&&
+            !cam.flying&&Math.abs(Math.sin(cam.az))<.006&&Math.cos(cam.az)>0&&Math.abs(cam.pitch-Math.PI/2)<.006;
+        if(!show){if(!rule.hidden)rule.hidden=true;return}
+        const [l,t,r,b]=this.a.gutters();
+        const point=(x,z)=>world(V(x,-.38,z)).project(cam.camera);
+        const x1=.5*w*(1+point(-this.decks.R.extent,1.665).x);
+        const x2=.5*w*(1+point(this.decks.L.extent,1.665).x);
+        const y=.5*h*(1-point(0,2.073).y)-22;
+        const drop=.5*h*(1-point(0,1.666).y)-y-16;
+        rule.hidden=x2-x1<111||y<t+9||x1<l+3||x2>w-r-3||drop<4||h-b-t<160;
+        if(rule.hidden)return;
+        const style=rule.style;
+        style.left=Math.round(x1)+'px';style.top=Math.round(y)+'px';style.width=Math.round(x2-x1)+'px';
+        style.setProperty('--drop',Math.round(drop)+'px');
+        const text=this.span.toLocaleString('ru-RU',{useGrouping:'always'})+' мм';
+        if(rule.children[1].textContent!==text)rule.children[1].textContent=text;
+    }
+    open(id='C',mode='eye'){
         const a=this.a;
         a.endTour();a.leaveStudy();a.deselect();a.spin=false;a.hover=null;
         if(a.ui.panel)a.ui.change('');
         a.drive.stopBurst();
         for(const key of ['Door_FL','Door_FR','Cover','Door_Side'])a.d[key]=a.drive.live[key]=0;
         Object.assign(a.d,{cut:'',only:'',slice:0,material:0});
-        this.prepare();this.id=id;
+        this.prepare();this.id=id;this.mode=mode;
         a.ui.drivePage='run';
         a.ui.change('mirrors',false);this.view(id,true);
     }
     leave(){
-        this.a.cam.load('driver',true);
+        this.rule.hidden=true;
+        if(this.mode==='eye')this.a.cam.load('driver',true);else this.a.cam.load('hero',true);
+        this.mode='eye';
+    }
+    setMode(mode){
+        this.mode=mode;
+        this.view(mode!=='eye'&&this.id==='C'?'L':this.id);
     }
     view(id=this.id,instant=false) {
         const a=this.a;
         this.id=id;
+        if(id==='C')this.mode='eye';
         a.deselect();a.spin=false;
-        const m=this.current;
-        a.cam.load('mirror',instant||a.reduced,['Зеркала',m.viewpoint.toArray(),m.center.toArray(),m.spec.optic,true]);
+        const m=this.current,s=m.sign;
+        if(this.mode==='eye'){
+            a.cam.load('mirror',instant||a.reduced,['Зеркала',m.viewpoint.toArray(),m.center.toArray(),m.spec.optic,true]);
+        } else {
+            const spec=this.mode==='front'?['По зеркалам',[0,-10.65,1.18],[0,-.418,1.18],13.97]:
+                ['Опора зеркала',[s*1.578,-.874,1.718],[s*.954,-.373,1.527],29.4];
+            a.cam.load('mirror-ext',instant||a.reduced,spec);
+        }
         a.ui.refresh();a.request();
     }
     fov(h,cw,ch) {

@@ -173,6 +173,11 @@ export class CameraRig {
                     d=dia*h/Math.min(cw,ch)*.5/Math.tan(fov*Math.PI/360);
                 }
             }
+            if(scene==='mirror-ext'&&this.app.mirrors.mode==='front'){
+                const scale=Math.min((cw-18)/2.30,Math.max(98,ch-(ch>=168?48:10))/2.18);
+                d=.5*h/Math.tan(fov*Math.PI/360)/Math.max(36,scale);
+                at.y=1.031+(ch>=168?15:0)/scale;
+            }
             at.add(this.slide);
             span=2*d*this.zoom*Math.tan(fov*Math.PI/360);
             eye.copy(at).addScaledVector(dir,plan?14:d*this.zoom);

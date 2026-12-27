@@ -18,8 +18,11 @@
 | [План девятиместного салона](https://superyarik.github.io/bukhanka/#salon) и [проход между креслами](https://superyarik.github.io/bukhanka/#walk) | S |
 | [Диски и суппорты](https://superyarik.github.io/bukhanka/#brakes), [задние колодки](https://superyarik.github.io/bukhanka/#drum) и [рулевые тяги](https://superyarik.github.io/bukhanka/#steering) | N |
 | [Кардан](https://superyarik.github.io/bukhanka/#shaft) и [шасси](https://superyarik.github.io/bukhanka/#chassis) | Пробел запускает или останавливает движение |
-| [Зеркала](https://superyarik.github.io/bukhanka/#mirrors) и [слалом](https://superyarik.github.io/bukhanka/#slalom) | J и L |
+| [Зеркала из кабины](https://superyarik.github.io/bukhanka/#mirrors), [левая](https://superyarik.github.io/bukhanka/#mirror-left) и [правая сторона](https://superyarik.github.io/bukhanka/#mirror-right), [кронштейн](https://superyarik.github.io/bukhanka/#mirror-mount) и [ширина машины](https://superyarik.github.io/bukhanka/#mirror-width) | J |
+| [Слалом](https://superyarik.github.io/bukhanka/#slalom) | L |
 | [Сечение кузова](https://superyarik.github.io/bukhanka/#P01), [замер колеи](https://superyarik.github.io/bukhanka/#trackF) и поиск деталей | P, M и K |
+
+В разделе «Зеркала» нажмите **Спереди**. Поверните зеркало ползунком и посмотрите, как меняется ширина. Сбросьте поправки с обеих сторон, чтобы получить 2 170 мм. В режиме **Опора** можно открыть форточку и рассмотреть движение кронштейна. [Каталог УАЗ, стр. 14](https://www.uaz.ru/data/uaz/assets/catalogue-uaz-buhanka.pdf#page=14) даёт общую ширину. Углы опор подобраны для этой модели.
 
 ## Фильм и модель
 

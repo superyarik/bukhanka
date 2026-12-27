@@ -137,6 +137,13 @@ input[type=range]::-moz-range-thumb{background:#fff;height:24px;width:32px;borde
 .dataGrid b,.dataGrid small{display:block;font-variant-numeric:tabular-nums}
 .dataGrid b{font-size:1.04rem;line-height:1.39}
 .dataGrid small{font-size:.828rem;color:var(--label-2)}
+#mirrorRule{pointer-events:none;position:absolute;display:flex;align-items:center;justify-content:center;height:23px;transform:translateY(-50%);color:var(--label);filter:drop-shadow(0 1px 2px rgb(0 0 0 / .18))}
+#mirrorRule[hidden]{display:none}
+#mirrorRule i{flex:1;background:var(--label);height:1px;box-shadow:0 0 0 1px var(--glass-bg)}
+#mirrorRule i:before,#mirrorRule i:after{content:'';position:absolute;top:3px;left:-.5px;width:1px;height:17px;background:var(--label);box-shadow:0 0 0 1px var(--glass-bg)}
+#mirrorRule i:after{top:22px;height:var(--drop);background:repeating-linear-gradient(0deg,var(--label) 0 3px,transparent 3px 7px);box-shadow:none;filter:drop-shadow(1px 0 0 var(--glass-bg))}
+#mirrorRule i:last-child:before,#mirrorRule i:last-child:after{left:auto;right:-.5px}
+#mirrorRule b{padding:4px 11px;background:var(--bg);border-radius:8px;font-size:13px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 #marks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .pin {position:absolute;width:44px;height:44px;pointer-events:auto;touch-action:manipulation;transform:translate(-50%,-50%);background:transparent}
 .pin b{width:18px;height:18px;display:block;border-radius:50%;box-shadow:0 0 0 1.5px #14271a66,0 1px 5px #020e0780;

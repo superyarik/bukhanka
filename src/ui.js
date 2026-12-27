@@ -75,7 +75,7 @@ function ruler(k,text,min,max,step=1,unit='') {
 }
 const sites={0:'Студия',1:'Трасса',2:'Дождь',3:'Снег',4:'Бездорожье',5:'Город',6:'Город в дождь',7:'Город в снегу'};
 const choose=(k,text,items)=>'<label class="down"><span>'+text+'</span><select data-select="'+k+'">'+Object.entries(items).map(([v,label])=>'<option value="'+v+'">'+label+'</option>').join('')+'</select></label>';
-const segmented=(name,labels)=>'<div class="seg" role="group" aria-label="'+({motStyle:'Цвет деталей',motRate:'Скорость вращения',caseUnit:'Узел трансмиссии',caseLayer:'Глубина разреза',caseTint:'Условные цвета',caseRate:'Скорость стенда',caseMode:'Режим раздатки',brakeAxle:'Выбор моста',brakeSide:'Сторона по ходу движения',salonView:'Обзор салона',gearPage:'Рычаги',Low_Range:'Передача раздаточной коробки',mirrorSide:'Выбор зеркала',lapRate:'Темп воспроизведения',windSide:'Дверь кабины',studyLevel:'Масштаб осмотра',bodyPage:'Настройки кузова',wear:'Состояние покрытия',material:'Поверхность',cut:'Показать',partsScale:'Степень разборки',partPage:'Устройство машины',slice:'Сторона сечения',lampSet:'Освещение',drivePage:'Трансмиссия и управление'}[name]||'Выбор')+'">'+Object.entries(labels).sort((a,b)=>name==='lapRate'||name==='Low_Range'?+a[0]-b[0]:0).map(([id,label])=>'<button data-choose="'+name+'" data-option="'+id+'">'+label+'</button>').join('')+'</div>';
+const segmented=(name,labels)=>'<div class="seg" role="group" aria-label="'+({motStyle:'Цвет деталей',motRate:'Скорость вращения',caseUnit:'Узел трансмиссии',caseLayer:'Глубина разреза',caseTint:'Условные цвета',caseRate:'Скорость стенда',caseMode:'Режим раздатки',brakeAxle:'Выбор моста',brakeSide:'Сторона по ходу движения',salonView:'Обзор салона',gearPage:'Рычаги',Low_Range:'Передача раздаточной коробки',mirrorSide:'Выбор зеркала',mirrorMode:'Ракурс зеркала',lapRate:'Темп воспроизведения',windSide:'Дверь кабины',studyLevel:'Масштаб осмотра',bodyPage:'Настройки кузова',wear:'Состояние покрытия',material:'Поверхность',cut:'Показать',partsScale:'Степень разборки',partPage:'Устройство машины',slice:'Сторона сечения',lampSet:'Освещение',drivePage:'Трансмиссия и управление'}[name]||'Выбор')+'">'+Object.entries(labels).sort((a,b)=>name==='lapRate'||name==='Low_Range'?+a[0]-b[0]:0).map(([id,label])=>'<button data-choose="'+name+'" data-option="'+id+'">'+label+'</button>').join('')+'</div>';
 const meter=(name,desc,unit='')=>'<div><small>'+desc+'</small><b data-count="'+name+'" data-suffix="'+unit+'">0</b></div>';
 const go=()=>'<button class="main-action" data-toggle="Drive">'+icon('play')+'<span>Поехать</span></button>';
 const sectionsList=(vehicle)=>Object.fromEntries([['','Вся машина'],...Object.entries(vehicle.sections).map(([k,v])=>[k,v.title])]);
@@ -151,7 +151,7 @@ export class UI {
             return ({caseUnit:q.unit,caseMode:q.gear,caseView:q.view,caseLayer:q.layer,caseTint:q.tint?'flow':'metal',caseRate:q.speed,
                 caseBias:q.bias,caseRoll:q.arc,caseAngle:Math.round((q.split-Math.round(q.split))*360)})[k];
         }
-        return ({salonView:a.bench?.salonView,walkAt:Math.round(a.bench?.where*100),brakeAxle:a.bench?.axle,brakeLayer:a.bench?.layer,brakeSide:a.bench?.side,pressure:Math.round(a.bench?.press*100),rotor:Math.round(a.bench?.rev*360),wheelAngle:Math.round(a.bench?.steer),gearPage:a.gears?.view,shift:a.gears?.gear,mirrorSide:a.mirrors?.id,mirrorYaw:a.mirrors?.horizontal,mirrorTilt:a.mirrors?.vertical,lockView:a.locks?.lens,lapRate:a.lap?.rate,lapFrame:Math.round(a.lap?.frame||0)+1,lapCamera:a.lap?.shot,lapRepeat:a.lap?.repeat,windSide:a.winder?.side,windLayer:a.winder?.stage,windView:a.winder?.lens,gauge:a.tape?.mode,pierce:a.tape?.through,studyLevel:a.studyLevel,bodyPage:this.bodyPage,drivePage:this.drivePage,partPage:this.partPage,partsScale:this.d.explode<.002?'whole':this.d.explode<=.684?'groups':'all',lampSet:(this.d.Left?'left':this.d.Right?'right':this.d.Hazards?'all':'off'),
+        return ({salonView:a.bench?.salonView,walkAt:Math.round(a.bench?.where*100),brakeAxle:a.bench?.axle,brakeLayer:a.bench?.layer,brakeSide:a.bench?.side,pressure:Math.round(a.bench?.press*100),rotor:Math.round(a.bench?.rev*360),wheelAngle:Math.round(a.bench?.steer),gearPage:a.gears?.view,shift:a.gears?.gear,mirrorSide:a.mirrors?.id,mirrorMode:a.mirrors?.mode,mirrorYaw:a.mirrors?.horizontal,mirrorTilt:a.mirrors?.vertical,lockView:a.locks?.lens,lapRate:a.lap?.rate,lapFrame:Math.round(a.lap?.frame||0)+1,lapCamera:a.lap?.shot,lapRepeat:a.lap?.repeat,windSide:a.winder?.side,windLayer:a.winder?.stage,windView:a.winder?.lens,gauge:a.tape?.mode,pierce:a.tape?.through,studyLevel:a.studyLevel,bodyPage:this.bodyPage,drivePage:this.drivePage,partPage:this.partPage,partsScale:this.d.explode<.002?'whole':this.d.explode<=.684?'groups':'all',lampSet:(this.d.Left?'left':this.d.Right?'right':this.d.Hazards?'all':'off'),
           dark:a.dark,audio:a.drive.audio.enabled,volume:a.drive.audio.level,spin:a.spin,markers:a.showPoints,tour:!!a.tour,compact:a.small,quality:a.quality,onscreen:a.reduced,
           wear:Math.round(this.d.wear*100),explode:Math.round(this.d.explode*100),Roof:this.d.cut==='roof'})[k]??this.d[k];
     }
@@ -303,11 +303,15 @@ export class UI {
         }
         if(this.panel==='mirrors'){
             t=segmented('mirrorSide',{L:'Левое',C:'В салоне',R:'Правое'})+
+              segmented('mirrorMode',{eye:'Отражение',mount:'Опора',front:'Спереди'})+
               g(ruler('mirrorYaw','Поворот',-12,12,.5,'°'),ruler('mirrorTilt','Наклон',-10,10,.5,'°'))+
               together(btn('mirrorReset','Сбросить','reset'),btn('mirrorFocus','В центр','fit'))+
+              '<div class="dataGrid group"><div><small>По зеркалам</small><b id="mirrorSpan"></b></div><div><small>Без зеркал</small><b>1 940 мм</b></div></div>'+
+              '<div id="mirrorClose" hidden>'+g(link('closeDoors','Закрыть двери','body'))+'</div>'+
+              g(control('VentL','Форточка слева'),control('VentR','Форточка справа'))+
               go()+g(choose('land','Сцена',sites),control('dark','Ночь','moon'))+
               g(control('Door_RR','Правая створка'),control('Door_RL','Левая створка'),control('Cabin','Свет в салоне'),cameraLink('driver','За руль'))+
-              note('Потяните стекло зеркала или сдвиньте ползунок. Откройте задние двери на стоянке и посмотрите, как меняется вид из салона.');
+              note('Потяните зеркало или сдвиньте ползунок. Чтобы рассмотреть кронштейн, выберите «Опора». При больших углах поворачивается и рычаг. Ширина указана для закрытых дверей.');
         }
         if(this.panel==='locks'){
             const pair=a.locks.lens==='pair';
@@ -523,6 +527,11 @@ export class UI {
         }
         if(a.bench.active)a.bench.sync(icon);
         if(this.panel==='locks')a.locks.sync(icon);
+        if(this.panel==='mirrors'&&el('mirrorSpan')){
+            const closed=a.mirrors.doorsClosed;
+            el('mirrorClose').hidden=closed;
+            el('mirrorSpan').textContent=closed?a.mirrors.span.toLocaleString('ru-RU',{useGrouping:'always'})+' мм':'—';
+        }
         if(this.panel==='lap')a.lap.sync(icon);
         const burst=a.drive.burst;
         for(const i of all('[data-field]')){
@@ -601,6 +610,7 @@ export class UI {
             else if(choose==='shift')a.gears.engage(option);
             else if(choose==='Low_Range')a.gears.select('Low_Range',+option);
             else if(choose==='mirrorSide')a.mirrors.view(option);
+            else if(choose==='mirrorMode')a.mirrors.setMode(option);
             else if(choose==='lapRate')a.lap.rate=+option;
             else if(choose==='windSide')a.winder.switchSide(option);
             else if(choose==='studyLevel')a.studyPart(a.study.id,option);

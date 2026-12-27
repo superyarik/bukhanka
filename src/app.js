@@ -89,6 +89,9 @@ class Viewer {
         if(key==='slalom'){this.lap.open();return}
         if(this.lap.active)this.ui.change('');
         if(key==='mirrors'){this.mirrors.open();return}
+        if(key==='mirror-mount'||key==='mirror-width'||key==='mirror-right'||key==='mirror-left'){
+            this.mirrors.open(key==='mirror-right'?'R':'L',key==='mirror-width'?'front':key==='mirror-mount'?'mount':'eye');return
+        }
         const engineViews={'engine-cut':'whole','engine-cycle':'pistons','timing-chain':'face','camshafts':'cams','crankshaft':'crank'};
         if(Object.hasOwn(engineViews,key)){this.bench.open('motor',engineViews[key]);return}
         const cutaways={transfer:'T','front-diff':'F','rear-diff':'R',powertrain:'A'};
@@ -222,6 +225,7 @@ class Viewer {
         const name=this.cam.name;
         if(!photo)this.drive.audio.update(s,dt);
         this.studio.render(this.cam.camera,s,this.cam.interior,name,this.lap.hall);
+        this.mirrors.measure(photo);
         this.clock+=dt;
         this.frames++;
         if(!photo) {
