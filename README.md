@@ -13,6 +13,8 @@
 | [Кабина](https://superyarik.github.io/bukhanka/#cab) и [салон](https://superyarik.github.io/bukhanka/#cabin) | B открывает кабину |
 | [Стеклоподъёмник](https://superyarik.github.io/bukhanka/#winder) и [тяги задних замков](https://superyarik.github.io/bukhanka/#locks) | W и Z |
 | [Рычаги КПП](https://superyarik.github.io/bukhanka/#levers), [капот](https://superyarik.github.io/bukhanka/#hood) и [ремни](https://superyarik.github.io/bukhanka/#belts) | Q открывает рычаги |
+| [План девятиместного салона](https://superyarik.github.io/bukhanka/#salon) и [проход между креслами](https://superyarik.github.io/bukhanka/#walk) | S |
+| [Диски и суппорты](https://superyarik.github.io/bukhanka/#brakes), [задние колодки](https://superyarik.github.io/bukhanka/#drum) и [рулевые тяги](https://superyarik.github.io/bukhanka/#steering) | N |
 | [Кардан](https://superyarik.github.io/bukhanka/#shaft) и [шасси](https://superyarik.github.io/bukhanka/#chassis) | Пробел запускает или останавливает движение |
 | [Зеркала](https://superyarik.github.io/bukhanka/#mirrors) и [слалом](https://superyarik.github.io/bukhanka/#slalom) | J и L |
 | [Сечение кузова](https://superyarik.github.io/bukhanka/#P01), [замер колеи](https://superyarik.github.io/bukhanka/#trackF) и поиск деталей | P, M и K |

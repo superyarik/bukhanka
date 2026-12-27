@@ -4,6 +4,7 @@
  * All frames are expressed at the centre of the pin, not at a mesh centroid.
  */
 import {Matrix4,Quaternion,Vector3} from 'three';
+import spec from './steer.json' with {type:'json'};
 const {sin,cos,hypot,atan2,acos,PI}=Math;
 const v=(...args)=>new Vector3(...args);
 const mat=()=>new Matrix4();
@@ -22,16 +23,17 @@ function joint(parent,axis,toward) {
 }
 function tieRod(frames,s){
     const t=Math.abs(s.Steer||0)*rad;
-    const ax=1.242-.063*cos(t)-.153*sin(t),ay=.153*cos(t)-.063*sin(t);
-    const l=hypot(ax,ay),a=hypot(.153,.063);
-    const outer=atan2(ay,ax)+acos((l*l+a*a-1.116**2)/(2*a*l))-atan2(.153,.063);
+    const {axis,lead,out,tip:[u,w,g],arm:[axr,ayr,azr],pitman:[px,py,pz]}=spec;
+    const ax=2*axis+out*cos(t)+lead*sin(t),ay=out*sin(t)-lead*cos(t);
+    const l=hypot(ax,ay),a=hypot(lead,out);
+    const outer=atan2(ay,ax)-acos((l*l+a*a-(2*(axis+out))**2)/(2*a*l))+atan2(lead,-out);
     const h=(s.Steer||0)<0?-outer:t;
-    const tip=v(.621-.154*cos(h)+.134*sin(h),-.154*sin(h)-.134*cos(h),.014).applyMatrix4(frames.axleF);
-    const d=diff(tip,v(.302,-.535,.388));
-    const k=hypot(.145,.024),distance2=.020**2+.377**2+.005**2;
-    const rotation=atan2(d.y,d.x)-acos((d.lengthSq()+k*k-distance2)/(2*k*hypot(d.x,d.y)))-atan2(.024,.145);
-    const arm=frames.Pitman=mat().makeRotationZ(rotation).setPosition(.302,-.535,.372);
-    frames.Drag_Link=joint(arm.clone().setPosition(offset(arm,v(.145,.024,.016))),y,tip);
+    const tip=v(axis+u*cos(h)-w*sin(h),u*sin(h)+w*cos(h),g).applyMatrix4(frames.axleF);
+    const d=diff(tip,v(px,py,pz+azr));
+    const k=hypot(axr,ayr),distance2=(axis+u-px-axr)**2+(w-py-ayr)**2+(.369+g-pz-azr)**2;
+    const rotation=atan2(d.y,d.x)-acos((d.lengthSq()+k*k-distance2)/(2*k*hypot(d.x,d.y)))-atan2(ayr,axr);
+    const arm=frames.Pitman=mat().makeRotationZ(rotation).setPosition(px,py,pz);
+    frames.Drag_Link=joint(arm.clone().setPosition(offset(arm,v(axr,ayr,azr))),y,tip);
 }
 function shaft(frames,s,key){
     const front=key==='F';
@@ -55,8 +57,9 @@ function shaft(frames,s,key){
 function shocks(frames,key,sign){
     const tag=key+(sign>0?'L':'R');
     const axle=frames['axle'+key];
-    const upper=v(sign*.408,(key==='F'?0:2.30)+.254,.545);
-    const lower=offset(axle,v(sign*.499,.033,-.059));
+    const {shockTop:h,shockFoot:b}=spec;
+    const upper=v(sign*h[0],(key==='F'?0:2.30)+h[1],h[2]);
+    const lower=offset(axle,v(sign*b[0],b[1],b[2]));
     frames['Piston_'+tag]=joint(axle.clone().setPosition(lower),z,upper);
     frames['Damper_'+tag]=joint(mat().setPosition(upper),z,lower);
 }
@@ -64,10 +67,11 @@ function between(source,to,nominal){
     return joint(source,y,to).scale(v(1,diff(to,origin(source)).length()/nominal,1));
 }
 function stabilizers(out,s){
-    const roll=mat().makeRotationX(Math.atan((s.LiftF||0)/256)).setPosition(0,-.286,.331);
+    const {barReach:r,barSaddle:f,barLink,barPivot}=spec;
+    const roll=mat().makeRotationX(Math.atan((s.LiftF||0)*.001/r[1])).setPosition(...barPivot);
     for(const sign of [-1,1]){
-        const a=offset(roll,v(sign*.384,.256,0)),b=offset(out.axleF,v(sign*.385,-.064,.042));
-        out['Stabilizer_Link_'+(sign>0?'L':'R')]=between(roll.clone().setPosition(a),b,.087);
+        const a=offset(roll,v(sign*r[0],r[1],r[2])),b=offset(out.axleF,v(sign*f[0],f[1],f[2]));
+        out['Stabilizer_Link_'+(sign>0?'L':'R')]=between(roll.clone().setPosition(a),b,barLink);
     }
     out.Valve_Rod=between(mat().setPosition(.341,2.123,.421),offset(out.axleR,v(.274,.015,-.002)),.213);
 }

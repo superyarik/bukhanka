@@ -118,6 +118,7 @@ export class Vehicle {
             const item={i,id,name:reName(fullName),fullName,group,section,g,layer,center,radius:Math.hypot(w,d,h)*.5,box,
                 matrix:mat(),extra:id!==i,full,light,ni,nl,visible:true,random:wrap(Math.sin(79.74*i+3.474)*127812.9)};
             item.control=driven.get(i)||partControl(item);
+            item.brake=detail.brakes?.[i];item.seat=detail.salon?.[i];
             item.catalog=detail.codes?.[i]||'';
             item.action=actions.get(i)||actionFor(item);
             item.trim=detail.service[i];
@@ -313,6 +314,7 @@ export class Vehicle {
         for(const p of this.parts){
             let on=true;
             if(s.single!=null)on=p.id===s.single;
+            else if(s.visible)on=s.visible(p,s);
             else if(s.only==='rearPair')on=p.section==='Door_RL'||p.section==='Door_RR'||p.section==='back';
             else if(s.only)on=s.only===p.section;
             else if(s.cut==='chassis')on=running.has(p.section);

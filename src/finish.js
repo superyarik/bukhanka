@@ -418,7 +418,7 @@ export async function makePaint(asset,small,maps) {
         u.weather.value.set(road?(state.land%4===2?1:state.land%4===3?-1:0):0,state.tourTime||0,state.weep||0,state.wipers||0);
         u.ageing.value=wear;
         u.beltPhase.value.set((state.engine||0)*66/1220%1,(state.engine||0)*63/1054%1);
-        const isolate=state.single!=null ? 1 : state.only ? .36 : state.service ? .21 : 0;
+        const isolate=state.single!=null ? 1 : state.only==='brakes' ? .74 : state.only ? .36 : state.service ? .21 : 0;
         u.blown.value=isolate+(1-isolate)*(.57*clamp(explode/.68)+.43*clamp((explode-.68)/.32));
         u.mire.value=road&&state.land===4?(state.mire||0):0;
         u.street.value.set(+(road&&state.land>=5),state.travel||0,state.lateral||0,state.yaw||0);
