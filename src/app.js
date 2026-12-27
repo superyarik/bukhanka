@@ -82,6 +82,10 @@ class Viewer {
         if(!/^[a-zA-Z0-9_-]+$/.test(key))return;
         this.ui.dismiss();
         this.ui.notice('');
+        if(key==='film'||key==='hd'){
+            this.ui.filmSource=key==='film'?'youtube':'mp4';
+            this.action('film');return
+        }
         if(key==='slalom'){this.lap.open();return}
         if(this.lap.active)this.ui.change('');
         if(key==='mirrors'){this.mirrors.open();return}

@@ -86,3 +86,8 @@ assert.ok(screening.includes('href="../'+film+'"'));
 assert.ok(!screening.includes('autoplay=1'));
 assert.ok(read('docs/video/cover.jpg').length>25000);
 console.log('PASS YouTube',clip,'and local Full HD link');
+assert.ok(index.includes('youtube-nocookie.com'));
+assert.ok(index.includes('https://www.youtube.com/iframe_api'));
+assert.ok(index.includes('youtubePlayer')&&index.includes('filmPlayer'));
+assert.ok(readme('README.md').includes('https://superyarik.github.io/bukhanka/#film'));
+console.log('PASS model with YouTube and chaptered MP4 players');

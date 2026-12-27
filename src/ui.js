@@ -1,6 +1,6 @@
 import {lockViews} from './locks.js';
 import {gauges} from './measure.js';
-import {playerHTML,attachFilm} from './film.js';
+import {playerHTML,attachFilm} from './youtube.js';
 import {sheetsHTML,attachBook} from './drawings.js';
 import {
     Ruler,Search,DraftingCompass,CarFront,DoorOpen,Gauge,Lightbulb,Boxes,Brush,Plus,Minus,Scan,Orbit,Volume2,VolumeX,Settings2,
@@ -99,6 +99,7 @@ export class UI {
         el('views').innerHTML=storedCamera.map(shortCam).join('')+'<button class="sceneBtn" data-do="cameras"><i class="moreIcon">'+icon('cams')+'</i><span>Все виды</span></button>';
         this.modal.addEventListener('close',()=>{
             if(this.modal.open)return;
+            this.closeFilm?.();
             const player=el('filmPlayer');
             if(player){player.pause();player.removeAttribute('src');player.load()}
             this.dialog='';
@@ -401,6 +402,7 @@ export class UI {
     }
     showDialog(key){
         const a=this.a,modal=this.modal;
+        this.closeFilm?.();
         this.dialog=key;
         let caption='',body='';
         if(key==='catalog'){

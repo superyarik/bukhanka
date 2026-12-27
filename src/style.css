@@ -705,3 +705,24 @@ dialog::backdrop{background:#0b14164d;backdrop-filter:blur(8px)}
  #viewer.benchOpen #drawerTop{gap:2px;padding-inline:5px}
  #viewer.benchOpen #drawerTop h2{font-size:.925rem}
 }
+
+/* Same gate and chapter row for both sources. */
+#modalHead #filmSource{display:flex;align-items:center;gap:3px;background:var(--bg-2);border-radius:24px;padding:2px}
+#modalHead #filmSource button{border-radius:22px;min-height:44px;width:auto;padding:0 18px;font-size:.95rem;font-weight:576;letter-spacing:-.014em}
+#modalHead #filmSource button[aria-pressed=true]{color:var(--on-accent);background:var(--action-fill)}
+#modal[data-page=film] #youtubePlayer{border:0;display:block;width:100%;aspect-ratio:16/9;border-radius:16px;min-height:200px;max-height:calc(100dvh - 185px);background:#090c0d}
+#modalBody #filmHelp{font-size:.875rem;line-height:1.4;padding:0 6px}
+@media (max-width:785px){
+  #modal[data-page=film] #modalHead{gap:7px}
+  #modalHead #filmSource button{padding:0 12px;font-size:.889rem}
+  #modal[data-page=film] #youtubePlayer{border-radius:12px}
+}
+@media (max-width:565px){#modal[data-page=film] #youtubePlayer{max-height:calc(100dvh - 222px)}}
+@media (max-width:376px){
+  #modal[data-page=film] #modalHead{gap:4px;padding-left:9px}
+  #modalHead #filmSource button{padding:0 9px}
+  #modal[data-page=film] #modalHead h2{font-size:.96rem}
+}
+@media (min-width:566px) and (max-height:480px){
+  #modal[data-page=film] #youtubePlayer{max-height:calc(100dvh - 151px)}
+}

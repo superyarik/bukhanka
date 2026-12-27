@@ -21,7 +21,11 @@
 | [Зеркала](https://superyarik.github.io/bukhanka/#mirrors) и [слалом](https://superyarik.github.io/bukhanka/#slalom) | J и L |
 | [Сечение кузова](https://superyarik.github.io/bukhanka/#P01), [замер колеи](https://superyarik.github.io/bukhanka/#trackF) и поиск деталей | P, M и K |
 
-[Фильм в Full HD](https://superyarik.github.io/bukhanka/Bukhanka.mp4) длится 1 минуту 52 секунды. В проигрывателе модели выберите одну из 15 глав и поставьте видео на паузу. Нажмите **«Открыть в 3D»**, чтобы перейти к сцене или механизму из кадра.
+## Фильм и модель
+
+Нажмите **«Смотреть фильм»** на странице модели или [откройте плеер YouTube вместе с моделью](https://superyarik.github.io/bukhanka/#film). Выберите одну из 15 глав, поставьте видео на паузу и нажмите **«Открыть в 3D»**. Например, на 0:44 вы попадёте в разборку, на 1:39 — в брод.
+
+[Версия MP4 с главами](https://superyarik.github.io/bukhanka/#hd) работает и без доступа к YouTube. Её можно выбрать прямо в окне фильма. [Скачать Full HD](https://superyarik.github.io/bukhanka/Bukhanka.mp4) · 1 мин 52 с.
 
 Звуки автомобиля включаются после первого действия на странице. Динамик вверху отключает звук. Громкость настраивается в меню рядом с динамиком и сохраняется в браузере.
 
