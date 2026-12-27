@@ -35,10 +35,31 @@ for(const [id,n] of [['tri',meta.triangles],['light',meta.mobile]]){
     MeshoptDecoder.decodeIndexBuffer(new Uint8Array(idx.buffer),idx.length,4,data(id));
     for(let i=0;i<idx.length;i++)if(idx[i]>=meta.vertices)throw Error('Missing vertex in '+id);
 }
+const engine=data('motor');
+assert.equal(engine.toString('ascii',0,4),'ZMZ1');
+const start=8+engine.readUInt32LE(4);
+const {instances,nodes,meshes,timing}=JSON.parse(engine.subarray(8,start));
+assert.equal(instances.length,1574);
+assert.equal(Object.keys(nodes).length,215);
+assert.deepEqual(timing.fire,[0,540,180,360]);
+assert.deepEqual(timing.links,[72,92]);
+let tris=0;
+for(const [,n,count,,,offset] of meshes) {
+    const ix=start+offset+10*n;
+    assert.ok(n>0&&n<=65536&&count%3===0);
+    for(let i=ix;i<ix+2*count;i+=2)assert.ok(engine.readUInt16LE(i)<n);
+}
+for(const [mesh,,,node] of instances){
+    assert.ok(Object.hasOwn(nodes,node));
+    tris+=meshes[mesh][2]/3;
+}
+assert.equal(tris,902488);
 const episodes=JSON.parse(read('src/chapters.json')).chapters;
+assert.equal(episodes.length,15);
 assert.equal(episodes[0][0],0);
 for(let i=1;i<episodes.length;i++)assert.ok(episodes[i][0]>episodes[i-1][0]);
 const film=fs.readdirSync('docs').find(x=>x.endsWith('.mp4')&&index.includes(x));
-assert.ok(film&&fs.statSync('docs/'+film).size>500000);
+assert.equal(film,'Bukhanka.mp4');
+assert.ok(fs.statSync('docs/'+film).size>500000);
 assert.ok(!index.includes('[[data:'));
 console.log('PASS',meta.parts.length,'parts,',meta.triangles,'triangles,',meta.mobile,'compact,',meta.sheets.length,'drawings');

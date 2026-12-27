@@ -12,6 +12,7 @@
 | [Разборка и сборка](https://superyarik.github.io/bukhanka/#exploded) | X |
 | [Кабина](https://superyarik.github.io/bukhanka/#cab) и [салон](https://superyarik.github.io/bukhanka/#cabin) | B открывает кабину |
 | [Стеклоподъёмник](https://superyarik.github.io/bukhanka/#winder) и [тяги задних замков](https://superyarik.github.io/bukhanka/#locks) | W и Z |
+| [Двигатель](https://superyarik.github.io/bukhanka/#engine-cut), [ход поршней](https://superyarik.github.io/bukhanka/#engine-cycle), [цепи](https://superyarik.github.io/bukhanka/#timing-chain), [клапаны](https://superyarik.github.io/bukhanka/#camshafts) и [коленвал](https://superyarik.github.io/bukhanka/#crankshaft) | E открывает разрез |
 | [Раздаточная коробка](https://superyarik.github.io/bukhanka/#transfer), [передний](https://superyarik.github.io/bukhanka/#front-diff) и [задний мост](https://superyarik.github.io/bukhanka/#rear-diff), [вся трансмиссия](https://superyarik.github.io/bukhanka/#powertrain) | U открывает стенд |
 | [Рычаги КПП](https://superyarik.github.io/bukhanka/#levers), [капот](https://superyarik.github.io/bukhanka/#hood) и [ремни](https://superyarik.github.io/bukhanka/#belts) | Q открывает рычаги |
 | [План девятиместного салона](https://superyarik.github.io/bukhanka/#salon) и [проход между креслами](https://superyarik.github.io/bukhanka/#walk) | S |
@@ -20,7 +21,15 @@
 | [Зеркала](https://superyarik.github.io/bukhanka/#mirrors) и [слалом](https://superyarik.github.io/bukhanka/#slalom) | J и L |
 | [Сечение кузова](https://superyarik.github.io/bukhanka/#P01), [замер колеи](https://superyarik.github.io/bukhanka/#trackF) и поиск деталей | P, M и K |
 
-В фильме можно поставить воспроизведение на паузу и перейти в соответствующий ракурс кнопкой **«Открыть в 3D»**. Пока доступен первый фрагмент продолжительностью 56 секунд. Звуки автомобиля включаются после первого действия на странице. Динамик вверху отключает звук. Громкость настраивается в меню рядом с динамиком и сохраняется в браузере.
+[Фильм в Full HD](https://superyarik.github.io/bukhanka/Bukhanka.mp4) длится 1 минуту 52 секунды. В проигрывателе модели выберите одну из 15 глав и поставьте видео на паузу. Нажмите **«Открыть в 3D»**, чтобы перейти к сцене или механизму из кадра.
+
+Звуки автомобиля включаются после первого действия на странице. Динамик вверху отключает звук. Громкость настраивается в меню рядом с динамиком и сохраняется в браузере.
+
+## Двигатель в разрезе
+
+Откройте **Ход → Двигатель в разрезе**. Для изучения четырёхтактного цикла выберите цилиндр. Дважды коснитесь поршня или шатуна, чтобы следовать за ним. Угол можно менять с шагом в 1°. Кнопка «Такт» переводит следующий поршень в верхнюю мёртвую точку в порядке работы 1–3–4–2. На телефоне панель сворачивается движением вниз за заголовок.
+
+На отдельном стенде с 11 ракурсами показана реконструкция ЗМЗ‑40911. Схема двухступенчатого привода, фазы, размеры цилиндров и ход поршней опираются на [руководство ЗМЗ 2023 года](https://uazbuka.ru/lib/zmz_eng/ZMZ40911%2809%29-2023.pdf). Контуры деталей, профили кулачков и сечения блока восстановлены приближённо. Вращение замедлено, звук воспроизводится в обычном темпе.
 
 ## Шестерни в разрезе
 

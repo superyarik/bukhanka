@@ -263,8 +263,8 @@ export class Foley {
     engine(state,dt){
         const {cam,d,drive,lap}=this.app,c=drive.clocks;
         const runningLap=lap.active&&lap.running,still=lap.active&&!lap.running;
-        const gear=state.caseStudy;
-        const playing=lap.active?runningLap:gear?gear.playing:!!d.Motor;
+        const motor=state.motorStudy,gear=state.caseStudy;
+        const playing=lap.active?runningLap:motor?motor.playing:gear?gear.playing:!!d.Motor;
         const speed=still?0:abs(state.kmh||0),rpm=playing?clip(abs(state.rpm||781),670,4550):0;
         const pan=this.pan(.057,.12),back=this.pan(.52,3.21);
         const camera=cam.name,inside=cam.interior||camera==='driver'||camera==='cab';
@@ -281,8 +281,8 @@ export class Foley {
         const cutoff=15800-12400*shelter;
         if(this.filter!==cutoff){ramp(this.outdoor.frequency,cutoff,now,.11);this.filter=cutoff}
         const load=clip(.94*(state.Throttle||0)+.16*clip((speed-(this.previous.speed||0))/Math.max(.01,dt)*.05));
-        const crank=playing?(runningLap||gear?1:curve((c.run-.31)/.62)):0;
-        const amp=crank*(gear?.52:1)*(slowed?.78:1);
+        const crank=playing?(runningLap||gear||motor?1:curve((c.run-.31)/.62)):0;
+        const amp=crank*(motor?.667:gear?.52:1)*(slowed?.78:1);
         const driveSound=amp*(close?1.31:under?.737:.94)*(inside?.794+bonnet*.38:1);
         const exhaust=amp*(camera==='rear'?1.31:inside?.526:under?.969:.85);
         const idle=curve((rpm-898)/620),power=curve((rpm-1840)/762);
@@ -299,7 +299,7 @@ export class Foley {
         const k=speed*mesh*(gear?12.4:1),box=clip(k/7),gearGain=gear?.276:under?.123:inside?.065:.037;
         this.loop('box',box*gearGain*(1+.43*(state.Low_Range||0)),scale*clip(.296+k/55,.236,1.598),this.pan(0,1.245));
         this.loop('reverse',box*(reverse?.082:0),scale*(.264+k*.029),this.pan(0,1.245));
-        this.loop('roller',gear?.146*box:under?.059*box:0,scale*(.56+.019*k),this.pan(-.17,.862));
+        this.loop('roller',motor?.166*crank:gear?.146*box:under?.059*box:0,motor?.64+rpm/5000:scale*(.56+.019*k),this.pan(-.17,.862));
         const surface=gear?0:state.land||0,wet=surface%4===2,snow=surface%4===3,trail=surface===4;
         const contact=gear?0:curve(k/24)*.54+.46*clip(k/69);
         const roll=contact*(camera==='wheel'?1.77:camera==='headlight'?1.28:1)*(1-.333*shelter);
@@ -446,6 +446,13 @@ export class Foley {
         if(s.gear!==p.gear&&s.run&&s.gear&&p.gear&&s.reverse===p.reverse){
             hit('pedal',.288,1.05,dash);
             hit(s.gear%2?'gear':'gear2',.625,s.gear>p.gear?1.035+.062*s.gear:1.026,this.pan(.356,-.32),false,.074);
+        }
+        if(s.motorStudy&&p.motorStudy){
+            const q=s.motorStudy,last=p.motorStudy;
+            if(q.playing&&!last.playing)hit('starter',.25,1.3,0,false);
+            if(!q.playing&&q.phase!==last.phase)this.loop('roller',.193,.71,0,false,'hand',146);
+            if(q.playing&&Math.floor(q.phase/180)>Math.floor(last.phase/180))
+                hit('stroke',.161,1.15+q.rpm/8700,.09);
         }
         if(s.caseStudy&&p.caseStudy&&!s.caseStudy.playing&&(s.caseStudy.phase!==p.caseStudy.phase||s.caseStudy.diff!==p.caseStudy.diff))
             this.loop('roller',.248,.81,0,false,'hand',172);

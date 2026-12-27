@@ -127,7 +127,7 @@ export class CameraRig {
         const plan=['roof','bottom'].includes(scene)||((!s.land||s.slice)&&['left','right','front'].includes(scene));
         const cam=this.camera=plan?this.plan:this.lens;
         const [left,top,right,bottom]=whole?[0,0,0,0]:this.app.gutters();
-        const bench=s.only==='salon'||s.only==='brakes'||s.only==='transfer';
+        const bench=s.only==='salon'||s.only==='brakes'||s.only==='transfer'||s.only==='motor';
         const cw=Math.max(w*.323,w-left-right),ch=Math.max(bench?83:h*.31,h-top-bottom);
         if(s.only==='salon'&&this.pitch<.001)this.az=cw>ch?Math.PI*.5:Math.PI;
         const offsetX=(left-right)*.5-(!whole&&!this.app.narrow&&scene==='hero'?Math.min(w*.0213,30):0),offsetY=(top-bottom)*.5;
@@ -164,8 +164,8 @@ export class CameraRig {
                     at.copy(world(V(-.2,1.38,1.09)));
                     const size=cw>ch?Math.max(4.73/cw,2.38/ch):Math.max(2.38/cw,4.73/ch);
                     d=size*h*.5/Math.tan(fov*Math.PI/360);
-                }else if(s.only==='transfer'){
-                    const dia=s.caseStudy.diameter;
+                }else if(s.only==='transfer'||s.only==='motor'){
+                    const dia=s.only==='motor'?s.motorStudy.diameter:s.caseStudy.diameter;
                     d=dia*h/Math.min(cw,ch)*.5/Math.tan(fov*Math.PI/360);
                 }else if(s.only==='brakes'){
                     if(s.layer==='pistons')at.copy(world(V(s.corner==='FL'?.664:-.664,.117,.367)));
@@ -178,6 +178,9 @@ export class CameraRig {
             eye.copy(at).addScaledVector(dir,plan?14:d*this.zoom);
             cam.near=s.single!=null?clamp(.05*eye.distanceTo(at),.00003,.007):clamp(eye.distanceTo(at)-3.588,.007,.41);
             if(s.explode||s.only)cam.near=bench?.001:.066;
+            // Keep the 0.1 mm graphite coating distinct from the machined skirt
+            // also on displays with a 16-bit depth buffer.
+            if(s.motorStudy)cam.near=clamp(eye.distanceTo(at)*.14,.001,.278);
         }
         if(cabin)cam.near=.005;
         cam.position.copy(eye);cam.lookAt(at);
@@ -191,7 +194,7 @@ export class CameraRig {
             cam.near=s.single!=null?.00003:.006;
             if(k===1)this.flying=null;
         }
-        cam.far=s.land?480:128;
+        cam.far=s.motorStudy?Math.max(1.43,eye.distanceTo(at)+1.2):s.land?480:128;
         cam.aspect=w/h;
         this.gateHeight=span||2*this.distance*Math.tan(fov*Math.PI/360);
         if(plan){

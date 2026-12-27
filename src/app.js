@@ -84,6 +84,8 @@ class Viewer {
         if(key==='slalom'){this.lap.open();return}
         if(this.lap.active)this.ui.change('');
         if(key==='mirrors'){this.mirrors.open();return}
+        const engineViews={'engine-cut':'whole','engine-cycle':'pistons','timing-chain':'face','camshafts':'cams','crankshaft':'crank'};
+        if(Object.hasOwn(engineViews,key)){this.bench.open('motor',engineViews[key]);return}
         const cutaways={transfer:'T','front-diff':'F','rear-diff':'R',powertrain:'A'};
         if(Object.hasOwn(cutaways,key)){this.bench.open('transfer',cutaways[key]);return}
         if(['brakes','drum','steering','salon','walk'].includes(key)){
@@ -181,7 +183,7 @@ class Viewer {
             this.ui.sync();
             this.lastSync=t;
         }
-        if(this.bench.running||this.bench.box.playing||this.drive.active()||this.cam.flying||this.spin||this.tour||this.winder.loop||this.locks.loop||this.gears.move||this.lap.running)this.request();
+        if(this.bench.running||this.bench.box.playing||this.bench.motor.playing&&this.bench.motor.stand||this.drive.active()||this.cam.flying||this.spin||this.tour||this.winder.loop||this.locks.loop||this.gears.move||this.lap.running)this.request();
         else {this.last=0;this.ui.sync()}
     }
     draw(dt,photo=false){
@@ -195,7 +197,20 @@ class Viewer {
             s.only=level==='car'?'':this.study.p.section;
             s.fit=true;s.land=0;s.hover=null;
         }
-        this.mirrors.hide();this.mirrors.enable(s);
+        this.mirrors.hide();
+        if(s.motorStudy){
+            this.cam.update(dt,s,photo);
+            if(!photo)this.drive.audio.update(s,dt);
+            this.renderer.toneMappingExposure=this.dark?.96:1.04;
+            this.bench.motor.render(this.renderer,this.studio.texture,this.cam.camera);
+            this.clock+=dt;this.frames++;
+            if(!photo){
+                $('#locator').hidden=true;$('#marks').hidden=true;
+                viewer.classList.add('close');this.bench.map();
+            }
+            return;
+        }
+        this.mirrors.enable(s);
         this.model.assemble(s);
         this.cam.update(dt,s,photo);
         this.lap.camerawork(photo);
@@ -231,8 +246,13 @@ class Viewer {
         const w=this.width,h=this.height;
         if(this.narrow) {
             const bottom=this.ui.panel?this.ui.drawer.offsetHeight+99:143;
-            if(h<561&&w>h)return [this.ui.panel?this.ui.drawer.offsetWidth+20:18,63,h>=342?69:30,73];
-            if(this.bench.active)return [12,134,12,Math.max(85,bottom-5)];
+            if(h<561&&w>540)return [this.ui.panel?this.ui.drawer.offsetWidth+20:18,65,71,77];
+            if(this.bench.active){
+                // Derive the target from the live control bounds. This accounts
+                // for both snap positions, dynamic bars and safe-area insets.
+                const gap=Math.max(0,h-this.ui.drawer.offsetTop+5);
+                return w<541&&h<=664?[12,67,68,gap]:[12,130,12,gap];
+            }
             return [12,Math.min(126,h*.199),12,Math.min(bottom,h*.561)];
         }
         const margin=clamp(w*.024,20,48);
@@ -331,7 +351,8 @@ class Viewer {
         this.ui.refresh();this.request();
     }
     async toggle(key) {
-        if(this.bench.casing&&key==='Drive'){this.bench.play();return}
+        if(this.bench.power&&key.startsWith('mot')){this.bench.motor.select(key);return}
+        if((this.bench.casing||this.bench.power)&&key==='Drive'){this.bench.play();return}
         if(this.bench.active&&['Drive','Motor','Lift','Roof','Sweep'].includes(key))this.ui.change('');
         if(key==='Shift'){
             if(!this.gears.active||this.gears.view!=='shifter')this.gears.open('shifter');
@@ -411,11 +432,15 @@ class Viewer {
         if((this.lap.active||this.bench.active||this.locks.active)&&['explode','openDoors','closeDoors','winder','measure','locks'].includes(key))this.ui.change('');
         if(this.lap.active&&['in','out'].includes(key))this.lap.release();
         const commands={
+            foldSheet:()=>this.ui.fold(!this.ui.folded),
             outside:()=>this.outside(),
             highway:()=>this.changeRoute(false),urban:()=>this.changeRoute(true),
             lap:()=>this.lap.open(),lapPlay:()=>this.lap.toggle(),lapPrev:()=>this.lap.seek(Math.round(this.lap.frame)),lapNext:()=>this.lap.seek(Math.round(this.lap.frame)+2),
             mirrors:()=>this.mirrors.open(),mirrorFocus:()=>this.mirrors.view(),mirrorReset:()=>this.mirrors.reset(),
             brakes:()=>this.bench.open('brakes'),salon:()=>this.bench.open('salon'),
+            motor:()=>this.bench.open('motor'),
+            motNext:()=>this.bench.motor.step(1),motPrev:()=>this.bench.motor.step(-1),
+            motFire:()=>this.bench.motor.next(),
             transfer:()=>this.bench.open('transfer'),
             caseNext:()=>this.bench.box.step(1),casePrev:()=>this.bench.box.step(-1),
             caseReverse:()=>{const q=this.bench.box;q.reverse=!q.reverse;this.drive.audio.play('pin',.29,q.reverse?.88:1.04)},
@@ -574,6 +599,7 @@ class Viewer {
         return this.model.pick(rc.ray,through||this.cam.interior);
     }
     tap(x,y,double,through) {
+        if(this.bench.power)return this.bench.motor.tap(x,y,double);
         if(this.lap.active&&!double){this.lap.toggle();return}
         if(this.lap.active)this.lap.release();
         if(this.tape.active){this.tape.tap(x,y,through);return}
@@ -591,6 +617,7 @@ class Viewer {
         this.partAction(hit.part,hit);
     }
     moveHint(e) {
+        if(this.bench.power){surface.style.cursor='grab';return}
         if(this.tape.active){surface.style.cursor='crosshair';return}
         if(this.lap.active||this.study||e.pointerType==='touch'||this.minimal||this.spin||this.tour||this.focusHit||this.cam.flying||this.d.Drive||this.drive.burst)return;
         if(e.timeStamp-(this.lastHint||0)<76)return;
@@ -618,7 +645,7 @@ class Viewer {
             stop();c.setPointerCapture(e.pointerId);
             this.drag.set(e.pointerId,{x:e.clientX,y:e.clientY,originX:e.clientX,originY:e.clientY,pan:e.button===2||e.button===1||e.shiftKey,tap:e.button===0});
             if(this.drag.size>1)for(const d of this.drag.values()){d.tap=false;d.crank=null}
-            else this.drag.get(e.pointerId).crank=(this.gears.active?this.gears:this.locks.active?this.locks:this.mirrors.active?this.mirrors:this.winder).pointerDown(e.clientX,e.clientY,e.button===0&&!e.shiftKey);
+            else if(!this.bench.power)this.drag.get(e.pointerId).crank=(this.gears.active?this.gears:this.locks.active?this.locks:this.mirrors.active?this.mirrors:this.winder).pointerDown(e.clientX,e.clientY,e.button===0&&!e.shiftKey);
             this.hover=null;this.ui.refresh();this.request();
         });
         c.addEventListener('pointermove',e=>{
@@ -678,8 +705,10 @@ class Viewer {
                 Space:()=>this.toggle('Drive'),KeyF:()=>this.toggle('Lamps'),KeyV:()=>this.toggle('Sweep'),KeyX:()=>this.action('explode'),
                 KeyT:()=>this.action('tour'),KeyH:()=>this.action('screen'),Digit0:()=>this.action('home'),KeyR:()=>this.reset(),KeyB:()=>this.camera('cab'),KeyC:()=>this.ui.showDialog('cameras'),
                 KeyJ:()=>this.mirrors.active?this.action('back'):this.mirrors.open(),
+                KeyE:()=>this.bench.power?this.action('back'):this.bench.open('motor'),
                 KeyU:()=>this.bench.casing?this.action('back'):this.bench.open('transfer'),
-                BracketLeft:()=>{if(this.bench.casing)this.bench.box.step(-1)},BracketRight:()=>{if(this.bench.casing)this.bench.box.step(1)},
+                BracketLeft:()=>{if(this.bench.casing)this.bench.box.step(-1);else if(this.bench.power)this.bench.motor.step(-1)},
+                BracketRight:()=>{if(this.bench.casing)this.bench.box.step(1);else if(this.bench.power)this.bench.motor.step(1)},
                 KeyN:()=>this.bench.key==='brakes'?this.action('back'):this.bench.open('brakes'),
                 KeyS:()=>this.bench.salon?this.action('back'):this.bench.open('salon'),
                 KeyQ:()=>this.gears.active?this.action('back'):this.gears.open(),
@@ -820,7 +849,7 @@ function fallback(a){
     const show=document.createElement('button');show.className='main-action';
     show.textContent='Ракурсы';show.onclick=gallery;
     const film=document.createElement('a');film.className='main-action';
-    film.href='First-look.mp4';film.textContent='Фрагмент фильма';
+    film.href='Bukhanka.mp4';film.textContent='Смотреть фильм';
     $('[data-do=dismiss]').onclick=()=>a.ui.dismiss();
     row.append(show,film);
     $('#loadWrap').appendChild(row);

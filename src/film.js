@@ -1,7 +1,7 @@
 /** The movie and the model use a single editorial clock. The video itself stays
  * separate, so the complete 3D viewer can still be saved as one offline HTML file. */
 import edit from './chapters.json';
-const src='First-look.mp4';
+const src='Bukhanka.mp4';
 const tc=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 export function playerHTML(icon) {
     const chapters=edit.chapters.map(([t,title])=>'<option value="'+t+'">'+tc(t)+'　'+title+'</option>').join('');
@@ -27,16 +27,20 @@ export function preset(t) {
         [0,{view:'wheel'}],[2.5,{view:'front'}],[4,wire],[6,lamp],[8,{}],
         [10,{view:'chassis'}],[10.5,{view:'wheel'}],[11,{panel:'body'}],[11.75,{view:'roof'}],
         [12,lamp],[12.5,{view:'driver'}],[12.75,{view:'front'}],
-        [13,drive],[13.5,{view:'cab'}],[14,{view:'cabin'}],[14.5,{panel:'paint'}],[15,{}],
-        [15.5,gate],[16,{view:'cabin'}],[16.5,{view:'engine',extra:{Motor:1}}],
-        [17,{panel:'paint'}],[17.5,drive],[18,{view:'chassis'}],[18.5,{view:'front'}],[19,lamp],
-        [19.5,{}],[20,glass],[20.5,aging(1)],[21,shaft],[21.5,drive],[22,{}],
-        [22.5,{study:'winder'}],[23,{view:'rear',panel:'light',extra:{Markers:1}}],[23.5,{study:'locks'}],
+        [13,drive],[13.25,{view:'cab'}],[13.5,{view:'cabin'}],[13.75,{panel:'paint'}],[14,{}],
+        [14.5,gate],[14.75,{view:'cabin'}],[15,{view:'engine',extra:{Motor:1}}],
+        [15.5,{panel:'paint'}],[15.75,drive],[16,{view:'chassis'}],[16.25,{view:'front'}],[16.5,lamp],
+        [17,{}],[17.25,glass],[17.5,aging(1)],[18,shaft],[18.5,drive],[19,{}],
+        [19.5,{study:'winder'}],[20,{view:'rear',panel:'light',extra:{Markers:1}}],[20.5,{study:'locks'}],
+        [21,{view:'belts',panel:'body',extra:{Shield:1,Motor:1}}],
+        [21.5,{view:'levers'}],[21.75,{view:'hood',panel:'body',extra:{Cover:1}}],
+        [22,{inspect:['brakes','gap']}],[22.5,{inspect:['salon','rear']}],
+        [23,{inspect:['brakes','open']}],[23.5,{inspect:['transfer','R']}],
         [24,{slice:1,panel:'parts'}],[28,wire],[28+16/24,{panel:'paint',extra:{material:1}}],
         [28+32/24,{panel:'paint',extra:{material:3}}],[30,{panel:'paint',extra:{material:2}}],
         [30+16/24,{view:'parts',panel:'parts',amount:.68}],[31+8/24,{panel:'paint'}],
         [32,aging(0)],[32+16/24,aging(.5)],[32+32/24,aging(1)],[34,wire],[36,drive],
-        [38.5,shaft],[40,gate],[44,{view:'parts',panel:'parts',amount:1}],
+        [38,shaft],[39,{inspect:['transfer','T']}],[40,gate],[44,{view:'parts',panel:'parts',amount:1}],
         [51.5,{view:'parts',panel:'parts',amount:1,returning:true}],
         [56,glass],[57,{view:'rear',panel:'light',extra:{Markers:1,Brake:1}}],
         [60.5,lamp],[62,{view:'rear',extra:{Markers:1,Motor:1}}],[62.75,glass],
@@ -81,6 +85,7 @@ export function enterShot(a,seconds) {
     }
     a.spin=!!p.spin&&!a.reduced;
     if(p.panel)a.ui.change(p.panel,false);
+    if(p.inspect)a.bench.open(...p.inspect);
     if(p.study==='winder'){
         a.winder.open('L');
         a.d.GlassL=a.drive.live.GlassL=.347;

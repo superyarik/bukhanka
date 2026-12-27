@@ -314,5 +314,5 @@ export async function makeStudio(renderer,model,small,source=preloadStudio(small
         trace(camera,s);
         s.rearView?.hide();
     }
-    return {render,scene,car,paint,ground,get road(){return road}};
+    return {render,scene,car,paint,ground,texture,get road(){return road}};
 }
