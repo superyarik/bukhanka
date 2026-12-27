@@ -266,7 +266,11 @@ export async function makeStudio(renderer,model,small,source=preloadStudio(small
         under.intensity=chassis?2.846:extra?1.893:.104;
         lens.position.copy(camera.position);
         lens.intensity=(cabin?.214:0)+(stage==='shaft'||stage==='engine'||stage==='wheel'?.256:0);
-        if(s.only==='brakes'){
+        if(s.only==='transfer'){
+            scene.environmentIntensity*=1.53;
+            lens.intensity=(dark?1.67:2.14)*Math.pow(clamp(camera.position.distanceTo(world(V(...s.caseStudy.target))),.056,1.3),1.69);
+        }
+        else if(s.only==='brakes'){
             scene.environmentIntensity*=1.53;
             lens.intensity=(dark?1.965:2.56)*Math.pow(clamp(camera.position.distanceTo(world(model.bounds.getCenter(V()))),.086,1.2),1.382);
         }

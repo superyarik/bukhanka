@@ -84,6 +84,8 @@ class Viewer {
         if(key==='slalom'){this.lap.open();return}
         if(this.lap.active)this.ui.change('');
         if(key==='mirrors'){this.mirrors.open();return}
+        const cutaways={transfer:'T','front-diff':'F','rear-diff':'R',powertrain:'A'};
+        if(Object.hasOwn(cutaways,key)){this.bench.open('transfer',cutaways[key]);return}
         if(['brakes','drum','steering','salon','walk'].includes(key)){
             this.bench.open(['salon','walk'].includes(key)?'salon':'brakes',({drum:'drum',walk:'walk',steering:'gap'})[key]);return
         }
@@ -179,7 +181,7 @@ class Viewer {
             this.ui.sync();
             this.lastSync=t;
         }
-        if(this.bench.running||this.drive.active()||this.cam.flying||this.spin||this.tour||this.winder.loop||this.locks.loop||this.gears.move||this.lap.running)this.request();
+        if(this.bench.running||this.bench.box.playing||this.drive.active()||this.cam.flying||this.spin||this.tour||this.winder.loop||this.locks.loop||this.gears.move||this.lap.running)this.request();
         else {this.last=0;this.ui.sync()}
     }
     draw(dt,photo=false){
@@ -329,6 +331,7 @@ class Viewer {
         this.ui.refresh();this.request();
     }
     async toggle(key) {
+        if(this.bench.casing&&key==='Drive'){this.bench.play();return}
         if(this.bench.active&&['Drive','Motor','Lift','Roof','Sweep'].includes(key))this.ui.change('');
         if(key==='Shift'){
             if(!this.gears.active||this.gears.view!=='shifter')this.gears.open('shifter');
@@ -413,6 +416,9 @@ class Viewer {
             lap:()=>this.lap.open(),lapPlay:()=>this.lap.toggle(),lapPrev:()=>this.lap.seek(Math.round(this.lap.frame)),lapNext:()=>this.lap.seek(Math.round(this.lap.frame)+2),
             mirrors:()=>this.mirrors.open(),mirrorFocus:()=>this.mirrors.view(),mirrorReset:()=>this.mirrors.reset(),
             brakes:()=>this.bench.open('brakes'),salon:()=>this.bench.open('salon'),
+            transfer:()=>this.bench.open('transfer'),
+            caseNext:()=>this.bench.box.step(1),casePrev:()=>this.bench.box.step(-1),
+            caseReverse:()=>{const q=this.bench.box;q.reverse=!q.reverse;this.drive.audio.play('pin',.29,q.reverse?.88:1.04)},
             benchPlay:()=>this.bench.play(),benchFocus:()=>this.bench.setView(),
             gears:()=>this.gears.open(),gearFocus:()=>this.gears.show(this.gears.view),
             locks:()=>this.locks.open(),lockPlay:()=>this.locks.operate(),lockFocus:()=>this.locks.view(),
@@ -672,7 +678,9 @@ class Viewer {
                 Space:()=>this.toggle('Drive'),KeyF:()=>this.toggle('Lamps'),KeyV:()=>this.toggle('Sweep'),KeyX:()=>this.action('explode'),
                 KeyT:()=>this.action('tour'),KeyH:()=>this.action('screen'),Digit0:()=>this.action('home'),KeyR:()=>this.reset(),KeyB:()=>this.camera('cab'),KeyC:()=>this.ui.showDialog('cameras'),
                 KeyJ:()=>this.mirrors.active?this.action('back'):this.mirrors.open(),
-                KeyN:()=>this.bench.active&&!this.bench.salon?this.action('back'):this.bench.open('brakes'),
+                KeyU:()=>this.bench.casing?this.action('back'):this.bench.open('transfer'),
+                BracketLeft:()=>{if(this.bench.casing)this.bench.box.step(-1)},BracketRight:()=>{if(this.bench.casing)this.bench.box.step(1)},
+                KeyN:()=>this.bench.key==='brakes'?this.action('back'):this.bench.open('brakes'),
                 KeyS:()=>this.bench.salon?this.action('back'):this.bench.open('salon'),
                 KeyQ:()=>this.gears.active?this.action('back'):this.gears.open(),
                 KeyZ:()=>this.locks.active?this.action('back'):this.locks.open(),

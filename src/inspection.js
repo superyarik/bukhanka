@@ -2,6 +2,7 @@
  * The path is sampled from the millimetre sweep, including both turns.
  * Camera and part coordinates below stay in the source Blender basis.
  */
+import {Transmission} from './transmission.js';
 import {world,V,tau,clamp,lerp,wrap,ease} from './asset.js';
 
 const bviews={
@@ -9,7 +10,7 @@ const bviews={
     pistons:'Поршни',disc:'Диск',back:'Изнутри',gap:'Зазор у рессор'
 };
 const tags=['Door_Side','Door_RL','Door_RR'];
-const names=['salon','brakes'];
+const names=['salon','brakes','transfer'];
 const formats=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
 const mm=x=>formats.format(x)+' мм';
 const shoe=x=>Math.abs(x)<.005?0:x;
@@ -42,13 +43,14 @@ export function displayed(p,s){
 }
 export class Inspection {
     constructor(app){
-        this.a=app;
+        this.a=app;this.box=new Transmission(app);
         this.running=false;
         this.where=0;this.direction=1;this.salonView='plan';this.key='';
         this.axle='F';this.side='L';this.layer='open';
         this.rev=0;this.press=0;this.steer=0;this.speed=0;
     }
     get active(){return names.includes(this.a.ui?.panel)}
+    get casing(){return this.key==='transfer'}
     get salon(){return this.key==='salon'}
     get front(){return this.axle==='F'}
     get corner(){return this.axle+this.side}
@@ -59,6 +61,7 @@ export class Inspection {
         return Object.fromEntries(k.map(id=>[id,bviews[id]]));
     }
     setView(){
+        if(this.casing)return this.box.frameView();
         const a=this.a,cam=a.cam,sign=this.side==='L'?1:-1;
         a.deselect();a.spin=false;
         if(this.salon){
@@ -93,6 +96,7 @@ export class Inspection {
         Object.assign(a.d,{cut:'',only:'',slice:0,material:0});
         this.running=false;this.key=key;
         a.drive.live.Steer=a.drive.live.Brake=0;
+        if(this.casing){this.box.open(view);a.ui.change(key,false);a.request();return}
         if(this.salon){
             this.salonView=view||'plan';this.where=0;this.direction=1;
             this.route??=track(a.model.rig.extras.path);
@@ -107,6 +111,7 @@ export class Inspection {
         this.setView();a.ui.refresh();
     }
     leave(){
+        if(this.casing)this.box.leave();
         this.running=false;this.speed=0;
         if(this.salon)for(const k of tags)this.a.drive.live[k]=this.a.d[k]=0;
         if(this.overlay)this.overlay.hidden=true;
@@ -125,6 +130,7 @@ export class Inspection {
             [x+sg*Math.cos(yaw),y+sg*Math.sin(yaw),tilt+up],74,true]);
     }
     field(k,v){
+        if(this.casing)return this.box.field(k,v);
         if(k==='walkAt'){
             this.where=v*.01;
             if(this.salonView!=='walk'&&this.salonView!=='plan'){
@@ -150,6 +156,7 @@ export class Inspection {
         this.setView();this.a.ui.renderPanel();this.a.ui.refresh();
     }
     play(){
+        if(this.casing)return this.box.toggle();
         this.running=!this.running;
         if(this.running&&this.salon){
             if(this.where>=.999)this.where=0;
@@ -165,6 +172,7 @@ export class Inspection {
     }
     frame(s,dt){
         if(!this.active)return;
+        if(this.casing)return this.box.frame(s,dt);
         s.slice=0;s.land=0;s.fit=false;s.explode=0;
         if(this.salon){
             s.Cabin=1;
@@ -186,13 +194,14 @@ export class Inspection {
                 if(this.speed<=.00001&&this.press>.02)this.running=false;
             }
             s.Steer=this.steer;s.Brake=this.press;
-            s.Tyres=this.rev*tau*.369;
+            s.Tyres=s.travel=s.frontTravel=this.rev*tau*.369;
             s.ShaftF=s.ShaftR=wrap(this.rev*4.625)*tau*.369/4.625;
             if(!this.gap){s.only='brakes';s.visible=displayed;s.corner=this.corner;s.layer=this.layer}
             else s.cut='chassis';
         }
     }
     sync(icon){
+        if(this.casing)return this.box.sync(icon);
         if(!this.active)return;
         const play=document.querySelector('[data-do="benchPlay"]');
         const text=this.running?'Пауза':this.salon?'Пройти':this.gap?'Повернуть руль':this.shoes?'Нажать педаль':'Вращать';

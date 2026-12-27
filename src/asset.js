@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {readBytes} from './payload.js';
+import {geartrain} from './geartrain.js';
 import {solver} from './solver.js';
 import {MeshoptDecoder} from 'meshoptimizer/decoder';
 
@@ -118,6 +119,7 @@ export class Vehicle {
             const item={i,id,name:reName(fullName),fullName,group,section,g,layer,center,radius:Math.hypot(w,d,h)*.5,box,
                 matrix:mat(),extra:id!==i,full,light,ni,nl,visible:true,random:wrap(Math.sin(79.74*i+3.474)*127812.9)};
             item.control=driven.get(i)||partControl(item);
+            item.gear=detail.gears?.[i];
             item.brake=detail.brakes?.[i];item.seat=detail.salon?.[i];
             item.catalog=detail.codes?.[i]||'';
             item.action=actions.get(i)||actionFor(item);
@@ -171,6 +173,7 @@ export class Vehicle {
         });
         this.support=Object.entries(meta.hull||{}).map(([k,points])=>({points,part:this.parts[+k]}));
         this.coupled=solver(rig,this.parts);
+        this.train=geartrain(rig,this.parts);
         this.sortedModes=Object.entries(this.rig.modes).sort(([a],[b])=>+a.startsWith('Lift')-+b.startsWith('Lift'));
         this.leaves=this.parts.filter(p=>p.name==='Лист рессоры'||p.name==='Подрессорник');
         this.ordered=this.parts.slice().sort((a,b)=>a.hp-b.hp);
@@ -281,9 +284,10 @@ export class Vehicle {
             let value=s[key]??(key==='Front_Hubs'?1:0);
             if(key.startsWith('Latch'))value=clamp(Math.max(value,10*(s['Door_R'+key.slice(-1)]||0)));
             if(key==='Door_RL'||key==='Door_RR')value=clamp((value-.1)/.9);
-            if(key==='Tyres'&&s.arcs){
+            if(key==='Tyres'&&(s.arcs||s.Split_F||s.Split_R)){
                 for(const tr of mode.tracks)for(const [tag,nodes] of tr.arcs){
-                    channel(m,wrap((s.travel+s.arcs[tag])/mode.stop),tr.m);
+                    const stand=(s['Split_'+tag[0]]||0)*Math.PI/180*.369*(tag[1]==='L'?1:-1);
+                    channel(m,wrap(((s.travel??s.Travel_m??value)+(s.arcs?.[tag]||0)+stand)/mode.stop),tr.m);
                     for(const p of nodes)p.matrix.premultiply(m);
                 }
                 continue;
@@ -296,6 +300,7 @@ export class Vehicle {
             }
         }
         this.coupled(s);
+        this.train(s);
         if(s.engine)for(const d of this.rig.motors) {
             rotate(m,d.axis,d.o,s.engine*d.ratio);
             for(const id of d.ids)this.parts[id].matrix.premultiply(m);
@@ -348,7 +353,7 @@ export class Vehicle {
             const i=p.i*16;
             q.toArray(this.poseData,i);
             const hover=s.hover;
-            this.poseData[i+3]=hover&&(hover.p===p.i||hover.group&&p.action===hover.group)?1:0;
+            this.poseData[i+3]=hover&&(hover.p===p.i||hover.group&&p.action===hover.group)?1:on&&s.tint?s.tint(p,s):0;
             this.poseData[i+7]=s.service?1:0;
             this.poseData[i+11]=0;
             this.poseData[i+15]=on?1:0;

@@ -296,8 +296,8 @@ export class Foley {
         this.loop('pull',exhaust*(.283+.331*load)*Math.sqrt(torque*(1-fast)),firing/83.7,back);
         this.loop('roar',exhaust*(.329+.312*load)*Math.sqrt(fast),firing/96.7,back);
         // Shaft whine tracks wheel speed through a shift. In reverse it gets louder.
-        const k=speed*mesh,box=clip(k/7),gearGain=gear?.276:under?.123:inside?.065:.037;
-        this.loop('box',box*gearGain*(1+.43*(d.Low_Range||0)),scale*clip(.296+k/55,.236,1.598),this.pan(0,1.245));
+        const k=speed*mesh*(gear?12.4:1),box=clip(k/7),gearGain=gear?.276:under?.123:inside?.065:.037;
+        this.loop('box',box*gearGain*(1+.43*(state.Low_Range||0)),scale*clip(.296+k/55,.236,1.598),this.pan(0,1.245));
         this.loop('reverse',box*(reverse?.082:0),scale*(.264+k*.029),this.pan(0,1.245));
         this.loop('roller',gear?.146*box:under?.059*box:0,scale*(.56+.019*k),this.pan(-.17,.862));
         const surface=gear?0:state.land||0,wet=surface%4===2,snow=surface%4===3,trail=surface===4;
@@ -421,7 +421,7 @@ export class Foley {
         const {drive,bench,mirrors,lap,d,gears}=this.app,c=drive.clocks;
         const p=this.old;
         const s={...state,press:bench.active||lap.active?state.Brake:d.Brake,lift:d.Lift,liftPhase:+(Math.cos(c.t*2.85)<0),
-            brakeUnit:bench.active&&!bench.salon?bench.corner+bench.layer:'',rotor:bench.rev,
+            brakeUnit:bench.key==='brakes'?bench.corner+bench.layer:'',rotor:bench.rev,
             mirror:mirrors.active?mirrors.id:'',yaw:mirrors.horizontal,tilt:mirrors.vertical,
             blink:+(state.left||state.right),signal:d.Hazards?3:d.Left?1:d.Right?2:0,
             swept:d.Sweep,wiping:Math.floor(c.wipe*2),wipeAt:c.wipe,
@@ -447,6 +447,8 @@ export class Foley {
             hit('pedal',.288,1.05,dash);
             hit(s.gear%2?'gear':'gear2',.625,s.gear>p.gear?1.035+.062*s.gear:1.026,this.pan(.356,-.32),false,.074);
         }
+        if(s.caseStudy&&p.caseStudy&&!s.caseStudy.playing&&(s.caseStudy.phase!==p.caseStudy.phase||s.caseStudy.diff!==p.caseStudy.diff))
+            this.loop('roller',.248,.81,0,false,'hand',172);
         if(gears.active&&p.Clutch<.22&&s.Clutch>=.22)hit('pedal',.289,1.084,dash);
         if(s.lap&&!p.lap)hit('gear',.434,1.084,dash);
         if(s.signal!==p.signal&&s.signal!=null)hit('stalk',.429,s.signal===3?.898:1,dash);

@@ -6,7 +6,7 @@ import {clamp,tau,wrap,lerp,V,mat} from './asset.js';
 const axes=mat().makeRotationX(-Math.PI*.5);
 const rot=(x,y,z)=>new T.Euler(x,y,z,'ZYX');
 const asArray=(a,b,u)=>a.map((v,i)=>lerp(v,b[i],u));
-const crank=r=>r.Engine_deg*Math.PI/180+r.Crank_From_Road*r.Travel_m*4.625/.369*r.Gear_Ratio*(1+.94*r.Low_Range);
+const crank=r=>r.Engine_deg*Math.PI/180+r.Crank_From_Road*r.Travel_m*4.625/.369*r.Gear_Ratio*(r.Low_Range>.61?37*34/(24*27):r.Low_Range<.29?1:0);
 export function moments(data,playhead) {
     const {rows,channels,fps}=data;
     const time=clamp(playhead,0,rows.length-1);
@@ -23,7 +23,7 @@ export function moments(data,playhead) {
     const perWheel=Object.fromEntries(['FL','FR','RL','RR'].map(tag=>[tag,r['Arc_'+tag]]));
     const arc=r.Travel_m,phase=wrap(arc*4.625/(tau*.369))*tau*.369/4.625;
     const cmd={
-        arcs:perWheel,Steer:r.Steer,Speed:r.Speed_kmh,kmh:r.Speed_kmh,travel:arc,engine:crank(r),
+        arcs:perWheel,frontTravel:arc,Low_Range:r.Low_Range,Steer:r.Steer,Speed:r.Speed_kmh,kmh:r.Speed_kmh,travel:arc,engine:crank(r),
         rpm:(crank(b)-crank(a))*fps*60/tau,
         Tyres:wrap(arc/(tau*.369))*tau*.369,ShaftF:phase,ShaftR:phase,
         LiftF:r.Axle_F_mm,LiftR:r.Axle_R_mm,BankF:r.Roll_F,BankR:r.Roll_R,

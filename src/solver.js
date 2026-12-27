@@ -38,7 +38,7 @@ function tieRod(frames,s){
 function shaft(frames,s,key){
     const front=key==='F';
     const axle=frames['axle'+key];
-    const a=front?v(-.228,.735,.383):v(0,1.302,.393);
+    const a=front?v(-.212394644388809,.735,.4073504879272357):v(0,1.302,.415);
     const b=offset(axle,front?v(-.221,.227,0):v(0,-.227,0));
     const sg=front?-1:1;
     const input=frames['Input_'+key]=mat().makeRotationX(-sg*PI/2).multiply(mat().makeRotationZ(sg*(s['Shaft'+key]||0)*4.625/.369)).setPosition(a);
@@ -73,7 +73,7 @@ function stabilizers(out,s){
         const a=offset(roll,v(sign*r[0],r[1],r[2])),b=offset(out.axleF,v(sign*f[0],f[1],f[2]));
         out['Stabilizer_Link_'+(sign>0?'L':'R')]=between(roll.clone().setPosition(a),b,barLink);
     }
-    out.Valve_Rod=between(mat().setPosition(.341,2.123,.421),offset(out.axleR,v(.274,.015,-.002)),.213);
+    out.Valve_Rod=between(mat().setPosition(.341,2.123,.421),offset(out.axleR,v(.274,-.061,-.002)),.213);
 }
 export function frames(s) {
     const out={};

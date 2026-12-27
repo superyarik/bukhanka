@@ -12,6 +12,7 @@
 | [Разборка и сборка](https://superyarik.github.io/bukhanka/#exploded) | X |
 | [Кабина](https://superyarik.github.io/bukhanka/#cab) и [салон](https://superyarik.github.io/bukhanka/#cabin) | B открывает кабину |
 | [Стеклоподъёмник](https://superyarik.github.io/bukhanka/#winder) и [тяги задних замков](https://superyarik.github.io/bukhanka/#locks) | W и Z |
+| [Раздаточная коробка](https://superyarik.github.io/bukhanka/#transfer), [передний](https://superyarik.github.io/bukhanka/#front-diff) и [задний мост](https://superyarik.github.io/bukhanka/#rear-diff), [вся трансмиссия](https://superyarik.github.io/bukhanka/#powertrain) | U открывает стенд |
 | [Рычаги КПП](https://superyarik.github.io/bukhanka/#levers), [капот](https://superyarik.github.io/bukhanka/#hood) и [ремни](https://superyarik.github.io/bukhanka/#belts) | Q открывает рычаги |
 | [План девятиместного салона](https://superyarik.github.io/bukhanka/#salon) и [проход между креслами](https://superyarik.github.io/bukhanka/#walk) | S |
 | [Диски и суппорты](https://superyarik.github.io/bukhanka/#brakes), [задние колодки](https://superyarik.github.io/bukhanka/#drum) и [рулевые тяги](https://superyarik.github.io/bukhanka/#steering) | N |
@@ -20,6 +21,12 @@
 | [Сечение кузова](https://superyarik.github.io/bukhanka/#P01), [замер колеи](https://superyarik.github.io/bukhanka/#trackF) и поиск деталей | P, M и K |
 
 В фильме можно поставить воспроизведение на паузу и перейти в соответствующий ракурс кнопкой **«Открыть в 3D»**. Пока доступен первый фрагмент продолжительностью 56 секунд. Звуки автомобиля включаются после первого действия на странице. Динамик вверху отключает звук. Громкость настраивается в меню рядом с динамиком и сохраняется в браузере.
+
+## Шестерни в разрезе
+
+В разделе **Ход → Шестерни в разрезе** поставьте стенд на паузу и поверните кардан ползунком. Кнопки «−1 зуб» и «+1 зуб» перемещают ведущую шестерню на один шаг. Пробел возобновляет вращение. Для показа отдельных пар выберите ракурс и включите «Выделить цветом».
+
+В 2H вращается задний кардан, в 4H оба. В нейтрали можно крутить карданы при неподвижном входном вале. В 4L видны две пары понижающей передачи. В каждом мосту 8 зубьев хвостовика вращают венец с 37 зубьями. Разная скорость полуосей заставляет четыре сателлита вращаться на крестовине. Размеры зубьев и форма корпусов реконструированы для анимации.
 
 ## За рулём
 

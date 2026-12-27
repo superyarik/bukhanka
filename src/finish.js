@@ -311,7 +311,11 @@ else {
         outgoingLight+=night*(spec*1.878+albedo*light*.785)*vec3(1.,.748,.494)*contact;
     }
 }
-outgoingLight+=vec3(.066,.291,.179)*state.x*(.52+pow(1.-abs(dot(normal,normalize(vViewPosition))),1.7));
+if(state.x>1.5){
+    vec3 dye=state.x<2.5?vec3(.069,.565,.927):state.x<3.5?vec3(1.,.452,.072):vec3(.058,.743,.394);
+    float value=dot(outgoingLight,vec3(.26,.65,.09));
+    outgoingLight=mix(outgoingLight,dye*(value*1.53+.071),.866);
+}else outgoingLight+=vec3(.066,.291,.179)*state.x*(.52+pow(1.-abs(dot(normal,normalize(vViewPosition))),1.7));
 if(id==3||id==4){
     float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
     diffuseColor.a=(id==4?.282:.362)+rim*.51+ageing*.125;

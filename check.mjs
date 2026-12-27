@@ -18,7 +18,11 @@ for(const [id,item] of Object.entries(items)){
     }
 }
 const {meta,rig}=JSON.parse(data('model'));
-assert.ok(meta.parts.length>5000);
+assert.ok(meta.parts.length>=6640);
+const gearsets=Object.values(rig.extras.gears);
+assert.deepEqual(['T','F','R'].map(unit=>gearsets.filter(v=>v[0]===unit).length),[199,112,112]);
+assert.deepEqual(rig.extras.layout.axleTeeth,[37,8]);
+assert.equal(rig.extras.layout.finalDrive,4.625);
 assert.ok(meta.sheets.length>=62);
 assert.ok(rig.motors.length>=6);
 assert.equal(data('solo').length,meta.vertices);

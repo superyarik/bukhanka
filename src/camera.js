@@ -127,7 +127,7 @@ export class CameraRig {
         const plan=['roof','bottom'].includes(scene)||((!s.land||s.slice)&&['left','right','front'].includes(scene));
         const cam=this.camera=plan?this.plan:this.lens;
         const [left,top,right,bottom]=whole?[0,0,0,0]:this.app.gutters();
-        const bench=s.only==='salon'||s.only==='brakes';
+        const bench=s.only==='salon'||s.only==='brakes'||s.only==='transfer';
         const cw=Math.max(w*.323,w-left-right),ch=Math.max(bench?83:h*.31,h-top-bottom);
         if(s.only==='salon'&&this.pitch<.001)this.az=cw>ch?Math.PI*.5:Math.PI;
         const offsetX=(left-right)*.5-(!whole&&!this.app.narrow&&scene==='hero'?Math.min(w*.0213,30):0),offsetY=(top-bottom)*.5;
@@ -164,6 +164,9 @@ export class CameraRig {
                     at.copy(world(V(-.2,1.38,1.09)));
                     const size=cw>ch?Math.max(4.73/cw,2.38/ch):Math.max(2.38/cw,4.73/ch);
                     d=size*h*.5/Math.tan(fov*Math.PI/360);
+                }else if(s.only==='transfer'){
+                    const dia=s.caseStudy.diameter;
+                    d=dia*h/Math.min(cw,ch)*.5/Math.tan(fov*Math.PI/360);
                 }else if(s.only==='brakes'){
                     if(s.layer==='pistons')at.copy(world(V(s.corner==='FL'?.664:-.664,.117,.367)));
                     const dia=({disc:.34,pistons:.21,wheel:.837,open:.416,back:.41,drum:.361})[s.layer];
