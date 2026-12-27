@@ -1,8 +1,12 @@
 # Буханка в 3D
 
-[**Открыть модель на телефоне или компьютере**](https://superyarik.github.io/bukhanka/) · [**Смотреть фильм во встроенном плеере YouTube**](https://superyarik.github.io/bukhanka/video/)
+[**Открыть модель на телефоне или компьютере**](https://superyarik.github.io/bukhanka/)
 
-В [фильме о проекте](https://youtu.be/URph8tUsNZQ) «Буханка» собирается по чертежам, разлетается на детали и пересекает брод. На странице фильма можно перейти прямо в кабину, включить разборку или поехать по бездорожью.
+Посмотрите, как УАЗ-220695 собирается по чертежам, разлетается на детали и пересекает брод. Фильм длится 1 минуту 52 секунды. Звук включается в плеере.
+
+https://github.com/user-attachments/assets/6d97ae99-594a-4208-b851-aa3a97cb8430
+
+[**Плеер с главами**](https://superyarik.github.io/bukhanka/video/) · [YouTube](https://youtu.be/URph8tUsNZQ) · [Скачать Full HD · 83 МБ](https://github.com/superyarik/bukhanka/raw/refs/heads/main/docs/Bukhanka.mp4)
 
 В меню **Ракурсы** есть 26 видов машины. Если устройство не поддерживает WebGL 2, откройте там же галерею снимков. Фильм работает и без 3D.
 

@@ -77,6 +77,14 @@ console.log('PASS',meta.parts.length,'parts,',meta.triangles,'triangles,',meta.m
 const clip='URph8tUsNZQ';
 const readme=file=>read(file).toString('utf8');
 const screening=readme('docs/video/index.html');
+const intro=readme('README.md');
+const hostedVideo='https://github.com/user-attachments/assets/6d97ae99-594a-4208-b851-aa3a97cb8430';
+assert.equal(intro.split(hostedVideo).length,2);
+assert.ok(intro.includes('\n\n'+hostedVideo+'\n\n'));
+assert.ok(intro.indexOf(hostedVideo)<intro.indexOf('| Что посмотреть'));
+assert.ok(intro.includes('raw/refs/heads/main/docs/'+film));
+assert.ok(!intro.includes('<video')&&!intro.includes('<iframe'));
+console.log('PASS native GitHub attachment and MP4 in docs');
 assert.ok(readme('README.md').includes('](https://youtu.be/'+clip+')'));
 assert.ok(!readme('README.md').includes('](docs/video/cover.jpg)'));
 assert.ok(readme('README.md').includes('https://superyarik.github.io/bukhanka/video/'));
