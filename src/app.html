@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eff0ee">
+<title>Буханка · УАЗ-220695</title>
+<meta name="description" content="Интерактивная модель УАЗ-220695. Салон, трансмиссия, кузов, оптика и разборка автомобиля по деталям.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23214739' rx='15'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='white' stroke-width='3'/%3E%3Cpath d='M4 23L32 39 60 23 32 33Z' fill='white'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://superyarik.github.io/bukhanka/">
+<meta property="og:url" content="https://superyarik.github.io/bukhanka/">
+<meta property="og:title" content="Буханка · УАЗ-220695 в 3D">
+<meta property="og:description" content="Загляните в кабину, выезжайте на улицу и разберите машину до последнего винта.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://superyarik.github.io/bukhanka/cover.jpg">
+<meta property="og:image:width" content="1440">
+<meta property="og:image:height" content="810">
+<meta name="twitter:card" content="summary_large_image">
+<!--skin-->
+</head>
+<body>
+<main id="viewer" aria-label="Трёхмерная модель УАЗ-220695">
+  <canvas id="car" tabindex="0" role="application" aria-label="Осмотреть машину. Стрелки поворачивают камеру, плюс и минус управляют масштабом. Пробел запускает или останавливает движение."></canvas>
+  <canvas id="caliper" aria-hidden="true" hidden></canvas>
+  <i id="locator" aria-hidden="true" hidden></i>
+  <div id="marks" aria-label="Действия на модели"></div>
+  <div id="hint" hidden></div>
+  <div id="chrome">
+    <div id="topPick">
+      <div id="routes" class="frosted" role="group" aria-label="Где ехать" aria-keyshortcuts="G" hidden>
+        <button data-do="highway" aria-pressed="false">Трасса</button>
+        <button data-do="urban" aria-pressed="false">Город</button>
+      </div>
+      <div id="hud" hidden></div>
+    </div>
+    <header id="head">
+      <button id="wordmark" data-do="home" aria-label="Буханка. Вернуться к общему виду">
+        <svg class="mark" viewBox="0 0 86 43" aria-hidden="true"><path d="M25.3 14.2a19.05 19.05 0 0 1 35.4 0M24.6 25.9a19.05 19.05 0 0 0 36.8 0" fill="none" stroke="currentColor" stroke-width="3.1"/><path d="m1 9.2 29.7 8.6 12.3 6 12.3-6L85 9.2 65.7 19l-9.5 2.4L43 31.7 29.8 21.4 20.3 19Z" fill="currentColor"/></svg>
+        <span><strong>Буханка</strong><small>УАЗ-220695</small></span>
+      </button>
+      <div id="tools" role="toolbar" aria-label="Инструменты">
+        <div class="bar frosted">
+          <button data-do="sound" data-icon="soundOff" aria-label="Включить звук" aria-pressed="false"></button>
+          <button data-do="theme" data-icon="moon" aria-label="Тёмная тема"></button>
+          <button data-do="settings" data-icon="settings" aria-label="Настроить просмотр" aria-haspopup="dialog"></button>
+        </div>
+        <button id="film" data-do="film" class="main-action" aria-label="Фрагмент фильма" aria-haspopup="dialog"><i data-icon="play"></i><span>Фрагмент фильма</span></button>
+      </div>
+    </header>
+    <aside id="rail" class="frosted" aria-label="Управление">
+      <nav id="sections" aria-label="Разделы"></nav>
+      <div id="toolsFoot"></div>
+    </aside>
+    <section id="drawer" class="frosted" hidden aria-labelledby="sectionName">
+      <div class="grip" aria-hidden="true"></div>
+      <div id="drawerTop">
+        <button data-do="back" data-icon="prev" aria-label="Вернуться к разделам"></button>
+        <h2 id="sectionName" tabindex="-1"></h2>
+        <button data-do="panelReset" data-icon="reset" aria-label="Сбросить настройки раздела"></button>
+      </div>
+      <div id="contents"></div>
+    </section>
+    <nav id="tabs" class="frosted" aria-label="Разделы"></nav>
+    <div id="zoom" class="frosted" role="toolbar" aria-label="Камера">
+      <button data-do="in" data-icon="plus" aria-label="Приблизить"></button>
+      <button data-do="out" data-icon="minus" aria-label="Отдалить"></button>
+      <div class="line"></div>
+      <button data-do="fit" data-icon="fit" aria-label="Вернуть ракурс"></button>
+      <button data-do="spin" data-icon="orbit" aria-label="Вращать камеру" aria-pressed="false"></button>
+    </div>
+    <div id="corners">
+      <div class="bar frosted" id="markTools">
+        <button data-do="marks" data-icon="point" aria-label="Метки на модели" aria-pressed="true"></button>
+        <button data-do="info" data-icon="info" aria-label="О модели и управлении" aria-haspopup="dialog"></button>
+      </div>
+      <div class="bar frosted" id="screenTools">
+        <button data-do="photo" data-icon="cam" aria-label="Сохранить кадр 4K"></button>
+        <button data-do="screen" data-icon="large" aria-label="На весь экран"></button>
+      </div>
+    </div>
+    <nav id="views" class="frosted" aria-label="Ракурсы"></nav>
+    <button id="compactCam" class="frosted" data-do="cameras" aria-haspopup="dialog"><i data-icon="cams"></i><span>Ракурсы</span></button>
+    <button id="outsidePhone" data-do="outside" class="frosted" aria-keyshortcuts="D">На улицу</button>
+    <button id="quick" class="main-action" data-toggle="Drive" aria-label="Начать движение"><i data-icon="play"></i><span>Поехать</span></button>
+  </div>
+  <div id="status" role="status" aria-live="polite" hidden></div>
+  <div id="current" class="frosted" hidden></div>
+  <button id="showUI" class="frosted" data-do="screen" data-icon="small" aria-label="Показать управление" hidden></button>
+  <dialog id="modal" aria-labelledby="modalHeading"><div id="modalHead"><h2 id="modalHeading"></h2><button data-do="dismiss" data-icon="x" aria-label="Закрыть"></button></div><div id="modalBody"></div></dialog>
+  <section id="loading" aria-label="Подготовка модели">
+    <div id="preview" style="background-image:url(data:image/webp;base64,[[data:startup.webp]])"></div>
+    <div id="loadWrap">
+      <div id="loadName">УАЗ-220695</div>
+      <div id="loadBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Сборка модели" aria-valuenow="0"><b></b></div>
+      <div id="loadState" aria-live="polite">Загружаем геометрию</div>
+    </div>
+    <noscript>Для просмотра модели включите JavaScript.</noscript>
+  </section>
+  <a id="download" hidden download="Буханка.png">Сохранить снимок</a>
+</main>
+<!--thumbs-->
+<!--code-->
+</body>
+</html>

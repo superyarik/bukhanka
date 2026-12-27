@@ -1,0 +1,811 @@
+import * as T from 'three';
+import {Tape} from './measure.js';
+import {Lap} from './lap.js';
+import {RearView} from './reflect.js';
+import {Locks} from './locks.js';
+import {Selectors} from './levers.js';
+import {Winder} from './winder.js';
+import {partIndex} from './catalog.js';
+import {vehicle,world,local,V,clamp,tau} from './asset.js';
+import {CameraRig,views} from './camera.js';
+import {makeStudio,preloadStudio} from './studio.js';
+import {Controller,defaults,doors,ports,sideGlass,openings,optics} from './drive.js';
+import {UI,$,all,icon,prompt} from './ui.js';
+
+const tick=()=>new Promise(done=>requestAnimationFrame(done));
+const status=$('#loadState'),bar=$('#loadBar');
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const surface=$('#car'),viewer=$('#viewer');
+function progress(p,text) {
+    if(location.hash==='#verify')performance.mark('init-'+Math.round(p*100));
+    bar.setAttribute('aria-valuenow',String(Math.round(p*100)));
+    bar.firstElementChild.style.width=(p*100)+'%';
+    if(text)status.textContent=text;
+}
+const xy=(x,y)=>new T.Vector2(x/innerWidth*2-1,-y/innerHeight*2+1);
+const defaultSmall=()=>matchMedia('(max-width: 899px)').matches||navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4;
+
+class Viewer {
+    constructor(){
+        this.quality='auto';this.small=defaultSmall();
+        this.drive=new Controller(this);
+        this.dark=false;this.reduced=motion.matches;
+        this.showPoints=true;this.minimal=false;
+        this.ready=false;this.drag=new Map();this.spin=false;
+        this.cam=new CameraRig(this);this.tape=new Tape(this);this.winder=new Winder(this);this.locks=new Locks(this);this.gears=new Selectors(this);this.mirrors=new RearView(this);this.lap=new Lap(this);
+        this.ui=new UI(this);
+        this.clock=0;this.frames=0;this.last=0;this.lastSync=0;
+        this.width=innerWidth;this.height=innerHeight;this.narrow=innerWidth<900;
+        this.focusHit=null;
+        this.stalls=0;
+        this.fastPass=false;
+    }
+    get d(){return this.drive.to}
+    async init(){
+        const maps=preloadStudio(this.small);
+        progress(.07,'Подготавливаем студию');
+        this.renderer=new T.WebGLRenderer({canvas:surface,alpha:true,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
+        this.renderer.toneMapping=T.NeutralToneMapping;
+        this.renderer.outputColorSpace=T.SRGBColorSpace;
+        this.renderer.setClearColor(0,0);
+        const asset=await vehicle(p=>progress(p,p<.47?'Загружаем геометрию':'Собираем подвижные детали'));
+        this.model=asset;this.model.detail(this.small);
+        progress(.819,'Настраиваем отражения');
+        await tick();
+        this.studio=await makeStudio(this.renderer,asset,this.small,maps,()=>this.request());
+        progress(.898,'Подключаем механизмы');
+        this.bind();
+        this.setupMarks();
+        this.resize();
+        this.ui.refresh();
+        await tick();
+        this.draw(0);
+        progress(1,'Модель готова');
+        await tick();
+        this.ready=true;
+        this.last=0;
+        this.frames=0;
+        this.request();
+        $('#loading').classList.add('ready');
+        $('#chrome').inert=false;
+        setTimeout(()=>$('#loading')?.remove(),400);
+        this.fromLink();
+        window.addEventListener('hashchange',()=>this.fromLink());
+        document.documentElement.dataset.ready='true';
+    }
+    fromLink(){
+        const key=location.hash.slice(1);
+        if(!key||key==='verify')return;
+        if(!/^[a-zA-Z0-9_-]+$/.test(key))return;
+        this.ui.dismiss();
+        this.ui.notice('');
+        if(key==='slalom'){this.lap.open();return}
+        if(this.lap.active)this.ui.change('');
+        if(key==='mirrors'){this.mirrors.open();return}
+        if(key==='locks'){this.locks.open();return}
+        if(key==='levers'||key==='shifter'){this.gears.open(key);return}
+        if(key==='winder'||key==='winderR'){this.winder.open(key.endsWith('R')?'R':'L');return}
+        if(Object.hasOwn(views,key)){
+            this.ui.change('');this.camera(key,true);return;
+        }
+        const code=this.model.meta.sheets?.find(([n,id])=>id===key);
+        if(code){this.studyPart(code[0]);return}
+        if(/^part-[0-9]{1,4}$/.test(key)){
+            const id=Number(key.slice(5))-1;
+            if(id>=0&&id<this.model.parts.length)this.studyPart(id);
+            return;
+        }
+        if(['jointF','jointR','base','glass','trackF','trackR','side'].includes(key)){
+            this.tape.preset(key);return;
+        }
+        if(key==='exploded'){this.ui.change('parts',false);this.explode(1);return}
+        if(key==='tour'&&!this.reduced)this.startTour();
+        if(key==='tour'&&this.reduced)this.ui.change('hero');
+        if(['mud','rain','snow','road','city','city-rain','city-snow'].includes(key)){
+            this.ui.change('');this.camera('hero',true);
+            this.place({mud:4,rain:2,snow:3,road:1,city:5,'city-rain':6,'city-snow':7}[key]);
+            this.drive.set('Lamps',1);
+            if(!this.reduced)this.drive.set('Drive',1);
+            this.ui.refresh();this.request();
+        }
+    }
+    onRoad(){
+        return !!this.d.land&&!this.study&&!this.d.cut&&!this.d.slice&&!this.d.only&&!this.d.explode&&!this.lap.active&&
+            !['shaft','axles','bottom','roof','chassis','parts','shield','belts'].includes(this.cam.name)&&this.cam.camera.position.y>.211;
+    }
+    place(n){
+        this.endTour();
+        if(n){
+            const back=this.study||this.d.cut||this.d.slice||this.d.only||this.d.explode||this.lap.active||
+              ['shaft','axles','bottom','roof','chassis','parts','shield','belts','focus'].includes(this.cam.name)||this.cam.camera.position.y<=.211;
+            if(back&&!this.mirrors.active){
+                if(!['drive','light','body','hero','paint'].includes(this.ui.panel))this.ui.change('');
+                this.camera('hero',true);
+                this.drive.stopBurst();
+            }
+            this.lastLand=n;
+        }
+        this.sceneSet=true;
+        this.drive.set('land',n);
+        this.ui.refresh();this.request();
+    }
+    outside(){
+        const n=this.onRoad()?0:(this.d.land||this.lastLand||1);
+        if(!n)this.lastLand=this.d.land;
+        this.place(n);
+        document.getElementById('car').focus({preventScroll:true});
+    }
+    changeRoute(urban){
+        const n=this.d.land%4;
+        this.place((n||1)+(urban?4:0));
+        if(document.activeElement?.closest('#routes'))surface.focus({preventScroll:true});
+    }
+    request(){
+        if(!this.ready||this.queued||document.hidden)return;
+        this.queued=true;
+        requestAnimationFrame(t=>this.animate(t));
+    }
+    animate(t) {
+        this.queued=false;
+        if(!this.ready||document.hidden)return;
+        const dt=this.last?clamp((t-this.last)/1000,.001,.08333):.01666;
+        this.last=t;
+        if(this.ui.modal.open&&this.ui.dialog==='film'){
+            this.drive.audio.quiet();return;
+        }
+        // Change only the triangle stream during motion. Hierarchy and picking are shared.
+        if(this.quality==='auto'&&!this.small&&this.d.material!==4){
+            if(!this.fastPass){
+                this.stalls=clamp(this.stalls+(dt>.029?2:-.5),0,8);
+                if(this.stalls>=5){this.fastPass=true;this.model.detail(true)}
+            }
+            if(this.fastPass){
+                clearTimeout(this.idle);
+                this.idle=setTimeout(()=>{
+                    this.fastPass=false;this.stalls=0;
+                    this.model.detail(this.small);this.request();
+                },380);
+            }
+        }
+        if(this.tour)this.show(dt);
+        if(this.spin)this.cam.az-=dt*.326;
+        this.draw(dt);
+        if(t-this.lastSync>88){
+            this.ui.sync();
+            this.lastSync=t;
+        }
+        if(this.drive.active()||this.cam.flying||this.spin||this.tour||this.winder.loop||this.locks.loop||this.gears.move||this.lap.running)this.request();
+        else {this.last=0;this.ui.sync()}
+    }
+    draw(dt,photo=false){
+        const s=this.drive.frame(dt,this.clock);
+        this.winder.frame(s,dt);this.locks.frame(s,dt);this.gears.frame(s,dt);
+        this.lap.update(s,dt);
+        if(this.study){
+            const level=this.studyLevel;
+            s.single=level==='one'?this.study.id:null;
+            s.located=level!=='one'?this.study:null;
+            s.only=level==='car'?'':this.study.p.section;
+            s.fit=true;s.land=0;s.hover=null;
+        }
+        this.mirrors.hide();this.mirrors.enable(s);
+        this.model.assemble(s);
+        this.cam.update(dt,s,photo);
+        this.lap.camerawork(photo);
+        const name=this.cam.name;
+        this.studio.render(this.cam.camera,s,this.cam.interior,name,this.lap.hall);
+        this.clock+=dt;
+        this.frames++;
+        if(!photo) {
+            const here=$('#locator');
+            here.hidden=!s.located||this.minimal||!!this.cam.flying;
+            if(!here.hidden){
+                const e=this.study;
+                const pt=world(e.median.clone().applyMatrix4(e.p.matrix)).project(this.cam.camera);
+                here.hidden=pt.z>1||pt.z<0||this.height*e.p.radius/this.cam.gateHeight>18;
+                here.style.left=(pt.x+1)*this.width*.5+'px';
+                here.style.top=(1-pt.y)*this.height*.5+'px';
+            }
+            viewer.classList.toggle('close',s.lap||s.land||this.cam.interior||this.cam.zoom<.861||['headlight','fuelR','fuelL','wheel','focus'].includes(name));
+            this.updateMarks(s);this.tape.update();
+        }
+    }
+    resize() {
+        this.width=Math.max(1,viewer.clientWidth);
+        this.height=Math.max(1,viewer.clientHeight);
+        this.narrow=this.width<900;
+        const ratio=Math.min(devicePixelRatio||1,this.small?1.52:2,Math.sqrt((this.small?2.16e6:4.94e6)/(this.width*this.height)));
+        this.renderer.setPixelRatio(ratio);this.renderer.setSize(this.width,this.height,false);
+        this.request();
+    }
+    gutters(){
+        if(this.minimal)return [14,12,14,12];
+        const w=this.width,h=this.height;
+        if(this.narrow) {
+            const bottom=this.ui.panel?this.ui.drawer.offsetHeight+99:143;
+            if(h<561&&w>h)return [this.ui.panel?this.ui.drawer.offsetWidth+20:18,63,h>=342?69:30,73];
+            return [12,Math.min(126,h*.199),12,Math.min(bottom,h*.561)];
+        }
+        const margin=clamp(w*.024,20,48);
+        const control=this.ui.panel?this.ui.drawer:$('#rail');
+        const left=control.offsetWidth+margin;
+        return [left,Math.min(h*.137,margin+61),margin+67,Math.min(h*.178,margin+102)];
+    }
+    studyPart(id,level='one'){
+        if(this.lap.active)this.ui.change('');
+        this.ui.dismiss();
+        this.deselect();this.endTour();
+        this.library??=partIndex(this.model);
+        this.study=this.library.all.get(Number(id));
+        if(!this.study)return;
+        this.drive.resetPose();this.drive.stopBurst();
+        this.d.only='';this.spin=false;
+        if(!this.studyLevel){
+            this.studyPaint=this.d.material;
+            this.d.material=0;
+        }
+        this.studyLevel=level;
+        this.ui.change('parts',false);
+        this.cam.load('parts',level==='one'||this.reduced);
+        this.ui.refresh();this.request();
+    }
+    leaveStudy(back=false){
+        if(!this.study)return;
+        this.study=null;this.studyLevel='';
+        this.d.material=this.studyPaint||0;
+        this.d.only='';this.spin=false;
+        this.ui.partPage='spread';
+        if(this.ui.panel==='parts')this.ui.renderPanel();
+        if(back)this.cam.load('hero',true);
+        this.request();
+    }
+    camera(key,instant=false) {
+        if(['levers','shifter'].includes(key)){this.gears.open(key);return}
+        if(this.gears.active)this.ui.change('');
+        if(['shield','belts'].includes(key)){
+            if(this.lap.active)this.ui.change('');
+            this.drive.set('land',0);
+            if(key==='belts')this.drive.set('Shield',1);
+        }
+        if(this.lap.active){
+            if(['door','engine','hood','parts','fuelL','fuelR'].includes(key))this.ui.change('');
+            else this.lap.follow=false;
+        }
+        if(this.winder.active||this.locks.active||this.mirrors.active)this.ui.change('');
+        this.leaveStudy();
+        if(!views[key])return;
+        this.deselect();this.hover=null;this.spin=false;
+        this.d.slice=0;
+        if(key!=='parts'){
+            this.drive.stopBurst();this.d.only='';
+            this.d.cut=key==='chassis'?'chassis':'';
+        }
+        if(key==='parts'){
+            this.drive.resetPose();
+        }else if(key==='door')this.drive.set('Door_Side',1);
+        else if(key==='engine'||key==='hood')this.drive.set('Cover',1);
+        const prev=this.cam.name;
+        if(!['shield','belts'].includes(key)&&['shield','belts'].includes(prev))this.drive.set('Shield',0);
+        if(!['hood','engine'].includes(key)&&['hood','engine'].includes(prev))this.drive.set('Cover',0);
+        if(key!=='door'&&prev==='door')this.drive.set('Door_Side',0);
+        if(key==='shaft'&&this.d.Drive)this.drive.set('slow',1);
+        this.cam.load(key,instant||this.reduced);
+        if(this.ui.panel==='parts'&&this.ui.partPage==='slice'){
+            this.ui.partPage='spread';
+            this.ui.renderPanel();
+        }
+        this.ui.refresh();this.request();
+    }
+    cut(value) {
+        this.camera(value?'chassis':'hero');
+        this.d.cut=value;
+        this.ui.refresh();this.request();
+    }
+    solo(section){
+        this.deselect();
+        this.drive.resetPose();
+        this.d.only=section;
+        this.cam.load('parts');
+        this.ui.refresh();this.request();
+    }
+    sectionPlane(index) {
+        this.deselect();this.hover=null;this.spin=false;
+        this.drive.stopBurst();
+        this.d.only='';this.d.cut='';this.d.slice=+index;
+        this.cam.load(['hero','roof','left','front'][+index],true);
+        this.ui.refresh();this.request();
+    }
+    explode(f) {
+        this.leaveStudy();
+        if(this.cam.name!=='parts')this.camera('parts');
+        this.deselect();this.drive.spread(f);
+        this.ui.refresh();this.request();
+    }
+    async toggle(key) {
+        if(key==='Shift'){
+            if(!this.gears.active||this.gears.view!=='shifter')this.gears.open('shifter');
+            else this.gears.engage(({N:'1',1:'2',2:'3',3:'4',4:'5',5:'R',R:'N'})[this.gears.gear]);
+            return;
+        }
+        if(this.gears.active&&['Low_Range','Front_Hubs'].includes(key)){
+            this.gears.select(key,key==='Low_Range'?(this.d[key]===1?0:this.d[key]+.5):1-this.d[key]);return;
+        }
+        if(this.gears.active&&['Drive','Motor','Lift','Roof','Sweep'].includes(key))this.ui.change('');
+        if((key==='Drive'||key==='Shield')&&this.cam.name==='belts'&&this.d.Shield)this.camera('shield');
+        if(this.lap.active&&key==='Drive'){this.lap.toggle();return}
+        if(this.lap.active&&key==='lapRepeat'){this.lap.repeat=!this.lap.repeat;this.ui.refresh();return}
+        if(this.lap.active&&key==='spin')this.lap.release();
+        if(this.lap.active&&['Roof','Motor','Lift'].includes(key))this.ui.change('');
+        if((this.winder.active||this.locks.active)&&['Drive','Motor','Lift','Roof','Sweep'].includes(key))this.ui.change('');
+        if(this.study&&['Drive','Motor','Lift','Roof','Sweep'].includes(key))this.leaveStudy(true);
+        switch(key) {
+            case 'pierce':this.tape.flip();break;
+            case 'audio':{
+                try {await this.drive.audio.toggle()}
+                catch {this.drive.audio.enabled=false;this.ui.notice('Браузер заблокировал звук')}
+                break;
+            }
+            case 'dark':this.setTheme(!this.dark);break;
+            case 'markers':this.showPoints=!this.showPoints;break;
+            case 'spin':this.spin=!this.spin;break;
+            case 'onscreen':this.reduced=!this.reduced;if(this.reduced)this.spin=false;break;
+            case 'Roof':this.d.cut=this.d.cut==='roof'?'':'roof';break;
+            default:{
+                if(key==='Drive'&&!this.d.Drive&&!this.sceneSet&&!this.d.land&&!this.d.cut&&
+                    !this.d.slice&&!this.d.only&&!this.d.explode&&['','hero'].includes(this.ui.panel)&&
+                    ['hero','rear','wheel','headlight','driver','cab','cabin','front'].includes(this.cam.name))this.drive.set('land',1);
+                if(key==='Drive'&&!this.d.Drive&&(this.d.explode||this.d.only))this.camera('hero');
+                if(key==='Drive'&&this.cam.name==='shaft'&&!this.d.Drive)this.drive.set('slow',1);
+                if(key==='Cover'&&this.cam.name==='engine'&&this.d.Cover){this.camera('cab');break}
+                this.drive.toggle(key);
+                break;
+            }
+        }
+        this.ui.refresh();this.request();
+    }
+    setTheme(value) {
+        this.dark=value;
+        document.documentElement.dataset.theme=value?'dark':'light';
+        $('meta[name=theme-color]').setAttribute('content',value?'#172022':'#eef0ec');
+        this.ui.refresh();this.request();
+    }
+    qualityChange(level) {
+        clearTimeout(this.idle);this.stalls=0;this.fastPass=false;
+        this.quality=level;
+        this.small=level==='auto'?defaultSmall():level==='quick';
+        this.model.detail(this.small);this.resize();
+    }
+    reset(){
+        this.endTour();
+        this.leaveStudy();
+        for(const m of Object.values(this.mirrors.decks||{}))m.set(0,0);
+        this.tape.wipe();this.tape.through=false;this.sceneSet=false;this.lastLand=1;this.filter=null;this.drive.reset();
+        this.ui.bodyPage='doors';this.ui.drivePage='run';this.ui.partPage='spread';
+        this.ui.change('');
+        this.camera('hero');
+        this.spin=false;this.showPoints=true;this.hover=null;
+        this.qualityChange('auto');
+        this.setTheme(false);
+        this.reduced=motion.matches;
+        this.ui.notice('Модель в исходном положении');
+    }
+    action(key) {
+        const dialog=['info','settings','cameras','film','catalog','sheets'].includes(key);
+        if(key!=='dismiss'&&this.ui.modal.open&&!dialog)this.ui.dismiss();
+        if(dialog){
+            if(key==='film'){this.drive.audio.quiet();this.spin=false}
+            this.ui.showDialog(key);return;
+        }
+        if((this.lap.active||this.locks.active)&&['explode','openDoors','closeDoors','winder','measure','locks'].includes(key))this.ui.change('');
+        if(this.lap.active&&['in','out'].includes(key))this.lap.release();
+        const commands={
+            outside:()=>this.outside(),
+            highway:()=>this.changeRoute(false),urban:()=>this.changeRoute(true),
+            lap:()=>this.lap.open(),lapPlay:()=>this.lap.toggle(),lapPrev:()=>this.lap.seek(Math.round(this.lap.frame)),lapNext:()=>this.lap.seek(Math.round(this.lap.frame)+2),
+            mirrors:()=>this.mirrors.open(),mirrorFocus:()=>this.mirrors.view(),mirrorReset:()=>this.mirrors.reset(),
+            gears:()=>this.gears.open(),gearFocus:()=>this.gears.show(this.gears.view),
+            locks:()=>this.locks.open(),lockPlay:()=>this.locks.operate(),lockFocus:()=>this.locks.view(),
+            lockUpper:()=>this.locks.view('top'),lockLower:()=>this.locks.view('base'),
+            lockOutside:()=>this.locks.view('outside'),lockPair:()=>{this.locks.view('pair');this.locks.operate(true)},
+            winder:()=>this.winder.open(),
+            windPlay:()=>this.winder.run(),
+            windWhole:()=>this.winder.view(),
+            windDrum:()=>this.winder.view('drum'),
+            windClamp:()=>this.winder.view('clamp'),
+            measure:()=>this.tape.open(),
+            tapeReset:()=>this.tape.wipe(),
+            goPart:()=>{if(this.focusHit)this.studyPart(this.focusHit.part.id)},
+            backParts:()=>{this.leaveStudy();this.camera('parts')},
+            goGroup:()=>{if(this.study){const group=this.study.p.section;this.leaveStudy();this.solo(group)}},
+            home:()=>{this.ui.change('');this.camera('hero')},
+            back:()=>(this.lap.active||this.mirrors.active||this.gears.active)?this.ui.change('drive'):(this.winder.active||this.locks.active)?this.ui.change('body'):this.tape.active?this.tape.open():this.ui.change(''),
+            dismiss:()=>this.ui.dismiss(),
+            reset:()=>this.reset(),
+            screen:()=>this.compact(!this.minimal),
+            theme:()=>this.toggle('dark'),
+            sound:()=>this.toggle('audio'),
+            spin:()=>this.toggle('spin'),
+            marks:()=>this.toggle('markers'),
+            photo:()=>this.photo(),
+            in:()=>this.cam.dolly(.818),
+            out:()=>this.cam.dolly(1/.818),
+            fit:()=>{this.spin=false;if(this.lap.active)this.lap.view('hero');else if(this.winder.active)this.winder.view();else if(this.locks.active)this.locks.view();else if(this.mirrors.active)this.mirrors.view();else this.cam.load(this.study?'parts':this.cam.name==='focus'?'hero':this.cam.name)},
+            toPaint:()=>this.ui.change('paint'),
+            openDoors:()=>{this.drive.stopVehicle();for(const k of doors)this.d[k]=1;this.drive.audio.play('open',.99)},
+            closeDoors:()=>this.drive.closeDoors(),
+            allGlass:()=>sideGlass.forEach(k=>this.drive.set(k,1)),
+            shutGlass:()=>sideGlass.forEach(k=>this.drive.set(k,0)),
+            explode:()=>this.explode((this.drive.burst?this.drive.burst.end:this.d.explode)>.001?0:1),
+            focus:()=>{if(this.focusHit){const {part,point}=this.focusHit;this.cam.focus(point,part);this.deselect()}},
+            isolate:()=>{if(this.focusHit){const key=this.focusHit.part.section;this.ui.partPage='spread';this.ui.change('parts',false);this.solo(key)}},
+            clear:()=>this.deselect(),
+            tour:()=>this.tour?this.endTour():this.startTour(),
+            panelReset:()=>this.resetSection()
+        };
+        if(commands[key])commands[key]();else if(views[key])this.camera(key);
+        this.ui.refresh();this.request();
+    }
+    resetSection(){
+        if(this.lap.active){this.lap.restart();return}
+        if(this.mirrors.active){this.mirrors.reset();return}
+        if(this.locks.active){this.locks.open();return}
+        if(this.winder.active){this.d[this.winder.key]=0;this.winder.stage=2;this.winder.switchSide(this.winder.side);return}
+        if(this.tape.active){this.tape.wipe();this.tape.through=false;this.ui.refresh();return}
+        this.leaveStudy();
+        const fresh=defaults();
+        const keys=({body:[...openings,'Sweep','cut'],light:[...optics],paint:['color','wear','material'],drive:['land','speed','Steer','Drive','Motor','Lift','slow','Low_Range','Front_Hubs','reverseGear','Reverse','cut','steerAuto','Brake']})[this.ui.panel];
+        if(keys)for(const k of keys)this.drive.set(k,fresh[k]);
+        if(this.ui.panel==='parts'){
+            this.d.only='';this.d.material=0;
+            if(this.d.slice){this.d.depth=48;this.sectionPlane(1);return}
+            this.explode(0);this.cam.load('parts');
+        }
+        if(this.ui.panel==='hero')this.reset();
+        if(this.ui.panel==='drive'||this.ui.panel==='body')this.camera('hero');
+    }
+    compact(value) {
+        this.minimal=value;
+        $('#chrome').hidden=value;
+        $('#showUI').hidden=!value;
+        this.deselect();this.ui.tooltip('');
+        if(value&&document.fullscreenEnabled&&!document.fullscreenElement)viewer.requestFullscreen().catch(()=>{});
+        else if(!value&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+        this.request();
+    }
+    partAction(p,hit) {
+        if(!p)return;
+        const key=p.action;
+        if(this.mirrors.active||this.cam.name==='cab'||this.cam.name==='driver'){
+            const id=this.mirrors.which(p);
+            if(id){if(this.mirrors.active)this.mirrors.view(id);else this.mirrors.open(id);return}
+        }
+        if(this.locks.active){
+            if(key.startsWith('Latch')||(this.locks.lens==='pair'&&key.startsWith('Door_R'))){this.locks.toggle(key.slice(-1));return}
+            this.select(hit||{part:p,point:world(p.center.clone().applyMatrix4(p.matrix))});return;
+        }
+        if(this.winder.active&&[this.winder.key,'Vent'+this.winder.side].includes(key)){
+            this.winder.loop=false;this.toggle(key);return;
+        }
+        if(this.d.explode||this.d.only||!key)this.select(hit||{part:p,point:world(p.center.clone().applyMatrix4(p.matrix))});
+        else if(key==='Steer'){
+            this.drive.set('Steer',this.d.Steer===0?22:this.d.Steer>0?-22:0);
+            this.ui.refresh();this.request();
+        }else this.toggle(key);
+    }
+    select(hit) {
+        this.focusHit=hit;
+        const p=hit.part;
+        const item=$('#current');
+        item.innerHTML='<button class="partLink" data-do="goPart" aria-label="Рассмотреть эту деталь отдельно"><strong></strong><small></small></button><button data-do="focus" aria-label="Приблизить деталь">'+icon('focus')+'</button><button data-do="isolate" aria-label="Показать узел отдельно">'+icon('solo')+'</button><button data-do="clear" aria-label="Убрать выделение">'+icon('x')+'</button>';
+        item.querySelector('strong').textContent=p.name;
+        item.querySelector('small').textContent=p.g.title;
+        this.hover={p:p.i};item.hidden=this.minimal;
+        this.request();
+    }
+    deselect(){
+        this.focusHit=null;this.hover=null;
+        $('#current').hidden=true;this.ui.tooltip('');
+        this.request();
+    }
+    setupMarks(){
+        const pins=[
+            [2068,[-.975,.182,1.259],[-1,0,0]],[2205,[.975,.182,1.259],[1,0,0]],[2077,[-.974,1.669,1.26],[-1,0,0]],
+            [2588,[-.601,-.985,1.038],[0,-1,0]],[2725,[.601,-.985,1.038],[0,-1,0]],
+            [21,[0,-.939,1.091],[0,-1,0]],[22,[-.235,3.271,1.251],[0,1,0]],[23,[.235,3.27,1.251],[0,1,0]],
+            [89,[-.878,2.3,.369],[-1,0,0]],[101,[.878,2.3,.369],[1,0,0]],[2282,[.944,1.164,.824],[1,0,0]],[2154,[-.944,.618,.824],[-1,0,0]],
+            [25,[0,1.33,2.085],[0,0,1]]
+        ];
+        this.pins=pins.map(([id,point,normal])=>{
+            const b=document.createElement('button');
+            b.className='pin';b.dataset.pin=id;b.innerHTML='<b></b>';
+            $('#marks').appendChild(b);
+            return {b,id,p:this.model.parts[id],point:V(...point),normal:V(...normal)};
+        });
+    }
+    updateMarks(s) {
+        const cam=this.cam.camera;
+        const enabled=!this.mirrors.active&&!this.locks.active&&this.showPoints&&!this.minimal&&!this.tour&&!this.drag.size&&!this.cam.flying&&!this.d.only&&s.explode<.002&&!s.slice&&!this.d.Drive&&(!s.cut||s.cut==='roof')&&
+           ['hero','front','rear','left','right','roof','parts'].includes(this.cam.name)&&!this.ui.panel&&!this.spin;
+        $('#marks').hidden=!enabled;
+        if(!enabled)return;
+        const from=local(cam.position),list=[],seen=new Set();
+        const [left,top,right,bottom]=this.gutters();
+        const w=this.width,h=this.height;
+        for(const pin of this.pins) {
+            const {b,point,normal,p,id}=pin;
+            const key=p.action;
+            let good=p.visible&&V().subVectors(from,point).normalize().dot(normal)>.302&&!seen.has(key);
+            if(key==='Lamps'&&((from.x<0&&id===2725)||(from.x>=0&&id===2588)))good=false;
+            const pt=world(point.clone().applyMatrix4(p.matrix)).project(cam);
+            const x=(pt.x+1)*w*.5,y=(1-pt.y)*h*.5;
+            if(x<left+13||x>w-right-13||y<top+8||y>h-bottom||pt.z>1||pt.z<0)good=false;
+            if(list.length>=(this.narrow?3:5)||list.some(([a,c])=>Math.hypot(a-x,c-y)<54))good=false;
+            if(key==='Roof'&&this.cam.name!=='roof')good=false;
+            b.hidden=!good;
+            if(!good)continue;
+            b.setAttribute('aria-label',prompt(p,this.d));
+            seen.add(key);list.push([x,y]);
+            b.style.left=x+'px';b.style.top=y+'px';
+        }
+    }
+    ray(x,y,through=false) {
+        const rc=new T.Raycaster();
+        rc.setFromCamera(xy(x,y),this.cam.camera);
+        return this.model.pick(rc.ray,through||this.cam.interior);
+    }
+    tap(x,y,double,through) {
+        if(this.lap.active&&!double){this.lap.toggle();return}
+        if(this.lap.active)this.lap.release();
+        if(this.tape.active){this.tape.tap(x,y,through);return}
+        if(this.study){
+            const hit=this.ray(x,y,true);
+            if(hit&&this.studyLevel!=='one')this.studyPart(hit.part.id);
+            return;
+        }
+        const hit=this.ray(x,y,through);
+        if(!hit){this.deselect();return}
+        if(double){
+            this.deselect();this.cam.focus(hit.point,hit.part);
+            this.ui.refresh();this.request();return;
+        }
+        this.partAction(hit.part,hit);
+    }
+    moveHint(e) {
+        if(this.tape.active){surface.style.cursor='crosshair';return}
+        if(this.lap.active||this.study||e.pointerType==='touch'||this.minimal||this.spin||this.tour||this.focusHit||this.cam.flying||this.d.Drive||this.drive.burst)return;
+        if(e.timeStamp-(this.lastHint||0)<76)return;
+        this.lastHint=e.timeStamp;
+        const hit=this.ray(e.clientX,e.clientY,e.altKey);
+        const p=hit?.part;
+        const group=this.d.explode||this.d.only||this.mirrors.active?'':p?.action;
+        const hover=p?{p:p.i,group}:null;
+        surface.style.cursor=p?'pointer':'grab';
+        const mirror=p&&(this.mirrors.active||this.cam.name==='cab'||this.cam.name==='driver')&&this.mirrors.which(p);
+        if(p)this.ui.tooltip(mirror?(this.mirrors.active?'Потянуть зеркало':'Настроить зеркало'):group?prompt(p,this.d):p.name,e.clientX,e.clientY-19);
+        else this.ui.tooltip('');
+        if(this.hover?.p!==hover?.p){this.hover=hover;this.request()}
+    }
+    bind() {
+        const c=surface;
+        const stop=()=>{this.spin=false;if(this.tour)this.endTour();this.ui.tooltip('');this.deselect()};
+        const pair=()=>{
+            const [a,b]=this.drag.values();
+            return {distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),x:.5*(a.x+b.x),y:.5*(a.y+b.y)};
+        };
+        c.addEventListener('contextmenu',e=>e.preventDefault());
+        c.addEventListener('pointerdown',e=>{
+            if(!this.ready||this.drag.size>=2)return;
+            stop();c.setPointerCapture(e.pointerId);
+            this.drag.set(e.pointerId,{x:e.clientX,y:e.clientY,originX:e.clientX,originY:e.clientY,pan:e.button===2||e.button===1||e.shiftKey,tap:e.button===0});
+            if(this.drag.size>1)for(const d of this.drag.values()){d.tap=false;d.crank=null}
+            else this.drag.get(e.pointerId).crank=(this.gears.active?this.gears:this.locks.active?this.locks:this.mirrors.active?this.mirrors:this.winder).pointerDown(e.clientX,e.clientY,e.button===0&&!e.shiftKey);
+            this.hover=null;this.ui.refresh();this.request();
+        });
+        c.addEventListener('pointermove',e=>{
+            if(!this.ready)return;
+            const prev=this.drag.get(e.pointerId);
+            if(!prev){if(!this.drag.size)this.moveHint(e);return}
+            const two=this.drag.size===2,prior=two?pair():null;
+            const dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+            prev.x=e.clientX;prev.y=e.clientY;
+            if(Math.hypot(prev.x-prev.originX,prev.y-prev.originY)>4.47)prev.tap=false;
+            if(this.lap.active&&(two||!prev.tap))this.lap.release();
+            if(two){
+                const after=pair();
+                this.cam.dolly(prior.distance/after.distance);
+                this.cam.pan(after.x-prior.x,after.y-prior.y);
+            }else if(prev.crank)(prev.crank.selector?this.gears:prev.crank.lock?this.locks:prev.crank.mirror?this.mirrors:this.winder).drag(prev.crank,e.clientX,e.clientY);
+            else if(prev.pan)this.cam.pan(dx,dy);
+            else if(!prev.tap)this.cam.rotate(dx,dy);
+            this.request();
+        });
+        c.addEventListener('pointerup',e=>{
+            const prev=this.drag.get(e.pointerId);this.drag.delete(e.pointerId);
+            if(prev?.tap){
+                const x=e.clientX,y=e.clientY;
+                if(this.tape.active){this.tape.tap(x,y,e.altKey);this.request();return}
+                const again=this.lastTap&&e.timeStamp-this.lastTap.t<326&&Math.hypot(this.lastTap.x-x,this.lastTap.y-y)<14;
+                if(again){clearTimeout(this.delayed);this.lastTap=null;this.tap(x,y,true,e.altKey)}
+                else{
+                    this.lastTap={x,y,t:e.timeStamp};
+                    this.delayed=setTimeout(()=>{if(!this.drag.size&&!this.ui.modal.open)this.tap(x,y,false,e.altKey)},326);
+                }
+            }
+            this.request();
+        });
+        for(const name of ['pointercancel','lostpointercapture'])c.addEventListener(name,e=>{if(this.drag.delete(e.pointerId))this.request()});
+        c.addEventListener('pointerleave',()=>{if(!this.focusHit){this.hover=null;this.ui.tooltip('');this.request()}});
+        c.addEventListener('wheel',e=>{
+            e.preventDefault();stop();
+            if(this.lap.active)this.lap.release();
+            const unit=e.deltaMode===1?17:e.deltaMode===2?410:1;
+            this.cam.dolly(Math.exp(clamp(unit*e.deltaY*(e.ctrlKey?.009:.00127),-.396,.396)));
+            this.request();
+        },{passive:false});
+        window.addEventListener('keydown',e=>{
+            if(this.ui.modal.open||e.altKey||e.ctrlKey||e.metaKey||!this.ready)return;
+            if(e.target.closest('input,select,textarea')&&e.code!=='Escape')return;
+            if(e.target.closest('button')&&['Space','Enter'].includes(e.code))return;
+            if(e.repeat&&!e.code.startsWith('Arrow')&&!['Equal','Minus','NumpadAdd','NumpadSubtract'].includes(e.code))return;
+            if(this.tour){this.endTour();if(e.code==='Escape'||e.code==='KeyT')return}
+            if(this.lap.active&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Equal','Minus','NumpadAdd','NumpadSubtract'].includes(e.code))this.lap.release();
+            const cmd=({
+                KeyD:()=>this.outside(),
+                KeyG:()=>this.changeRoute(this.d.land<5),
+                KeyL:()=>this.lap.active?this.action('back'):this.lap.open(),
+                ArrowLeft:()=>this.cam.rotate(-14,0),ArrowRight:()=>this.cam.rotate(14,0),ArrowUp:()=>this.cam.rotate(0,-14),ArrowDown:()=>this.cam.rotate(0,14),
+                Space:()=>this.toggle('Drive'),KeyF:()=>this.toggle('Lamps'),KeyV:()=>this.toggle('Sweep'),KeyX:()=>this.action('explode'),
+                KeyT:()=>this.action('tour'),KeyH:()=>this.action('screen'),Digit0:()=>this.action('home'),KeyR:()=>this.reset(),KeyB:()=>this.camera('cab'),KeyC:()=>this.ui.showDialog('cameras'),
+                KeyJ:()=>this.mirrors.active?this.action('back'):this.mirrors.open(),
+                KeyQ:()=>this.gears.active?this.action('back'):this.gears.open(),
+                KeyZ:()=>this.locks.active?this.action('back'):this.locks.open(),
+                KeyW:()=>this.winder.active?this.action('back'):this.winder.open(),
+                Slash:()=>this.action('catalog'),KeyK:()=>this.action('catalog'),KeyP:()=>this.action('sheets'),KeyM:()=>this.action('measure'),
+                KeyO:()=>this.action(this.d.Door_FL?'closeDoors':'openDoors'),
+                Escape:()=>this.minimal?this.compact(false):this.focusHit?this.deselect():this.ui.panel?this.ui.change(''):this.camera('hero'),
+                Equal:()=>this.cam.dolly(.882),Minus:()=>this.cam.dolly(1.134),NumpadAdd:()=>this.cam.dolly(.882),NumpadSubtract:()=>this.cam.dolly(1.134)
+            })[e.code];
+            if(cmd){e.preventDefault();cmd();this.ui.refresh();this.request()}
+        });
+        window.addEventListener('resize',()=>this.resize());
+        document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&this.minimal)this.compact(false)});
+        motion.addEventListener?.('change',()=>{this.reduced=motion.matches;if(this.reduced)this.spin=false;this.request()});
+        document.addEventListener('visibilitychange',()=>{
+            if(document.hidden)this.drive.audio.quiet();
+            else {this.resumeAudio();this.last=0;this.request()}
+        });
+        this.ui.modal.addEventListener('close',()=>this.resumeAudio());
+        c.addEventListener('webglcontextlost',e=>{
+            e.preventDefault();this.ready=false;
+            this.ui.notice('Видеопамять занята. Восстанавливаем сцену');
+        });
+        c.addEventListener('webglcontextrestored',()=>{
+            this.ready=true;
+            this.model.bones.needsUpdate=this.model.extents.needsUpdate=true;
+            this.qualityChange('quick');this.ui.refresh();this.request();
+        });
+    }
+    resumeAudio(){
+        const a=this.drive.audio;
+        if(a.enabled&&a.ctx)a.volume.gain.setTargetAtTime(.29,a.ctx.currentTime,.041);
+    }
+    async photo() {
+        if(this.saving)return;
+        this.saving=true;
+        const w=3840,H=2160;
+        const recording=document.createElement('canvas');
+        try {
+            recording.width=w;recording.height=H;
+            const ctx=recording.getContext('2d');
+            const bg=ctx.createRadialGradient(w*.49,H*.423,38,w*.49,H*.47,w*.679);
+            bg.addColorStop(0,this.dark?'#364246':'#fcfcfa');bg.addColorStop(1,this.dark?'#11181a':'#dfe2e0');
+            ctx.fillStyle=bg;ctx.fillRect(0,0,w,H);
+            this.width=w;this.height=H;
+            this.renderer.setPixelRatio(1);
+            this.renderer.setSize(w,H,false);
+            this.model.detail(false);
+            this.draw(0,true);
+            ctx.drawImage(surface,0,0);this.tape.annotate(ctx);
+            recording.toBlob(blob=>{
+                if(!blob){this.ui.notice('Не удалось записать изображение');return}
+                const link=$('#download');
+                link.download='УАЗ-220695-'+this.cam.name+'.png';
+                link.href=URL.createObjectURL(blob);
+                link.click();setTimeout(()=>URL.revokeObjectURL(link.href),8000);
+            },'image/png');
+            this.ui.notice('Сохраняем 3840 × 2160');
+        }catch(e){this.ui.notice('Не удалось сохранить снимок')}
+        finally{this.model.detail(this.small||this.fastPass);this.resize();this.saving=false;this.request()}
+    }
+    startTour() {
+        this.reset();
+        this.ui.notice('Автопоказ. Коснитесь модели, чтобы остановить');
+        this.tour={t:0,i:-1};
+        this.spin=true;
+        this.request();
+    }
+    endTour(){
+        if(!this.tour)return;
+        this.tour=null;this.spin=false;
+        this.drive.stopVehicle();
+        this.ui.refresh();
+    }
+    show(dt){
+        const t=this.tour;
+        t.t+=dt;
+        const cues=[
+            [0,()=>{this.spin=true;this.d.Lamps=1}],
+            [3,()=>{this.spin=false;this.d.Door_Side=1;this.d.Door_FR=1;this.d.GlassR=1}],
+            [5,()=>{this.camera('door');this.d.Cabin=1}],
+            [7,()=>{this.camera('cab');this.d.Sweep=1;this.d.steerAuto=1;this.d.Dash=1}],
+            [9.5,()=>{this.camera('engine');this.d.Motor=1}],
+            [11.75,()=>{this.camera('chassis');this.drive.set('Drive',1);this.d.Lift=1;this.d.slow=1;this.d.steerAuto=1;this.spin=true}],
+            [16,()=>{this.camera('shaft');this.d.slow=1}],
+            [19,()=>{this.camera('hero');this.d.GlassR=0;this.drive.set('land',1);this.d.slow=0;this.d.Lift=0;this.d.speed=34;this.d.Sweep=0;this.d.steerAuto=0;this.spin=!this.reduced}],
+            [22.5,()=>{this.camera('driver');this.drive.set('land',2)}],
+            [25.5,()=>{this.camera('rear');this.drive.set('land',3);this.spin=!this.reduced}],
+            [29,()=>{this.camera('hero');this.drive.set('land',4);this.d.speed=27;this.cam.pitch=1.492;this.spin=!this.reduced}],
+            [31.5,()=>{this.camera('wheel');this.d.slow=1}],
+            [34,()=>{this.d.slow=0;this.drive.set('land',0);this.camera('parts');this.d.Lamps=this.d.Cabin=this.d.Dash=0;this.d.GlassR=0;this.spin=!this.reduced;this.drive.spread(1,4.52)}],
+            [40,()=>{this.drive.spread(0,3.8)}],
+            [44.5,()=>{this.camera('hero');this.d.wear=1}],
+            [47,()=>{this.d.speed=16;this.d.wear=.158;this.endTour()}]
+        ];
+        while(t.i<cues.length-1&&t.t>=cues[t.i+1][0])cues[++t.i][1]();
+    }
+}
+function fallback(a){
+    a.ready=false;
+    const load=$('#loading');
+    load.className='problem';
+    $('#loadName').textContent='Буханка · УАЗ-220695';
+    $('#loadBar').hidden=true;
+    status.textContent='Для осмотра в 3D нужен WebGL 2. Можно открыть галерею модели или посмотреть фильм.';
+    $('#car').inert=true;
+    const source={"hero": "assets/view-hero.webp", "front": "assets/view-front.webp", "rear": "assets/view-rear.webp", "left": "assets/view-left.webp", "right": "assets/view-right.webp", "wheel": "assets/view-wheel.webp", "headlight": "assets/view-headlight.webp", "cab": "assets/view-cab.webp", "driver": "assets/view-driver.webp", "dash": "assets/view-dash.webp", "cabin": "assets/view-cabin.webp", "door": "assets/view-door.webp", "engine": "assets/view-engine.webp", "roof": "assets/view-roof.webp", "bottom": "assets/view-bottom.webp", "chassis": "assets/view-chassis.webp", "shaft": "assets/view-shaft.webp", "axles": "assets/view-axles.webp"};
+    const row=document.createElement('div');
+    row.className='offline';
+    const album=document.createElement('div');
+    album.className='shots';
+    for(const [key,[name]] of Object.entries(views)){
+        const pic=$('#pic-'+key);
+        if(!pic)continue;
+        const img=new Image();
+        img.src='data:image/webp;base64,'+pic.textContent.trim();
+        img.alt=name;
+        const item=document.createElement('button');item.className='shot';
+        item.append(img,document.createTextNode(name));album.append(item);
+        item.onclick=()=>{
+            $('#modalHeading').textContent=name;
+            const full=img.cloneNode();full.className='offlineImage';
+            const local=new Image();
+            local.onload=()=>{full.src=local.src};
+            if(source[key])local.src=source[key];
+            $('#modal').dataset.page='film';
+            const back=document.createElement('button');
+            back.textContent='Все ракурсы';back.onclick=gallery;
+            $('#modalBody').replaceChildren(full,back);
+        };
+    }
+    function gallery(){
+        $('#modalHeading').textContent='Ракурсы';
+        $('#modal').dataset.page='cameras';
+        $('#modalBody').replaceChildren(album);
+        if(!a.ui.modal.open)a.ui.modal.showModal();
+    }
+    const show=document.createElement('button');show.className='main-action';
+    show.textContent='Ракурсы';show.onclick=gallery;
+    const film=document.createElement('a');film.className='main-action';
+    film.href='First-look.mp4';film.textContent='Фрагмент фильма';
+    $('[data-do=dismiss]').onclick=()=>a.ui.dismiss();
+    row.append(show,film);
+    $('#loadWrap').appendChild(row);
+    document.documentElement.dataset.ready='failed';
+}
+const viewerApp=new Viewer();
+$('#chrome').inert=true;
+if(location.hash==='#verify')window.inspectUAZ=viewerApp;
+viewerApp.init().catch(e=>{
+    console.error(e);
+    fallback(viewerApp);
+});

@@ -1,0 +1,204 @@
+{
+  "pic-axles": {
+    "path": "assets/pic-axles.webp",
+    "inline": true
+  },
+  "pic-belts": {
+    "path": "assets/pic-belts.webp",
+    "inline": true
+  },
+  "pic-bottom": {
+    "path": "assets/pic-bottom.webp",
+    "inline": true
+  },
+  "pic-cab": {
+    "path": "assets/pic-cab.webp",
+    "inline": true
+  },
+  "pic-cabin": {
+    "path": "assets/pic-cabin.webp",
+    "inline": true
+  },
+  "pic-chassis": {
+    "path": "assets/pic-chassis.webp",
+    "inline": true
+  },
+  "pic-dash": {
+    "path": "assets/pic-dash.webp",
+    "inline": true
+  },
+  "pic-door": {
+    "path": "assets/pic-door.webp",
+    "inline": true
+  },
+  "pic-driver": {
+    "path": "assets/pic-driver.webp",
+    "inline": true
+  },
+  "pic-engine": {
+    "path": "assets/pic-engine.webp",
+    "inline": true
+  },
+  "pic-front": {
+    "path": "assets/pic-front.webp",
+    "inline": true
+  },
+  "pic-headlight": {
+    "path": "assets/pic-headlight.webp",
+    "inline": true
+  },
+  "pic-hero": {
+    "path": "assets/pic-hero.webp",
+    "inline": true
+  },
+  "pic-left": {
+    "path": "assets/pic-left.webp",
+    "inline": true
+  },
+  "pic-levers": {
+    "path": "assets/pic-levers.webp",
+    "inline": true
+  },
+  "pic-rear": {
+    "path": "assets/pic-rear.webp",
+    "inline": true
+  },
+  "pic-right": {
+    "path": "assets/pic-right.webp",
+    "inline": true
+  },
+  "pic-roof": {
+    "path": "assets/pic-roof.webp",
+    "inline": true
+  },
+  "pic-shaft": {
+    "path": "assets/pic-shaft.webp",
+    "inline": true
+  },
+  "pic-shield": {
+    "path": "assets/pic-shield.webp",
+    "inline": true
+  },
+  "pic-shifter": {
+    "path": "assets/pic-shifter.webp",
+    "inline": true
+  },
+  "pic-wheel": {
+    "path": "assets/pic-wheel.webp",
+    "inline": true
+  },
+  "b-lap": {
+    "path": "assets/b-lap.bin",
+    "inline": false
+  },
+  "b-studio": {
+    "path": "assets/b-studio.bin",
+    "inline": false
+  },
+  "b-blue": {
+    "path": "assets/b-blue.bin",
+    "inline": false
+  },
+  "b-model": {
+    "path": "assets/b-model.bin",
+    "inline": false
+  },
+  "b-points": {
+    "path": "assets/b-points.bin",
+    "inline": false
+  },
+  "b-tri": {
+    "path": "assets/b-tri.bin",
+    "inline": false
+  },
+  "b-light": {
+    "path": "assets/b-light.bin",
+    "inline": false
+  },
+  "b-solo": {
+    "path": "assets/b-solo.bin",
+    "inline": false
+  },
+  "b-Wear": {
+    "path": "assets/b-Wear.webp",
+    "inline": false,
+    "small": "assets/b-Wear-s.webp"
+  },
+  "b-BaseColor": {
+    "path": "assets/b-BaseColor.webp",
+    "inline": false,
+    "small": "assets/b-BaseColor-s.webp"
+  },
+  "b-Pigment": {
+    "path": "assets/b-Pigment.webp",
+    "inline": false,
+    "small": "assets/b-Pigment-s.webp"
+  },
+  "b-ORM": {
+    "path": "assets/b-ORM.webp",
+    "inline": false,
+    "small": "assets/b-ORM-s.webp"
+  },
+  "b-Normal": {
+    "path": "assets/b-Normal.webp",
+    "inline": false,
+    "small": "assets/b-Normal-s.webp"
+  },
+  "b-NormalOld": {
+    "path": "assets/b-NormalOld.webp",
+    "inline": false,
+    "small": "assets/b-NormalOld-s.webp"
+  },
+  "b-field": {
+    "path": "assets/b-field.bin",
+    "inline": false
+  },
+  "b-track-aggregate": {
+    "path": "assets/b-track-aggregate.webp",
+    "inline": false
+  },
+  "b-track-spruce0": {
+    "path": "assets/b-track-spruce0.webp",
+    "inline": false
+  },
+  "b-track-spruce1": {
+    "path": "assets/b-track-spruce1.webp",
+    "inline": false
+  },
+  "b-open": {
+    "path": "assets/b-open.mp3",
+    "inline": true
+  },
+  "b-close": {
+    "path": "assets/b-close.mp3",
+    "inline": true
+  },
+  "b-clack": {
+    "path": "assets/b-clack.mp3",
+    "inline": true
+  },
+  "b-eng": {
+    "path": "assets/b-eng.mp3",
+    "inline": true
+  },
+  "b-move": {
+    "path": "assets/b-move.mp3",
+    "inline": true
+  },
+  "b-relay": {
+    "path": "assets/b-relay.mp3",
+    "inline": true
+  },
+  "b-start": {
+    "path": "assets/b-start.mp3",
+    "inline": true
+  },
+  "b-gear": {
+    "path": "assets/b-gear.mp3",
+    "inline": true
+  },
+  "preview": {
+    "path": "assets/preview.webp",
+    "inline": true
+  }
+}
