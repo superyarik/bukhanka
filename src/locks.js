@@ -95,6 +95,7 @@ export class Locks{
                 s[cmd]=a.d[cmd]=a.drive.live[cmd]=f;
             }
         }
+        this.last=axes.map(side=>clamp(Math.max(s['Latch'+side]||0,10*(s['Door_R'+side]||0))));
     }
     sync(icon){
         if(!this.active)return;

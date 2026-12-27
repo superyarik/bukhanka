@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {readBytes} from './payload.js';
+import {lineRig} from './brakelines.js';
 import {geartrain} from './geartrain.js';
 import {solver} from './solver.js';
 import {MeshoptDecoder} from 'meshoptimizer/decoder';
@@ -85,7 +86,7 @@ export class Vehicle {
         this.look=mat();
         this.parts=[];
         this.geom=new T.BufferGeometry();
-        this.poseData=new Float32Array(1024*Math.ceil(meta.parts.length/256)*4);
+        this.poseData=new Float32Array(1024*Math.ceil((meta.parts.length+204)/256)*4);
         this.bones=new T.DataTexture(this.poseData,1024,this.poseData.length/4096,T.RGBAFormat,T.FloatType);
         this.bones.needsUpdate=true;
         const sections=this.sections=Object.fromEntries(rig.sections.map(s=>[s.id,{...s,offset:V(...s.offset),center:V(),box:new T.Box3(),move:V(),ids:[]}]));
@@ -174,6 +175,7 @@ export class Vehicle {
         this.support=Object.entries(meta.hull||{}).map(([k,points])=>({points,part:this.parts[+k]}));
         this.coupled=solver(rig,this.parts);
         this.train=geartrain(rig,this.parts);
+        this.flex=lineRig(this);
         this.sortedModes=Object.entries(this.rig.modes).sort(([a],[b])=>+a.startsWith('Lift')-+b.startsWith('Lift'));
         this.leaves=this.parts.filter(p=>p.name==='Лист рессоры'||p.name==='Подрессорник');
         this.ordered=this.parts.slice().sort((a,b)=>a.hp-b.hp);
@@ -362,6 +364,7 @@ export class Vehicle {
             const tag=p.center.y<1?'F':'R';
             this.poseData[16*p.i+11]=(s['Lift'+tag]||0)*.001-Math.sign(p.center.x)*.44*Math.sin((s['Bank'+tag]||0)*Math.PI/180);
         }
+        this.flex(s);
         if(box.isEmpty())box.set(V(-1.09,-1.01,0),V(1.09,3.37,2.07));
         this.applyView();
         this.bones.needsUpdate=true;
@@ -378,10 +381,16 @@ export class Vehicle {
             if(!p.visible||p.layer===1&&skipGlass)continue;
             m.copy(p.matrix).invert();
             q.copy(r).applyMatrix4(m);
-            if(!q.intersectsBox(p.box))continue;
+            const bent=p.hose?.active?p.hose:null;
+            if(!q.intersectsBox(bent?.bounds||p.box))continue;
             const start=compact?p.lp:p.hp,n=(compact?p.nl:p.ni)+start;
             for(let i=start;i<n;i+=3) {
                 read(A,indices[i],p.box);read(B,indices[i+1],p.box);read(C,indices[i+2],p.box);
+                if(bent){
+                    A.applyMatrix4(bent.stations[values[indices[i]*10+8]]);
+                    B.applyMatrix4(bent.stations[values[indices[i+1]*10+8]]);
+                    C.applyMatrix4(bent.stations[values[indices[i+2]*10+8]]);
+                }
                 if(!q.intersectTriangle(A,B,C,false,hit))continue;
                 hit.applyMatrix4(p.matrix);
                 const plane=this.state.sliceVector;

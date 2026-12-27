@@ -390,7 +390,11 @@ export async function makePaint(asset,small,maps) {
                 state=vec4(rest[0].w,rest[1].w,rest[2].w,rest[3].w);
                 vec3 objectNormal=mat3(rest)*unpackUnitNormal(normal.xy);
                 restPoint=restCoord(position);
-                if(state.z!=0.){
+                if(state.z>1.){
+                    mat4 section=memberPose(state.z+floor(uv.x*65535.+.5));
+                    restPoint=(section*vec4(restPoint,1.)).xyz;
+                    objectNormal=mat3(section)*objectNormal;
+                }else if(state.z!=0.){
                     float t=(restPoint.y-step(1.,restPoint.y)*2.3)/.551;
                     restPoint.z+=state.z*max(0.,1.-t*t);
                     objectNormal.y+=2.*t*state.z*objectNormal.z/.551;
@@ -450,7 +454,8 @@ export function inkPass(model,paint,scene){
         void main(){
             mat4 q=memberPose(memberIndex);
             vec3 p=restCoord(position);
-            if(q[2].w!=0.){
+            if(q[2].w>1.)p=(memberPose(q[2].w+floor(uv.x*65535.+.5))*vec4(p,1.)).xyz;
+            else if(q[2].w!=0.){
                 float t=(p.y-step(1.,p.y)*2.3)/.551;
                 p.z+=q[2].w*max(0.,1.-t*t);
             }
