@@ -46,12 +46,39 @@ export function attachFilm(ui,body){
         const bar=markup.querySelector('#filmBar');
         if(source==='mp4'){
             const video=markup.querySelector('video');
+            let objectURL='';
+            const stop=new AbortController();
+            // Python's basic development server ignores byte ranges. Chromium
+            // reports [0,0] as seekable and silently jumps to the first frame.
+            // Keep normal range playback on Pages. Give a non-seekable response
+            // one local blob URL, then let the same chapter/3D handler take over.
+            video.addEventListener('loadedmetadata',async event=>{
+                const ranges=video.seekable;
+                if(ranges.length&&ranges.end(ranges.length-1)>.05)return;
+                const src=video.currentSrc;
+                if(!src.startsWith(location.origin+'/'))return;
+                event.stopImmediatePropagation();
+                video.autoplay=false;video.pause();video.removeAttribute('src');video.load();
+                const status=document.createElement('p');status.id='filmHelp';status.setAttribute('role','status');
+                status.textContent='Подготовка видео для перехода по главам…';body.append(status);
+                try{
+                    const file=await fetch(src,{signal:stop.signal,credentials:'omit'});
+                    if(!file.ok)throw Error('HTTP '+file.status);
+                    const bytes=await file.blob();
+                    if(stop.signal.aborted)return;
+                    objectURL=URL.createObjectURL(bytes);
+                }catch{if(stop.signal.aborted)return}
+                status.remove();
+                video.autoplay=true;video.src=objectURL||src;
+            },{once:true});
             body.replaceChildren(markup);
             attachLocal(ui,body);
             release=()=>{
                 if(video.readyState>0&&!video.seeking)ui.filmTime=video.ended?0:video.currentTime;
                 video.pause();
                 video.remove();video.removeAttribute('src');video.load();
+                stop.abort();
+                if(objectURL)URL.revokeObjectURL(objectURL);
             };
             return;
         }
@@ -62,8 +89,11 @@ export function attachFilm(ui,body){
         url.search=new URLSearchParams({enablejsapi:'1',playsinline:'1',rel:'0',origin:location.origin});
         if(start>=1)url.searchParams.set('start',Math.floor(start));
         frame.id='youtubePlayer';frame.title='УАЗ «Буханка» в 3D · Фильм на YouTube';
-        frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
+        frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
         frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.src=url.href;
+        // A newly inserted iframe has an initial about:blank document.
+        // Delay the API handshake until its origin has actually changed.
+        const loaded=new Promise(done=>frame.addEventListener('load',done,{once:true}));
         body.replaceChildren(frame,bar);
         const chapters=bar.querySelector('select');
         const go=bar.querySelector('#fromFilm');
@@ -115,7 +145,7 @@ export function attachFilm(ui,body){
             timer=setInterval(sample,213);
         };
         const onError=()=>{ready=false;frame.dataset.ready='false';hint()};
-        loadAPI().then(YT=>{
+        Promise.all([loadAPI(),loaded]).then(([YT])=>{
             if(!live||!frame.isConnected)return;
             player=new YT.Player(frame,{host,events:{onReady,onError,onStateChange:sample}});
         }).catch(hint);
