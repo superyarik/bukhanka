@@ -77,7 +77,8 @@ console.log('PASS',meta.parts.length,'parts,',meta.triangles,'triangles,',meta.m
 const clip='URph8tUsNZQ';
 const readme=file=>read(file).toString('utf8');
 const screening=readme('docs/video/index.html');
-assert.ok(readme('README.md').includes('](docs/video/cover.jpg)](https://youtu.be/'+clip+')'));
+assert.ok(readme('README.md').includes('](https://youtu.be/'+clip+')'));
+assert.ok(!readme('README.md').includes('](docs/video/cover.jpg)'));
 assert.ok(readme('README.md').includes('https://superyarik.github.io/bukhanka/video/'));
 assert.ok(screening.includes('src="https://www.youtube-nocookie.com/embed/'+clip+'?'));
 assert.ok(screening.includes('href="https://youtu.be/'+clip+'"'));
