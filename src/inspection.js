@@ -145,7 +145,6 @@ export class Inspection {
         if(k==='brakeSide')this.side=v;
         if(k==='brakeLayer'){
             this.layer=v;this.steer=this.gap?23:0;
-            this.a.drive.audio.play('clack',.482);
         }
         if(k==='salonView')this.salonView=v;
         this.setView();this.a.ui.renderPanel();this.a.ui.refresh();

@@ -59,7 +59,7 @@ export function actionFor(p) {
     if(p.control)return p.control.replace('Crank','Glass');
     if(p.group.startsWith('Door_'))return p.group;
     if(p.group.startsWith('Wiper_')||/дворника|стеклоочистителя/.test(p.name))return 'Sweep';
-    if(p.group==='Steering')return 'Steer';
+    if(p.group==='Steering')return /^(Ступица руля|Знак на руле|Щиток руля|Кант клавиши сигнала)/.test(p.name)?'Horn':'Steer';
     if(p.section==='shafts'||p.group.startsWith('Wheel_'))return 'Drive';
     if(p.section==='engine')return 'Motor';
     if(/^lamps|^tails/.test(p.section)||p.name==='Стоп-сигнал')return 'Lamps';

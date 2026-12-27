@@ -165,37 +165,9 @@
     "path": "assets/b-track-spruce1.webp",
     "inline": false
   },
-  "b-open": {
-    "path": "assets/b-open.mp3",
-    "inline": true
-  },
-  "b-close": {
-    "path": "assets/b-close.mp3",
-    "inline": true
-  },
-  "b-clack": {
-    "path": "assets/b-clack.mp3",
-    "inline": true
-  },
-  "b-eng": {
-    "path": "assets/b-eng.mp3",
-    "inline": true
-  },
-  "b-move": {
-    "path": "assets/b-move.mp3",
-    "inline": true
-  },
-  "b-relay": {
-    "path": "assets/b-relay.mp3",
-    "inline": true
-  },
-  "b-start": {
-    "path": "assets/b-start.mp3",
-    "inline": true
-  },
-  "b-gear": {
-    "path": "assets/b-gear.mp3",
-    "inline": true
+  "b-events": {
+    "path": "assets/b-events.mp3",
+    "inline": false
   },
   "preview": {
     "path": "assets/preview.webp",

@@ -52,7 +52,6 @@ export class Lap {
     leave() {
         const a=this.a;
         this.running=false;this.follow=false;this.pose=null;
-        a.drive.audio.mix(0,0,false);
         a.drive.reset();
         a.cam.load('hero',true);
         a.spin=false;a.hover=null;
@@ -66,7 +65,6 @@ export class Lap {
         if(this.frame>=this.last)this.frame=0;
         this.running=!this.running;
         this.lastFrame=0;
-        if(this.running&&this.frame===0)this.a.drive.audio.play('start',.59);
         this.a.ui.refresh();this.a.request();
     }
     seek(i) {
@@ -112,7 +110,6 @@ export class Lap {
         }
         const pose=this.pose=moments(data,this.frame);
         Object.assign(s,pose);
-        this.a.drive.audio.mix(this.running?1.:0.,pose.kmh,this.rate<.9);
     }
     // Preserve the photographed field of view inside the actual unobstructed region.
     camerawork(photo=false) {

@@ -56,7 +56,7 @@ class Viewer {
         await tick();
         this.studio=await makeStudio(this.renderer,asset,this.small,maps,()=>this.request());
         progress(.898,'Подключаем механизмы');
-        this.bind();
+        this.bind();this.drive.audio.bind();
         this.setupMarks();
         this.resize();
         this.ui.refresh();
@@ -71,7 +71,7 @@ class Viewer {
         $('#loading').classList.add('ready');
         $('#chrome').inert=false;
         setTimeout(()=>$('#loading')?.remove(),400);
-        this.fromLink();
+        this.fromLink();this.drive.audio.prepare();
         window.addEventListener('hashchange',()=>this.fromLink());
         document.documentElement.dataset.ready='true';
     }
@@ -198,6 +198,7 @@ class Viewer {
         this.cam.update(dt,s,photo);
         this.lap.camerawork(photo);
         const name=this.cam.name;
+        if(!photo)this.drive.audio.update(s,dt);
         this.studio.render(this.cam.camera,s,this.cam.interior,name,this.lap.hall);
         this.clock+=dt;
         this.frames++;
@@ -346,6 +347,7 @@ class Viewer {
         if((this.winder.active||this.locks.active)&&['Drive','Motor','Lift','Roof','Sweep'].includes(key))this.ui.change('');
         if(this.study&&['Drive','Motor','Lift','Roof','Sweep'].includes(key))this.leaveStudy(true);
         switch(key) {
+            case 'Horn':this.drive.audio.beep();break;
             case 'pierce':this.tape.flip();break;
             case 'audio':{
                 try {await this.drive.audio.toggle()}
@@ -432,6 +434,7 @@ class Viewer {
             reset:()=>this.reset(),
             screen:()=>this.compact(!this.minimal),
             theme:()=>this.toggle('dark'),
+            horn:()=>this.drive.audio.beep(),
             sound:()=>this.toggle('audio'),
             spin:()=>this.toggle('spin'),
             marks:()=>this.toggle('markers'),
@@ -440,7 +443,7 @@ class Viewer {
             out:()=>this.cam.dolly(1/.818),
             fit:()=>{this.spin=false;if(this.bench.active)this.bench.setView();else if(this.lap.active)this.lap.view('hero');else if(this.winder.active)this.winder.view();else if(this.locks.active)this.locks.view();else if(this.mirrors.active)this.mirrors.view();else this.cam.load(this.study?'parts':this.cam.name==='focus'?'hero':this.cam.name)},
             toPaint:()=>this.ui.change('paint'),
-            openDoors:()=>{this.drive.stopVehicle();for(const k of doors)this.d[k]=1;this.drive.audio.play('open',.99)},
+            openDoors:()=>{this.drive.stopVehicle();for(const k of doors)this.d[k]=1},
             closeDoors:()=>this.drive.closeDoors(),
             allGlass:()=>sideGlass.forEach(k=>this.drive.set(k,1)),
             shutGlass:()=>sideGlass.forEach(k=>this.drive.set(k,0)),
@@ -463,7 +466,7 @@ class Viewer {
         if(this.tape.active){this.tape.wipe();this.tape.through=false;this.ui.refresh();return}
         this.leaveStudy();
         const fresh=defaults();
-        const keys=({body:[...openings,'Sweep','cut'],light:[...optics],paint:['color','wear','material'],drive:['land','speed','Steer','Drive','Motor','Lift','slow','Low_Range','Front_Hubs','reverseGear','Reverse','cut','steerAuto','Brake']})[this.ui.panel];
+        const keys=({body:[...openings,'Sweep','cut'],light:[...optics],paint:['color','wear','material'],drive:['land','speed','freeRev','Steer','Drive','Motor','Lift','slow','Low_Range','Front_Hubs','reverseGear','Reverse','cut','steerAuto','Brake']})[this.ui.panel];
         if(keys)for(const k of keys)this.drive.set(k,fresh[k]);
         if(this.ui.panel==='parts'){
             this.d.only='';this.d.material=0;
@@ -661,6 +664,7 @@ class Viewer {
             if(this.tour){this.endTour();if(e.code==='Escape'||e.code==='KeyT')return}
             if(this.lap.active&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Equal','Minus','NumpadAdd','NumpadSubtract'].includes(e.code))this.lap.release();
             const cmd=({
+                KeyY:()=>this.drive.audio.horn(true),
                 KeyD:()=>this.outside(),
                 KeyG:()=>this.changeRoute(this.d.land<5),
                 KeyL:()=>this.lap.active?this.action('back'):this.lap.open(),
@@ -689,18 +693,17 @@ class Viewer {
         });
         this.ui.modal.addEventListener('close',()=>this.resumeAudio());
         c.addEventListener('webglcontextlost',e=>{
-            e.preventDefault();this.ready=false;
+            e.preventDefault();this.ready=false;this.drive.audio.quiet();
             this.ui.notice('Видеопамять занята. Восстанавливаем сцену');
         });
         c.addEventListener('webglcontextrestored',()=>{
             this.ready=true;
             this.model.bones.needsUpdate=this.model.extents.needsUpdate=true;
-            this.qualityChange('quick');this.ui.refresh();this.request();
+            this.qualityChange('quick');this.ui.refresh();this.resumeAudio();this.request();
         });
     }
     resumeAudio(){
-        const a=this.drive.audio;
-        if(a.enabled&&a.ctx)a.volume.gain.setTargetAtTime(.29,a.ctx.currentTime,.041);
+        this.drive.audio.resume();this.request();
     }
     async photo() {
         if(this.saving)return;
@@ -775,7 +778,7 @@ function fallback(a){
     $('#loadBar').hidden=true;
     status.textContent='Для осмотра в 3D нужен WebGL 2. Можно открыть галерею модели или посмотреть фильм.';
     $('#car').inert=true;
-    const source={"hero": "assets/view-hero.webp", "front": "assets/view-front.webp", "rear": "assets/view-rear.webp", "left": "assets/view-left.webp", "right": "assets/view-right.webp", "wheel": "assets/view-wheel.webp", "headlight": "assets/view-headlight.webp", "cab": "assets/view-cab.webp", "driver": "assets/view-driver.webp", "dash": "assets/view-dash.webp", "cabin": "assets/view-cabin.webp", "door": "assets/view-door.webp", "engine": "assets/view-engine.webp", "roof": "assets/view-roof.webp", "bottom": "assets/view-bottom.webp", "chassis": "assets/view-chassis.webp", "shaft": "assets/view-shaft.webp", "axles": "assets/view-axles.webp"};
+    const source={"hero": "assets/view-hero.webp", "front": "assets/view-front.webp", "rear": "assets/view-rear.webp", "left": "assets/view-left.webp", "right": "assets/view-right.webp", "wheel": "assets/view-wheel.webp", "headlight": "assets/view-headlight.webp", "cab": "assets/view-cab.webp", "driver": "assets/view-driver.webp", "dash": "assets/view-dash.webp", "cabin": "assets/view-cabin.webp", "door": "assets/view-door.webp", "engine": "assets/view-engine.webp", "levers": "assets/view-levers.webp", "shifter": "assets/view-shifter.webp", "shield": "assets/view-shield.webp", "belts": "assets/view-belts.webp", "roof": "assets/view-roof.webp", "bottom": "assets/view-bottom.webp", "chassis": "assets/view-chassis.webp", "shaft": "assets/view-shaft.webp", "axles": "assets/view-axles.webp"};
     const row=document.createElement('div');
     row.className='offline';
     const album=document.createElement('div');

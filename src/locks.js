@@ -62,7 +62,6 @@ export class Locks{
                 this.phase=0;this.last=null;
                 for(const k of ['LatchL','LatchR','Door_RL','Door_RR'])a.drive.live[k]=a.d[k]=0;
             }
-            a.drive.audio.play('move',.33);
         }
         a.ui.refresh();a.request();
     }
@@ -71,7 +70,6 @@ export class Locks{
         this.loop=false;this.phase=0;
         const key=(this.lens==='pair'?'Door_R':'Latch')+side;
         if(instant){
-            if((value===0||value===1)&&value!==a.d[key])a.drive.audio.play('clack',.41);
             a.d[key]=a.drive.live[key]=value;
         }else a.drive.set(key,value);
         a.ui.sync();a.request();
@@ -97,12 +95,6 @@ export class Locks{
                 s[cmd]=a.d[cmd]=a.drive.live[cmd]=f;
             }
         }
-        const now=axes.map(tag=>clamp(Math.max(s['Latch'+tag],10*s['Door_R'+tag])));
-        if(this.last&&this.loop)for(let k=0;k<2;k++){
-            if(this.last[k]<1&&now[k]===1)a.drive.audio.play('clack',.52);
-            if(this.last[k]>0&&now[k]===0)a.drive.audio.play(pair?'close':'clack',.59);
-        }
-        this.last=now;
     }
     sync(icon){
         if(!this.active)return;

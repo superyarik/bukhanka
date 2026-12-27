@@ -52,7 +52,7 @@ export class Winder {
     setStage(index) {
         const a=this.a;
         this.returnStage=null;this.stage=Number(index);
-        a.drive.audio.play('clack',.68);
+        a.drive.audio.play('socket',.365,1.159);
         a.deselect();
         if(this.stage<2||this.stage===3)this.view(this.stage===3?'drum':'door');
         else if(this.lens==='drum')this.view('door');
@@ -81,7 +81,7 @@ export class Winder {
             const f=clamp(a.drive.live[this.key]);
             this.phase=Math.acos(1-2*f);
             if(f>.66)this.phase=tau-this.phase;
-            this.loop=true;a.drive.audio.play('move',.33);
+            this.loop=true;
         }else this.loop=false;
         a.ui.refresh();a.request();
     }
@@ -91,9 +91,7 @@ export class Winder {
         s.service=this.side;s.trim=levels[this.stage];
         s.only='Door_F'+this.side;s.land=0;
         if(this.loop){
-            const f0=Math.floor(this.phase/Math.PI);
             this.phase+=dt*.994;
-            if(f0!==Math.floor(this.phase/Math.PI))a.drive.audio.play('clack',.41);
             s[this.key]=a.drive.live[this.key]=a.d[this.key]=clamp(.5-.5*Math.cos(this.phase));
         }
     }
@@ -128,7 +126,6 @@ export class Winder {
         const a=this.a,r=this.turnAt(x,y);
         if(!r||r.radius<.009)return;
         const f=clamp(a.d[turn.key]-wrap(r.angle-turn.angle)/(2.15*tau));
-        if((f===0||f===1)&&f!==a.d[turn.key])a.drive.audio.play('clack',.41);
         a.d[turn.key]=a.drive.live[turn.key]=f;
         turn.angle=r.angle;
         a.ui.sync();

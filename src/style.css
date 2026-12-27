@@ -627,3 +627,12 @@ dialog::backdrop{background:#0b14164d;backdrop-filter:blur(8px)}
 .aislePath circle{fill:#fff;stroke:#124c39;stroke-width:2}
 .aislePath circle:last-child{fill:#19664f;stroke:#fff;stroke-width:3}
 
+
+.hornKey{touch-action:none;user-select:none;-webkit-touch-callout:none}
+.hornKey kbd{font:500 .78rem/1.48 var(--font);color:var(--label-2);min-width:24px;padding:1px 5px;text-align:center;border-radius:6px;background:var(--fill-2)}
+.hornKey:focus-visible{outline-offset:-3px}
+.hornKey span{font-weight:550}
+@media (hover:hover){.hornKey:hover{background:var(--fill-2)}}
+@media (pointer:coarse){.hornKey kbd{display:none}}
+.ruler:has(input:disabled){opacity:.61}
+

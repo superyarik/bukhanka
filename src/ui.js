@@ -6,14 +6,14 @@ import {
     Ruler,Search,DraftingCompass,CarFront,DoorOpen,Gauge,Lightbulb,Boxes,Brush,Plus,Minus,Scan,Orbit,Volume2,VolumeX,Settings2,
     Camera,Sun,Moon,CircleDot,Info,Play,Pause,ChevronLeft,ChevronRight,RotateCcw,Expand,Shrink,Trees,Warehouse,
     PanelLeft,Layers3,Grid2x2,X,Eye,EyeOff,CirclePlay,RefreshCw,Move3d,Download,Route,
-    Wind,SlidersHorizontal,Power,ArrowUpRight,Focus,PaintBucket,ArrowDown,ArrowUp,ScanEye,Rotate3d,AlignHorizontalJustifyCenter
+    Megaphone,Wind,SlidersHorizontal,Power,ArrowUpRight,Focus,PaintBucket,ArrowDown,ArrowUp,ScanEye,Rotate3d,AlignHorizontalJustifyCenter
 } from 'lucide';
 import {views} from './camera.js';
 import {attachSearch} from './catalog.js';
 import {doors,sideGlass,ports,optics,paint} from './drive.js';
 const icons={search:Search,hero:CarFront,body:DoorOpen,drive:Gauge,light:Lightbulb,parts:Boxes,paint:PaintBucket,plus:Plus,minus:Minus,fit:Scan,orbit:Orbit,sound:Volume2,soundOff:VolumeX,settings:Settings2,cam:Camera,sun:Sun,moon:Moon,point:CircleDot,info:Info,play:Play,pause:Pause,prev:ChevronLeft,next:ChevronRight,reset:RotateCcw,large:Expand,small:Shrink,hide:PanelLeft,layer:Layers3,cams:Grid2x2,x:X,eye:Eye,noeye:EyeOff,film:CirclePlay,refresh:RefreshCw,move:Move3d,download:Download,route:Route,wind:Wind,config:SlidersHorizontal,power:Power,arrow:ArrowUpRight,focus:Focus,brush:Brush,up:ArrowUp,down:ArrowDown,look:ScanEye,spin:Rotate3d,solo:AlignHorizontalJustifyCenter};
 export const $=s=>document.querySelector(s);
-icons.plan=DraftingCompass;icons.rule=Ruler;
+icons.horn=Megaphone;icons.plan=DraftingCompass;icons.rule=Ruler;
 icons.trees=Trees;icons.studio=Warehouse;
 export const all=s=>Array.from(document.querySelectorAll(s));
 const el=s=>document.getElementById(s);
@@ -37,6 +37,7 @@ export function prompt(p,d) {
     if(!p)return '';
     const key=p.action;
     if(!key)return p.name;
+    if(key==='Horn')return 'Подать сигнал (Y)';
     if(key==='Steer')return 'Повернуть руль';
     if(key==='Drive')return d.Drive?'Остановить':'Поехать';
     if(key==='Roof')return d.cut==='roof'?'Вернуть крышу':'Снять крышу';
@@ -59,6 +60,7 @@ export function prompt(p,d) {
 function btn(act,title,sign='',css='') {
     return '<button class="'+css+'" data-do="'+act+'">'+(sign?icon(sign):'')+'<span>'+title+'</span></button>';
 }
+const horn=()=>'<button class="row hornKey" data-do="horn" aria-pressed="false" aria-keyshortcuts="Y">'+icon('horn')+'<span>Сигнал</span><kbd>Y</kbd></button>';
 const nav=(k,mobile=false)=>'<button class="navItem" data-section="'+k+'">'+icon(k)+'<span>'+(mobile&&k==='drive'?'Ход':sections[k])+'</span></button>';
 const h=t=>'<h3>'+t+'</h3>';
 const note=t=>'<p class="note">'+t+'</p>';
@@ -127,7 +129,7 @@ export class UI {
     value(k){
         const a=this.a;
         return ({salonView:a.bench?.salonView,walkAt:Math.round(a.bench?.where*100),brakeAxle:a.bench?.axle,brakeLayer:a.bench?.layer,brakeSide:a.bench?.side,pressure:Math.round(a.bench?.press*100),rotor:Math.round(a.bench?.rev*360),wheelAngle:Math.round(a.bench?.steer),gearPage:a.gears?.view,shift:a.gears?.gear,mirrorSide:a.mirrors?.id,mirrorYaw:a.mirrors?.horizontal,mirrorTilt:a.mirrors?.vertical,lockView:a.locks?.lens,lapRate:a.lap?.rate,lapFrame:Math.round(a.lap?.frame||0)+1,lapCamera:a.lap?.shot,lapRepeat:a.lap?.repeat,windSide:a.winder?.side,windLayer:a.winder?.stage,windView:a.winder?.lens,gauge:a.tape?.mode,pierce:a.tape?.through,studyLevel:a.studyLevel,bodyPage:this.bodyPage,drivePage:this.drivePage,partPage:this.partPage,partsScale:this.d.explode<.002?'whole':this.d.explode<=.684?'groups':'all',lampSet:(this.d.Left?'left':this.d.Right?'right':this.d.Hazards?'all':'off'),
-          dark:a.dark,audio:a.drive.audio.enabled,spin:a.spin,markers:a.showPoints,tour:!!a.tour,compact:a.small,quality:a.quality,onscreen:a.reduced,
+          dark:a.dark,audio:a.drive.audio.enabled,volume:a.drive.audio.level,spin:a.spin,markers:a.showPoints,tour:!!a.tour,compact:a.small,quality:a.quality,onscreen:a.reduced,
           wear:Math.round(this.d.wear*100),explode:Math.round(this.d.explode*100),Roof:this.d.cut==='roof'})[k]??this.d[k];
     }
     showOverview(){
@@ -278,7 +280,7 @@ export class UI {
         if(this.panel==='drive'){
             t=go()+segmented('drivePage',{run:'Движение',tech:'Трансмиссия'});
             if(this.drivePage==='run')t+=g(link('lap','Слалом по кадрам','route'),link('gears','Рычаги и КПП','config'),link('brakes','Тормоза и тяги','point'),link('mirrors','Зеркала','eye'))+g(choose('land','Сцена',sites),control('dark','Ночь','moon'))+g(ruler('speed','Скорость',1,72,1,' км/ч'),ruler('Steer','Поворот колёс',-26,26,1,'°'),control('steerAuto'),control('reverseGear'))+
-              g(control('Motor'),control('Brake'),control('Lift'),control('slow'))+g(cameraLink('driver','Сесть за руль'),cameraLink('shaft','Смотреть кардан'));
+              g(control('Motor'),ruler('freeRev','Газ на нейтрали',0,100,1,' %'),horn(),control('Brake'),control('Lift'),control('slow'))+g(cameraLink('driver','Сесть за руль'),cameraLink('shaft','Смотреть кардан'));
             else t+=g(link('gears','Рычаги и КПП','config'),link('brakes','Тормоза и тяги','point'),control('Front_Hubs'),control('Low_Range'),control('Lift'),control('slow'))+
               g(cameraLink('shield','Щиток двигателя'),control('Shield'),cameraLink('belts','Ремни и шкивы'),control('Motor'))+
               h('Показать')+segmented('cut',{'':'Кузов',chassis:'Шасси',drive:'Привод'})+
@@ -287,7 +289,7 @@ export class UI {
         }
         if(this.panel==='light'){
             t=g(control('dark','Ночная студия','moon'),control('Lamps'),control('Markers'),control('Brake'))+h('Указатели поворота')+segmented('lampSet',{off:'Выкл.',left:'Левый',right:'Правый',all:'Оба'})+
-              g(control('Reverse'),control('Fog'),control('Dash'),control('Cabin'))+together(btn('front','Спереди'),btn('rear','Сзади'),btn('cab','Кабина'));
+              g(control('Reverse'),control('Fog'),control('Dash'),control('Cabin'),horn())+together(btn('front','Спереди'),btn('rear','Сзади'),btn('cab','Кабина'));
         }
         if(this.panel==='parts'&&a.study){
             const e=a.study;
@@ -347,13 +349,13 @@ export class UI {
               h('Как осматривать')+'<p>Потяните машину, чтобы повернуть её. Прокрутите колесо или сведите пальцы для изменения масштаба. Правая кнопка и два пальца сдвигают камеру.</p>'+
               '<p>Нажмите на дверь, стекло, фару или колесо. Двойное нажатие приближает деталь. В кабине можно осмотреться и приблизить приборы.</p>'+
               '<p>Кнопка «На улицу» выводит машину на трассу. В разделе «'+(a.narrow?'Ход':'Механика')+'» можно выбрать погоду и скорость. Нажмите «В студию», чтобы убрать дорогу.</p>'+
-              h('Быстрые клавиши')+'<p>D — улица или студия · G — город или трасса · Пробел — движение · F — свет · V — щётки · X — разборка · H — интерфейс · K — поиск деталей · P — сечения панелей · M — линейка · J — зеркала · Q — рычаги · Z — задние замки · W — стеклоподъёмник · L — слалом · T — автопоказ · 0 — общий вид · Escape — назад.</p>'+
+              h('Быстрые клавиши')+'<p>D — улица или студия · G — город или трасса · Пробел — движение · F — свет · Y — сигнал · V — щётки · X — разборка · H — интерфейс · K — поиск деталей · P — сечения панелей · M — линейка · J — зеркала · Q — рычаги · Z — задние замки · W — стеклоподъёмник · L — слалом · T — автопоказ · 0 — общий вид · Escape — назад.</p>'+
               g(link('tour','Запустить показ','film'),link('home','Вернуться к началу','reset'));
         }
         if(key==='settings'){
             caption='Просмотр';
-            body=g(control('dark','Тёмная тема','moon'),control('audio','Звук механизмов','sound'),control('markers','Метки на машине','point'),control('onscreen','Сократить анимацию','move'))+
-            h('Детализация')+g(choose('quality','Геометрия',{auto:'Авто',fine:'Полная',quick:'Облегчённая'}))+
+            body=g(control('dark','Тёмная тема','moon'),control('audio','Звук механизмов','sound'),ruler('volume','Громкость',0,100,1,' %'),control('markers','Метки на машине','point'),control('onscreen','Сократить анимацию','move'))+
+            note('Звук включается после касания. Нажмите на центр руля или удерживайте Y, чтобы подать сигнал.')+h('Детализация')+g(choose('quality','Геометрия',{auto:'Авто',fine:'Полная',quick:'Облегчённая'}))+
             note('В полной модели '+a.model.meta.triangles.toLocaleString('ru-RU')+' треугольников, в облегчённой '+a.model.meta.mobile.toLocaleString('ru-RU')+'. При осмотре отдельной детали всегда доступна полная сетка.')+
             g(link('toPaint','Цвет и покрытие','paint'),link('photo','Сохранить кадр 4K','cam'),link('screen','Скрыть интерфейс','large'),link('tour','Автопоказ','film'),link('info','О модели и управлении','info'))+
             btn('reset','Сбросить всё','reset','main-action');
@@ -454,10 +456,11 @@ export class UI {
             const name=i.dataset.field;
             const key=/^(Glass|Latch|Door_R|Cover)/.test(name)?Math.round(d[name]*100):name==='Steer'&&d.steerAuto?Math.round(a.drive.live.Steer):this.value(name);
             const val=Number(key),line=(val-Number(i.min))/(Number(i.max)-Number(i.min))*100;
+            if(name==='freeRev')i.disabled=!!d.Drive;
             if(+i.value!==val)i.value=val;
             i.style.setProperty('--value',line+'%');
             const out=$('[data-value="'+name+'"]');
-            if(out)out.value=val+i.dataset.unit;
+            if(out)out.value=name==='freeRev'&&d.Drive?'Авто':name==='speed'&&d.reverseGear?Math.min(val,d.Low_Range?16:31)+' км/ч':val+i.dataset.unit;
         }
         for(const b of all('[data-choose]'))b.setAttribute('aria-pressed',String(String(this.value(b.dataset.choose))===b.dataset.option));
         const op=$('[data-do=explode]');
@@ -469,7 +472,7 @@ export class UI {
         const hud=el('hud');
         hud.hidden=!a.ready||!(d.Drive||d.Motor||d.Lift||Math.abs(c.kmh)>.06)||a.minimal;
         if(!hud.hidden){
-            const speed=Math.round(Math.abs(c.kmh)),str='<b>'+(d.reverseGear?'−':'')+speed+' км/ч</b><span>'+(d.Front_Hubs?'4×4':'4×2')+(d.Low_Range?' · L':'')+(d.slow?' · ×0,09':'')+'</span>';
+            const speed=Math.round(Math.abs(c.kmh)),str='<b>'+(c.kmh<0?'−':'')+speed+' км/ч</b><span>'+(c.gear<0?'R':c.gear||'N')+' · '+(d.Front_Hubs?'4×4':'4×2')+(d.Low_Range?' · L':'')+(d.slow?' · ×0,09':'')+'</span>';
             if(hud.innerHTML!==str)hud.innerHTML=str;
         }
         const counts=all('[data-count]');
@@ -509,7 +512,8 @@ export class UI {
             if(this.modal.open)this.dismiss();
             if(a.narrow&&this.panel&&!['measure','lap'].includes(this.panel))this.change('');
             a.camera(view);
-        }else if(op)a.action(op);
+        }else if(op==='horn'&&e.detail>0)return;
+        else if(op)a.action(op);
         else if(pin)a.partAction(a.model.parts[+pin]);
         else if(section) {
             if(section==='hero'&&this.panel){this.change('');return}
@@ -547,6 +551,7 @@ export class UI {
         if(!a.ready||i.closest('#atlas')||i.id==='filmChapters'||i.id==='partQuery'||i.dataset.select==='filterGroup')return;
         const field=i.dataset.field,select=i.dataset.select;
         if(a.tour)a.endTour();
+        if(field==='volume'){a.drive.audio.setLevel(+i.value);this.refresh();a.request();return}
         if(select==='brakeLayer'||select==='salonView'){a.bench.choose(select,i.value);return}
         if(a.bench.active&&field){a.bench.field(field,+i.value);return}
         if(field==='mirrorYaw'){a.mirrors.set(+i.value,a.mirrors.vertical);return}
