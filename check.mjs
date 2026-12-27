@@ -3,6 +3,7 @@ import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {MeshoptDecoder} from 'meshoptimizer/decoder';
+import {tag,layout,expand} from './src/streams.js';
 const read=f=>fs.readFileSync(f);
 const index=read('docs/index.html').toString();
 const items=JSON.parse(read('src/files.json'));
@@ -25,16 +26,26 @@ assert.deepEqual(rig.extras.layout.axleTeeth,[37,8]);
 assert.equal(rig.extras.layout.finalDrive,4.625);
 assert.ok(meta.sheets.length>=62);
 assert.ok(rig.motors.length>=6);
-assert.equal(data('solo').length,meta.vertices);
 assert.ok(meta.triangles>meta.mobile);
 await MeshoptDecoder.ready;
-const out=new Uint8Array(meta.vertices*20);
-MeshoptDecoder.decodeVertexBuffer(out,meta.vertices,20,data('points'));
+const out=new Uint16Array(meta.vertices*10);
+let light;
 for(const [id,n] of [['tri',meta.triangles],['light',meta.mobile]]){
     const idx=new Uint32Array(3*n);
     MeshoptDecoder.decodeIndexBuffer(new Uint8Array(idx.buffer),idx.length,4,data(id));
     for(let i=0;i<idx.length;i++)if(idx[i]>=meta.vertices)throw Error('Missing vertex in '+id);
+    if(id==='light')light=idx;
 }
+const plan=layout(meta,rig,light);
+const record=JSON.parse(read('src/stream.json'));
+assert.equal(plan.base.count,record.compact);
+expand(plan,plan.base,out,data('core'));
+for(const [id,p] of meta.parts.entries()){
+    for(let i=p[13];i<p[13]+p[14];i++)assert.equal(out[light[i]*10+3],id);
+}
+for(const chunk of [...plan.chunks].reverse())expand(plan,chunk,out,data(tag(chunk.id)));
+assert.equal(createHash('sha256').update(out).digest('hex'),record.original);
+console.log('PASS',plan.base.count,'initial vertices,',plan.chunks.length,'packets reconstitute the complete offline vertex buffer');
 const engine=data('motor');
 assert.equal(engine.toString('ascii',0,4),'ZMZ1');
 const start=8+engine.readUInt32LE(4);

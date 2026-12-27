@@ -72,6 +72,7 @@ class Viewer {
         $('#chrome').inert=false;
         setTimeout(()=>$('#loading')?.remove(),400);
         this.fromLink();this.drive.audio.prepare();
+        asset.stream?.start(asset,()=>this.request(),s=>this.ui.notice(s));
         window.addEventListener('hashchange',()=>this.fromLink());
         document.documentElement.dataset.ready='true';
     }
@@ -406,6 +407,10 @@ class Viewer {
         clearTimeout(this.idle);this.stalls=0;this.fastPass=false;
         this.quality=level;
         this.small=level==='auto'?defaultSmall():level==='quick';
+        if(this.model.stream){
+            this.model.stream.key=null;
+            for(const chunk of this.model.stream.info.chunks)chunk.waitUntil=0;
+        }
         this.model.detail(this.small);this.resize();
     }
     reset(){
@@ -745,6 +750,11 @@ class Viewer {
     async photo() {
         if(this.saving)return;
         this.saving=true;
+        const stream=this.model.stream;
+        if(stream&&!stream.complete&&!this.bench.power){
+            this.ui.notice('Загружаем полную сетку для снимка…');
+            if(!await stream.all()){this.saving=false;return}
+        }
         const w=3840,H=2160;
         const recording=document.createElement('canvas');
         try {

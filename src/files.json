@@ -107,20 +107,12 @@
     "path": "assets/b-model.bin",
     "inline": false
   },
-  "b-points": {
-    "path": "assets/b-points.bin",
-    "inline": false
-  },
   "b-tri": {
     "path": "assets/b-tri.bin",
     "inline": false
   },
   "b-light": {
     "path": "assets/b-light.bin",
-    "inline": false
-  },
-  "b-solo": {
-    "path": "assets/b-solo.bin",
     "inline": false
   },
   "b-Wear": {
@@ -171,6 +163,58 @@
   },
   "b-events": {
     "path": "assets/b-events.mp3",
+    "inline": false
+  },
+  "b-core": {
+    "path": "assets/b-core.bin",
+    "inline": false
+  },
+  "b-detail-01": {
+    "path": "assets/b-detail-01.bin",
+    "inline": false
+  },
+  "b-detail-02": {
+    "path": "assets/b-detail-02.bin",
+    "inline": false
+  },
+  "b-detail-03": {
+    "path": "assets/b-detail-03.bin",
+    "inline": false
+  },
+  "b-detail-04": {
+    "path": "assets/b-detail-04.bin",
+    "inline": false
+  },
+  "b-detail-05": {
+    "path": "assets/b-detail-05.bin",
+    "inline": false
+  },
+  "b-detail-06": {
+    "path": "assets/b-detail-06.bin",
+    "inline": false
+  },
+  "b-detail-07": {
+    "path": "assets/b-detail-07.bin",
+    "inline": false
+  },
+  "b-detail-08": {
+    "path": "assets/b-detail-08.bin",
+    "inline": false
+  },
+  "b-detail-09": {
+    "path": "assets/b-detail-09.bin",
+    "inline": false
+  },
+  "b-detail-10": {
+    "path": "assets/b-detail-10.bin",
+    "inline": false
+  },
+  "b-detail-11": {
+    "path": "assets/b-detail-11.bin",
+    "inline": false
+  },
+  "b-detail-12": {
+    "path": "assets/b-detail-12.bin",
     "inline": false
   },
   "preview": {

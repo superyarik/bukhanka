@@ -22,16 +22,18 @@ function mark(ctx,x,y,symbol,dx,dy,scale,dark) {
 }
 export class Tape {
     constructor(app){
-        this.app=app;this.points=[];this.mode='custom';this.through=false;
+        this.app=app;this.pass=0;this.points=[];this.mode='custom';this.through=false;
         this.pad=byId('caliper');this.report=null;
     }
     get active(){return this.app.ui?.panel==='measure'}
-    wipe(){
+    wipe(cancel=true){
+        if(cancel)this.pass++;
         this.points=[];this.mode='custom';this.report=null;
         if(this.active)this.app.ui.renderPanel();
         this.app.request();
     }
     open(){
+        this.pass++;
         const a=this.app;
         if(this.active){
             if(a.study)a.ui.change('parts',false);
@@ -85,18 +87,33 @@ export class Tape {
             a.drive.set('Door_FL',0);
             a.drive.set('GlassL',1);
         }
+        this.pass++;
         this.points=points;
         this.report=null;
         a.ui.renderPanel();a.request();
     }
     tap(x,y,through){
         const a=this.app,ray=new T.Raycaster();
+        const stream=a.model.stream,skip=this.through||through;
         ray.setFromCamera({x:x/a.width*2-1,y:1-y/a.height*2},a.cam.camera);
-        const hit=a.model.pick(ray.ray,this.through||through,true);
+        if(!this.waiting&&(!stream||stream.complete))return this.accept(a.model.pick(ray.ray,skip,true));
+        // Fetch simultaneously, then place the points in the order tapped.
+        const token=this.pass;
+        const hit=a.model.measure(ray.ray,skip,()=>a.ui.notice('Уточняем точку по полной сетке…'));
+        const task=Promise.all([this.waiting,hit]).then(([,h])=>{
+            if(token!==this.pass||!this.active||h===false)return;
+            a.ui.notice('');this.accept(h);
+        }).catch(()=>a.ui.notice('Не удалось определить точку'));
+        this.waiting=task;
+        task.finally(()=>{if(this.waiting===task)this.waiting=null});
+    }
+    accept(hit){
+        const a=this.app;
         if(!hit){a.ui.notice('Выберите поверхность машины');return}
-        if(this.mode!=='custom'||this.points.length===2)this.wipe();
+        if(this.mode!=='custom'||this.points.length===2)this.wipe(false);
         const q=local(hit.point).applyMatrix4(hit.part.matrix.clone().invert());
-        this.points.push({rest:q,part:hit.part,label:hit.part.fullName});
+        const part=a.model.parts[hit.part.i];
+        this.points.push({rest:q,part,label:part.fullName});
         a.request();
     }
     locations(){

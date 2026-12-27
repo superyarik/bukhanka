@@ -9,9 +9,11 @@ export async function readBytes(src,small=false){
     const key=src.id,bar=document.getElementById('loadBar');
     for(let i=0;i<2;++i){
         try {
-            const response=await fetch(url,{cache:i?'reload':'default',credentials:'omit'});
+            const pending=window.uazPrefetch?.get(url);
+            if(pending)window.uazPrefetch.delete(url);
+            const response=(pending&&await pending)||await fetch(url,{cache:i?'reload':'default',credentials:'omit'});
             if(!response.ok)throw Error('HTTP '+response.status+' · '+key);
-            if(key!=='b-points'||!response.body||!bar)return new Uint8Array(await response.arrayBuffer());
+            if((key!=='b-points'&&key!=='b-core')||!response.body||!bar)return new Uint8Array(await response.arrayBuffer());
             const total=Number(response.headers.get('Content-Length'));
             if(!Number.isFinite(total)||total<1||total>64*1024*1024||response.headers.has('Content-Encoding'))return new Uint8Array(await response.arrayBuffer());
             const bytes=new Uint8Array(total),reader=response.body.getReader();
@@ -20,7 +22,7 @@ export async function readBytes(src,small=false){
                 const {done,value}=await reader.read();
                 if(done)break;
                 bytes.set(value,pos);pos+=value.length;
-                const f=Math.round(100*(.21+.28*pos/total));
+                const f=Math.round(100*(.08+.40*pos/total));
                 bar.firstElementChild.style.width=f+'%';
                 bar.setAttribute('aria-valuenow',String(f));
                 const state=document.getElementById('loadState');

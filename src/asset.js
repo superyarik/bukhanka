@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {readBytes} from './payload.js';
+import {expand,layout,Refinement} from './streams.js';
 import {lineRig} from './brakelines.js';
 import {geartrain} from './geartrain.js';
 import {solver} from './solver.js';
@@ -72,14 +73,15 @@ export function actionFor(p) {
 export async function archive(name) {
     const src=document.getElementById('b-'+name);
     const arr=await readBytes(src);
-    src.remove();
-    if(arr[0]!==31||arr[1]!==139)return arr;
+    if(arr[0]!==31||arr[1]!==139){src.remove();return arr}
     const stream=new Blob([arr]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Uint8Array(await new Response(stream).arrayBuffer());
+    const out=new Uint8Array(await new Response(stream).arrayBuffer());
+    src.remove();return out;
 }
 
 export class Vehicle {
-    constructor(meta,rig,points,indices) {
+    constructor(meta,rig,points,indices,stream=null) {
+        this.stream=stream;
         this.meta=meta;
         this.rig=rig;
         this.rigid=mat();
@@ -191,8 +193,11 @@ export class Vehicle {
     // One dynamic buffer is shared across selections, with an explicit range per layer.
     applyView() {
         const narrow=this.state?.single!=null||!!this.state?.only;
-        const filtered=narrow&&this.visibleCount>0&&this.visibleCount<=3*360000;
-        const compact=!!this.requestCompact&&!filtered;
+        let filtered=narrow&&this.visibleCount>0&&this.visibleCount<=3*360000;
+        let compact=!!this.requestCompact&&!filtered;
+        if(!compact&&this.stream&&!this.stream.ready(filtered)){
+            compact=true;filtered=false;
+        }
         if(this.filtered===filtered&&this.compact===compact&&(!filtered||!this.maskChanged))return;
         this.filtered=filtered;
         this.compact=compact;
@@ -369,10 +374,34 @@ export class Vehicle {
         this.applyView();
         this.bones.needsUpdate=true;
     }
+    // Save the pose at tap time. Only objects intersected by the ray need
+    // high resolution vertices, even if the car moves before they arrive.
+    async measure(ray,skipGlass,notify){
+        const stream=this.stream;
+        const r=new T.Ray(local(ray.origin),local(ray.direction)),m=mat(),q=new T.Ray();
+        const parts=[],wanted=new Set();
+        for(const p of this.parts){
+            if(!p.visible||p.layer===1&&skipGlass)continue;
+            q.copy(r).applyMatrix4(m.copy(p.matrix).invert());
+            const hose=p.hose?.active?p.hose:null;
+            if(!q.intersectsBox(hose?.bounds||p.box))continue;
+            const chunk=stream.info.chunks[stream.info.group[p.i]];
+            if(chunk&&!chunk.done)wanted.add(chunk);
+            parts.push({...p,matrix:p.matrix.clone(),hose:hose?{active:true,bounds:hose.bounds.clone(),stations:hose.stations.map(s=>s.clone())}:null});
+        }
+        const plane=this.state.sliceVector?.slice();
+        if(wanted.size){
+            notify();
+            const ok=await Promise.all([...wanted].map(c=>stream.request(c)));
+            if(ok.includes(false))return false;
+        }
+        const context={state:{sliceVector:plane},parts,compact:false,raw:this.raw,indexStreams:this.indexStreams};
+        return this.pick.call(context,ray,skipGlass,true);
+    }
     pick(ray,skipGlass=false,precise=false) {
         const r=new T.Ray(local(ray.origin),local(ray.direction)),m=mat(),q=new T.Ray(),hit=V(),A=V(),B=V(),C=V();
         let best=Infinity,part=null,point;
-        const compact=this.compact&&!precise, values=this.raw,indices=this.indexStreams[+compact].faces.array;
+        const compact=this.compact&&(!precise||this.stream&&!this.stream.complete), values=this.raw,indices=this.indexStreams[+compact].faces.array;
         const read=(point,i,b)=>{
             const k=i*10,a=b.min,m=b.max;
             return point.set(lerp(a.x,m.x,values[k]/65535),lerp(a.y,m.y,values[k+1]/65535),lerp(a.z,m.z,values[k+2]/65535));
@@ -403,25 +432,31 @@ export class Vehicle {
     }
 }
 export async function vehicle(progress=()=>{}) {
-    await MeshoptDecoder.ready;
-    const big=archive('points'),isolated=archive('solo');
-    const data=await archive('model');
+    const hosted=!!document.getElementById('b-core');
+    const [data,src,contact,fullBytes,lightBytes]=await Promise.all([
+        archive('model'),archive(hosted?'core':'points'),hosted?null:archive('solo'),
+        archive('tri'),archive('light'),MeshoptDecoder.ready
+    ]);
     const {meta,rig}=JSON.parse(new TextDecoder().decode(data));
-    progress(.21);await tick();
-    const points=new Uint8Array(meta.vertices*20),src=await big;
-    MeshoptDecoder.decodeVertexBuffer(points,meta.vertices,20,src);
-    // The high byte of surfaceInfo.y was reserved. It is never sent as a
-    // separate vertex attribute, so there is no additional GPU allocation.
-    const contact=await isolated;
-    if(contact.length!==meta.vertices)throw Error('Incorrect occlusion sample count');
-    for(let i=0;i<contact.length;i++)points[20*i+15]=contact[i];
-    progress(.55);await tick();
-    const indices=await Promise.all(['tri','light'].map(async(k,i)=>{
-        const bytes=await archive(k);
+    progress(hosted?.49:.21);await tick();
+    const points=new Uint8Array(meta.vertices*20);
+    const indices=[fullBytes,lightBytes].map((bytes,i)=>{
         const out=new Uint32Array((i?meta.mobile:meta.triangles)*3);
         MeshoptDecoder.decodeIndexBuffer(new Uint8Array(out.buffer),out.length,4,bytes);
         return out;
-    }));
+    });
+    let stream=null;
+    progress(.55);await tick();
+    if(hosted){
+        const info=layout(meta,rig,indices[1]);
+        expand(info,info.base,new Uint16Array(points.buffer),src);
+        stream=new Refinement(info,points,archive);
+    }else{
+        MeshoptDecoder.decodeVertexBuffer(points,meta.vertices,20,src);
+        // The high byte holds AO for parts viewed outside the assembly.
+        if(contact.length!==meta.vertices)throw Error('Incorrect occlusion sample count');
+        for(let i=0;i<contact.length;i++)points[20*i+15]=contact[i];
+    }
     progress(.66);await tick();
-    return new Vehicle(meta,rig,points,indices);
+    return new Vehicle(meta,rig,points,indices,stream);
 }
