@@ -49,12 +49,13 @@ export function attachFilm(ui,body){
             let objectURL='';
             const stop=new AbortController();
             // Python's basic development server ignores byte ranges. Chromium
-            // reports [0,0] as seekable and silently jumps to the first frame.
+            // reports [0,0] as seekable. Firefox reports a short initial range.
+            // In both cases an early chapter selection is otherwise truncated.
             // Keep normal range playback on Pages. Give a non-seekable response
             // one local blob URL, then let the same chapter/3D handler take over.
             video.addEventListener('loadedmetadata',async event=>{
                 const ranges=video.seekable;
-                if(ranges.length&&ranges.end(ranges.length-1)>.05)return;
+                if(ranges.length&&ranges.end(ranges.length-1)+.25>=video.duration)return;
                 const src=video.currentSrc;
                 if(!src.startsWith(location.origin+'/'))return;
                 event.stopImmediatePropagation();

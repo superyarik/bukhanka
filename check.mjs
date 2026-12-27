@@ -84,6 +84,11 @@ assert.ok(screening.includes('src="https://www.youtube-nocookie.com/embed/'+clip
 assert.ok(screening.includes('href="https://youtu.be/'+clip+'"'));
 assert.ok(screening.includes('href="../'+film+'"'));
 assert.ok(!screening.includes('autoplay=1'));
+assert.ok(screening.includes('data-kind="mp4"'));
+assert.ok(screening.includes("createElement('video')"));
+assert.equal((screening.match(/<option value=/g)||[]).length,15);
+assert.ok(!screening.includes('<!--player-->'));
+assert.ok(readme('README.md').includes('https://superyarik.github.io/bukhanka/video/#mp4'));
 assert.ok(read('docs/video/cover.jpg').length>25000);
 console.log('PASS YouTube',clip,'and local Full HD link');
 assert.ok(index.includes('youtube-nocookie.com'));

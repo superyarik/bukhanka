@@ -26,12 +26,27 @@ h1{font-weight:620;font-size:clamp(24px,3vw,42px);line-height:1.04;letter-spacin
 .eyebrow{display:block;color:#bbc8c0;margin:0 0 7px;font:550 12px/1.2 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.085em}
 a{color:inherit;text-underline-offset:4px;text-decoration-color:#78857b;display:inline-flex;align-items:center;min-height:44px}
 a:hover{text-decoration-color:currentColor}
-a:focus-visible,iframe:focus-visible{outline:3px solid #ffc865;outline-offset:3px}
+a:focus-visible,iframe:focus-visible,video:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #ffc865;outline-offset:3px}
 .go{background:#e4eedf;color:#112519;font-weight:600;letter-spacing:-.015em;border-radius:22px;gap:12px;padding:0 18px;font-size:15px;text-decoration:none}
 .go:hover{background:#fff}
 svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .screen{background:black;aspect-ratio:16/9;width:100%;margin:clamp(17px,2.7vh,32px) 0 8px;isolation:isolate;border-radius:14px;overflow:hidden}
-iframe{border:0;display:block;width:100%;height:100%}
+iframe,video{border:0;display:block;width:100%;height:100%}
+[hidden]{display:none!important}
+.controls{display:flex;align-items:center;gap:14px;min-width:0;flex-wrap:wrap}
+#source{display:flex;gap:2px;align-items:center;background:#282c29;padding:3px;border-radius:26px}
+button,select{cursor:pointer;border:none;color:inherit;min-height:44px;font:550 15px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+button{border-radius:24px;padding:0 18px;background:transparent}
+button:hover{background:#363e38}
+button[aria-pressed=true]{color:#102318;background:#e4eedf}
+.choose{max-width:100%;min-width:0;position:relative;display:flex}
+.choose svg{position:absolute;top:50%;right:8px;transform:translateY(-50%);pointer-events:none}
+select{appearance:none;-webkit-appearance:none;height:44px;max-width:100%;min-width:0;border-radius:8px;color:#f4f6f1;background:#101211;padding:0 32px 0 8px;letter-spacing:-.01em}
+select:hover{background:#252925}
+option{background:#101211}
+#hint{font-size:15px;margin:6px 0 12px;color:#d9e7ce}
+.player-tools .links{display:flex;flex-flow:row wrap;gap:4px 20px;align-items:center}
+.player-tools{padding-top:2px}
 .player-tools{padding-bottom:12px;font-size:15px;color:#dfe3dd;border-bottom:1px solid #343935}
 .player-tools a{gap:7px;text-decoration:none}
 .player-tools a:hover{text-decoration:underline}
@@ -39,8 +54,15 @@ iframe{border:0;display:block;width:100%;height:100%}
 footer{padding-top:15px}
 footer p{font-size:15px;margin:0;color:#bbc8c0}
 footer a{font-size:15px;font-weight:550}
-@media (max-width:900px){main{width:calc(100% - 40px)}}
+@media (max-width:1050px){main{width:calc(100% - 40px)}}
+@media (max-width:880px){
+ .player-tools{align-items:flex-start;flex-direction:column;gap:0}
+ .controls{width:100%;justify-content:space-between}
+ .player-tools .links{width:100%;justify-content:space-between}
+}
 @media (max-width:660px){main{width:100%;padding:calc(22px + env(safe-area-inset-top)) 0 24px}header,.player-tools,footer{margin:0 18px}header{gap:17px}h1{font-size:27px}.go{font-size:14px;padding:0 14px;gap:8px}.screen{border-radius:0;margin:22px 0 6px;min-height:200px}.links{gap:3px 20px}.player-tools{font-size:14px;gap:0 14px}footer{display:block}footer p{margin-bottom:8px}footer a{width:100%;justify-content:space-between;min-height:52px;text-decoration:none;border-bottom:1px solid #292e2b}footer a:after{content:"↗";color:#bbc8c0}}
+@media (max-width:660px){#hint{margin:8px 18px 10px}.player-tools .links{column-gap:9px}.controls{gap:4px 12px}#source{padding:2px}button{padding:0 15px}select{font-size:16px}}
+@media (max-width:486px){#source{width:100%}#source button{flex:1}.choose,select{width:100%}select{padding-left:0;background:#101211}.player-tools .links{border-top:1px solid #292e2b}}
 @media (max-height:500px) and (orientation:landscape){main{padding-top:12px}header .eyebrow{display:none}.screen{width:min(100%,calc((100svh - 76px)*1.7778));margin:12px auto 4px;min-height:200px}}
 </style>
 </head>
@@ -50,12 +72,22 @@ footer a{font-size:15px;font-weight:550}
 <div><span class="eyebrow">УАЗ-220695 · Фильм о проекте</span><h1>«Буханка» в 3D</h1></div>
 <a class="go" href="../">Открыть модель <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
 </header>
-<div class="screen">
+<template id="embedded">
 <iframe width="1280" height="720" title="УАЗ «Буханка» в 3D — покрути, разбери и прокатись в браузере" src="https://www.youtube-nocookie.com/embed/URph8tUsNZQ?playsinline=1&amp;rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</template>
+<div class="screen">
+<noscript><iframe width="1280" height="720" title="УАЗ «Буханка» в 3D — покрути, разбери и прокатись в браузере" src="https://www.youtube-nocookie.com/embed/URph8tUsNZQ?playsinline=1&amp;rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></noscript>
 </div>
-<nav class="player-tools" aria-label="Другие способы просмотра">
-<a href="https://youtu.be/URph8tUsNZQ"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="4" width="18" height="12" rx="3"/><path d="m8 7.5 5 2.5-5 2.5Z" fill="currentColor" stroke="none"/></svg>Смотреть на YouTube</a>
-<a href="../Bukhanka.mp4">Открыть MP4 · Full HD</a>
+<p id="hint" role="status" hidden></p>
+<nav class="player-tools" aria-label="Управление фильмом">
+<div class="controls" hidden>
+<div id="source" role="group" aria-label="Видеоплеер"><button type="button" data-kind="youtube" aria-pressed="true">YouTube</button><button type="button" data-kind="mp4" aria-pressed="false">MP4</button></div>
+<label class="choose"><select id="chapters" aria-label="Перейти к главе"><option value="0">0:00　Стекло и металл</option><option value="8">0:08　Буханка</option><option value="10">0:10　38 этапов разработки</option><option value="24">0:24　Сетка и разрез</option><option value="28">0:28　Слои рендера</option><option value="32">0:32　Эмаль и четыре игровых LOD</option><option value="36">0:36　Подвеска и риг</option><option value="44">0:44　Разборка и сборка</option><option value="56">0:56　Зажигание</option><option value="62">1:02　На полигоне</option><option value="76">1:16　Четыре погоды</option><option value="88">1:28　Перевал</option><option value="92">1:32　В лесу</option><option value="99">1:39　Брод</option><option value="104">1:44　После дороги</option></select><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></label>
+</div>
+<div class="links">
+<a href="https://youtu.be/URph8tUsNZQ"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="4" width="18" height="12" rx="3"/><path d="m8 7.5 5 2.5-5 2.5Z" fill="currentColor" stroke="none"/></svg>На YouTube</a>
+<a id="file" download="Bukhanka.mp4" href="../Bukhanka.mp4"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>Скачать Full HD</a>
+</div>
 </nav>
 <footer>
 <p>Попробуйте сами в 3D</p>
@@ -66,5 +98,153 @@ footer a{font-size:15px;font-weight:550}
 </nav>
 </footer>
 </main>
+<script>/* Standalone page. The embedded YouTube player is the default.
+   #mp4 starts the identical film without loading YouTube, even in the background. */
+(()=>{
+    const screen=document.querySelector('.screen'),note=document.querySelector('#hint');
+    const template=document.querySelector('#embedded');
+    const choose=document.querySelector('#source');
+    const chapters=document.querySelector('#chapters');
+    const download=document.querySelector('#file');
+    const timestamps=Array.from(chapters.options,opt=>Number(opt.value));
+    const setNote=message=>{note.hidden=!message;note.textContent=message};
+    const fallback='Если YouTube просит войти или видео не загружается, выберите MP4.';
+    const value=Number(new URLSearchParams(location.search).get('t'));
+    let t=Number.isFinite(value)&&value>=0&&value<112?value:0;
+    let active='',release,seek,api;
+    const mark=seconds=>{
+        if(!Number.isFinite(seconds)||seconds<0||seconds>112.5)return;
+        t=seconds;
+        const i=timestamps.findLastIndex(time=>time<=t+.0005);
+        if(i>=0&&chapters.selectedIndex!==i)chapters.selectedIndex=i;
+    };
+    function library(){
+        if(window.YT?.Player)return Promise.resolve(window.YT);
+        if(api)return api;
+        return api=new Promise((resolve,reject)=>{
+            const tag=document.createElement('script');
+            window.onYouTubeIframeAPIReady=()=>resolve(window.YT);
+            tag.onerror=()=>{api=null;tag.remove();reject(Error('YouTube API unavailable'))};
+            tag.src='https://www.youtube.com/iframe_api';tag.async=true;
+            document.head.appendChild(tag);
+        });
+    }
+    function youtube(){
+        const frame=template.content.querySelector('iframe').cloneNode();
+        const url=new URL(frame.src);
+        url.searchParams.set('enablejsapi','1');
+        url.searchParams.set('origin',location.origin);
+        if(t>=1)url.searchParams.set('start',Math.floor(t));
+        frame.src=url.href;
+        let ready=false,pending=t>=1?t:null,player,interval,disposed=false;
+        const loaded=new Promise(done=>frame.addEventListener('load',done,{once:true}));
+        screen.replaceChildren(frame);
+        const sample=()=>{
+            if(disposed||!ready||!frame.isConnected)return;
+            const state=player.getPlayerState?.();
+            if(state===0){mark(0);return}
+            if(![1,2,3].includes(state))return;
+            const now=player.getCurrentTime?.();
+            if(!Number.isFinite(now)||(pending!==null&&Math.abs(now-pending)>1.5))return;
+            pending=null;mark(now);
+        };
+        const timeout=setTimeout(()=>{if(!ready&&!disposed)setNote(fallback)},15000);
+        const onReady=event=>{
+            if(disposed)return;
+            player=event.target;ready=true;frame.dataset.ready='true';
+            clearTimeout(timeout);setNote('');interval=setInterval(sample,220);
+        };
+        const onError=()=>{
+            if(disposed)return;
+            ready=false;frame.dataset.ready='false';setNote(fallback);
+        };
+        Promise.all([library(),loaded]).then(([YT])=>{
+            if(!disposed&&frame.isConnected)player=new YT.Player(frame,{
+                host:url.origin,events:{onReady,onError,onStateChange:sample}
+            });
+        }).catch(onError);
+        seek=seconds=>{
+            mark(seconds);
+            if(ready&&typeof player?.seekTo==='function'){
+                pending=seconds;player.seekTo(seconds,true);
+            }else{
+                // Selecting a chapter while YouTube is unavailable must still work.
+                show('mp4');
+            }
+        };
+        release=()=>{
+            sample();disposed=true;
+            clearTimeout(timeout);clearInterval(interval);
+            try{player?.destroy?.()}catch{}
+            frame.remove();
+        };
+    }
+    function mp4(){
+        const v=document.createElement('video');
+        v.controls=true;v.playsInline=true;v.preload='metadata';
+        v.setAttribute('aria-label','«Буханка» в 3D · Фильм в Full HD');
+        v.poster='cover.jpg';
+        const controller=new AbortController(),signal=controller.signal;
+        let objectURL,loading=false,pending=t;
+        const fail=()=>{
+            if(!signal.aborted)setNote('Не удалось открыть фильм. Проверьте соединение или скачайте Full HD по ссылке ниже.');
+        };
+        function position(){
+            if(!v.readyState||pending===null||loading)return;
+            const target=Math.min(pending,Math.max(0,v.duration-.04));
+            pending=null;
+            v.currentTime=target;
+        }
+        const update=()=>{
+            if(!loading&&pending===null&&v.readyState&&!v.seeking&&v.isConnected)
+                mark(v.ended?0:v.currentTime);
+        };
+        v.addEventListener('loadedmetadata',async()=>{
+            if(signal.aborted)return;
+            // Keep normal byte-range delivery on Pages. Basic local HTTP servers
+            // may deliver a single unseekable response instead.
+            if(!objectURL&&(!v.seekable.length||v.seekable.end(v.seekable.length-1)+.25<v.duration)){
+                loading=true;v.pause();v.removeAttribute('src');v.load();
+                setNote('Подготовка видео для перехода по главам…');
+                try{
+                    const file=await fetch(download.href,{signal,credentials:'omit'});
+                    if(!file.ok)throw Error('HTTP '+file.status);
+                    const bytes=await file.blob();
+                    if(signal.aborted)return;
+                    objectURL=URL.createObjectURL(bytes);
+                    v.src=objectURL;
+                }catch{fail()}
+                return;
+            }
+            loading=false;setNote('');position();
+        },{signal});
+        for(const e of ['timeupdate','seeked','pause','ended'])v.addEventListener(e,update,{signal});
+        v.addEventListener('error',fail,{signal});
+        seek=seconds=>{pending=seconds;mark(seconds);position()};
+        release=()=>{
+            update();controller.abort();v.pause();v.remove();v.removeAttribute('src');v.load();
+            if(objectURL)URL.revokeObjectURL(objectURL);
+        };
+        screen.replaceChildren(v);v.src=download.href;
+    }
+    function show(source){
+        if(active===source)return;
+        release?.();active=source;
+        setNote('');mark(t);
+        for(const button of choose.children)
+            button.setAttribute('aria-pressed',String(button.dataset.kind===active));
+        if(source==='mp4')mp4();else youtube();
+    }
+    choose.addEventListener('click',event=>{
+        const type=event.target.closest('button')?.dataset.kind;
+        if(type)show(type);
+    });
+    chapters.addEventListener('change',()=>seek(Number(chapters.value)));
+    const fromURL=()=>show(location.hash==='#mp4'?'mp4':'youtube');
+    window.addEventListener('hashchange',fromURL);
+    fromURL();
+    document.querySelector('.controls').hidden=false;
+})();
+</script>
 </body>
 </html>

@@ -25,7 +25,9 @@
 
 Нажмите **«Смотреть фильм»** на странице модели или [откройте плеер YouTube вместе с моделью](https://superyarik.github.io/bukhanka/#film). Выберите одну из 15 глав, поставьте видео на паузу и нажмите **«Открыть в 3D»**. Например, на 0:44 вы попадёте в разборку, на 1:39 — в брод.
 
-[Версия MP4 с главами](https://superyarik.github.io/bukhanka/#hd) работает и без доступа к YouTube. Её можно выбрать прямо в окне фильма. [Скачать Full HD](https://superyarik.github.io/bukhanka/Bukhanka.mp4) · 1 мин 52 с.
+В отдельном плеере можно сразу перейти к нужному фрагменту. [0:10 · Сборка по этапам](https://superyarik.github.io/bukhanka/video/?t=10) · [0:44 · Разборка](https://superyarik.github.io/bukhanka/video/?t=44) · [1:39 · Брод](https://superyarik.github.io/bukhanka/video/?t=99)
+
+Если YouTube просит войти, выберите **MP4** прямо под видео. В обоих плеерах доступны те же 15 глав. [Открыть MP4 без загрузки YouTube](https://superyarik.github.io/bukhanka/video/#mp4) · [Скачать Full HD](https://superyarik.github.io/bukhanka/Bukhanka.mp4) · 1 мин 52 с.
 
 Звуки автомобиля включаются после первого действия на странице. Динамик вверху отключает звук. Громкость настраивается в меню рядом с динамиком и сохраняется в браузере.
 
