@@ -43,12 +43,24 @@
     "path": "assets/pic-front.webp",
     "inline": true
   },
+  "pic-fuelL": {
+    "path": "assets/pic-fuelL.webp",
+    "inline": true
+  },
+  "pic-fuelR": {
+    "path": "assets/pic-fuelR.webp",
+    "inline": true
+  },
   "pic-headlight": {
     "path": "assets/pic-headlight.webp",
     "inline": true
   },
   "pic-hero": {
     "path": "assets/pic-hero.webp",
+    "inline": true
+  },
+  "pic-hood": {
+    "path": "assets/pic-hood.webp",
     "inline": true
   },
   "pic-left": {
@@ -81,6 +93,10 @@
   },
   "pic-shifter": {
     "path": "assets/pic-shifter.webp",
+    "inline": true
+  },
+  "pic-tunnel": {
+    "path": "assets/pic-tunnel.webp",
     "inline": true
   },
   "pic-wheel": {

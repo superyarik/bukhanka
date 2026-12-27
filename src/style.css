@@ -184,18 +184,42 @@ dialog::backdrop{background:#0b14164d;backdrop-filter:blur(8px)}
 #modalBody a{font-weight:548;color:var(--accent-text);padding-inline:12px}
 #loading {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   z-index:20;background:var(--ambient);pointer-events:auto;transition:opacity .312s}
-#preview {position:absolute;inset:0;opacity:.987;background-position:center 28%;background-size:min(115vw,110vh) auto;background-repeat:no-repeat}
+#preview {position:absolute;inset:auto;opacity:.987;background-position:center;background-size:contain;background-repeat:no-repeat;
+  width:min(100vw,98dvh);height:auto;aspect-ratio:8/5;left:50%;top:40%;transform:translate(-50%,-50%);
+  mask-image:linear-gradient(to bottom,#000 87%,transparent),linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
 #loadWrap{position:absolute;bottom:11%;width:min(218px,79%);display:flex;flex-direction:column;gap:9px;text-align:center}
 #loadName {font-size:1.176rem;letter-spacing:-.028em;font-weight:682}
 #loadBar{display:flex;align-items:center;height:4px;border-radius:10px;background:var(--fill);overflow:hidden}
 #loadBar b{display:block;height:100%;width:5%;border-radius:10px;background:var(--accent);transition:width .34s}
 #loadState{font-size:.859rem;color:var(--label-2)}
 #loading.ready{opacity:0;pointer-events:none}
-#loading.problem #preview{background-position:center 9%}
+#loading.problem #preview{top:32%;width:min(100vw,84dvh)}
 #loading.problem #loadWrap{width:min(420px,86%);background:var(--glass-bg);border-radius:18px;box-shadow:var(--shadow);padding:15px}
 .offline {display:flex;flex-flow:row wrap;gap:12px;justify-content:center}
 .offline a{color:var(--inverse);text-decoration:none}
-.offlineImage {width:100%;border-radius:16px}
+#modal[data-page=still]{width:min(1360px,96vw);max-height:calc(100dvh - 26px)}
+#modal[data-page=still] #modalBody{padding:3px 14px 11px}
+#modalBody a.stillLink {display:block;padding:0;touch-action:pan-y pinch-zoom;border-radius:16px;cursor:zoom-in}
+#modalBody a.stillLink:active{transform:none}
+.offlineImage {display:block;width:100%;max-height:calc(100dvh - 166px);border-radius:16px;object-fit:contain}
+#modalBody .galleryNav {display:flex;align-items:center;margin-top:8px;gap:6px}
+.galleryNav span{color:var(--label-2);font-size:.875rem;min-width:3.75em;text-align:center;font-variant-numeric:tabular-nums}
+.galleryNav button{background:var(--fill);font-size:.904rem;font-weight:595}
+.galleryNav button:first-child{margin-right:auto;min-width:0;padding:0 12px;color:var(--accent-text);background:var(--wash);letter-spacing:-.02em}
+@media (max-width:380px){
+  #modal[data-page=still] #modalBody{padding-inline:9px}
+  .galleryNav button:first-child{font-size:.828rem;padding:0 7px}
+  #modalBody .galleryNav{gap:4px}
+}
+@media (max-height:510px){
+  #modal[data-page=still]{max-height:99dvh}
+  #modal[data-page=still] #modalHead{min-height:44px;padding:0 8px 0 16px}
+  #modal[data-page=still] #modalHead h2{font-size:1.04rem}
+  #modal[data-page=still] #modalBody{padding:0 10px 4px}
+  #modalBody .galleryNav{margin-top:4px}
+  .offlineImage{max-height:calc(100dvh - 108px)}
+  #loading.problem #loadWrap{bottom:auto;max-height:96dvh;overflow:auto}
+}
 @media (hover:hover) {
   button:is(.navItem,.link,.rowSwitch,.sectionCtl button):hover,.bar>button:hover,#zoom button:hover,#drawerTop button:hover,#modalHead button:hover,#showUI:hover{background:var(--fill-2)}
   button.main-action:hover{opacity:.886}
@@ -283,7 +307,7 @@ dialog::backdrop{background:#0b14164d;backdrop-filter:blur(8px)}
   #tabs{width:min(94vw,388px)}
 }
 @media (max-height:470px){
-  #preview{background-position:center -6vh}
+  #preview{top:34%;width:min(100vw,88dvh)}
   #loadWrap{bottom:4%;gap:5px}
   #loading.problem #loadWrap{bottom:5%}
 }
@@ -491,6 +515,9 @@ dialog::backdrop{background:#0b14164d;backdrop-filter:blur(8px)}
 #delta small {color:var(--label-2);font-size:.77rem}
 #delta b{font-weight:550;white-space:nowrap;letter-spacing:-.027em}
 #end0,#end1{font-size:.842rem;color:var(--label-2);line-height:1.54;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+#rulerPanel .shaftReadout {display:flex;gap:4px 12px;flex-wrap:wrap;justify-content:space-between;font-size:.81rem;line-height:1.55;color:var(--label-2);margin:0 0 7px}
+.shaftReadout span{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
+.shaftReadout b{font-weight:570;letter-spacing:-.02em;color:var(--accent-text)}
 #rulerReset:disabled{color:var(--label-2);cursor:default}
 #rulerReset svg,#rulerReset+button svg {width:17px;height:17px}
 @media (max-width:899px){

@@ -291,12 +291,13 @@ export class UI {
             const ends='<div id="rulerPanel" class="group">'+
               '<b id="rulerValue">Отметьте точку А</b><div id="delta">'+
               ['x','y','z'].map(k=>'<div><small>'+k.toUpperCase()+'</small><b id="span'+k+'">—</b></div>').join('')+
-              '</div><div id="end0"></div><div id="end1"></div></div>';
+              '</div>'+(cardan?'<div class="shaftReadout"><span>Наклон <b id="shaftAngle">—</b></span><span>Изменение <b id="shaftDelta">—</b></span></div>':'')+
+              '<div id="end0"></div><div id="end1"></div></div>';
             const motion=cardan?g(control('Lift'),control('slow'),control('Drive','Движение')):
                 mode==='side'?g(control('Door_Side','Открыть дверь')):
                 mode==='glass'?g(ruler('GlassL','Стекло водителя',0,100,1,'%')):
                 mode==='base'||mode.startsWith('track')?g(control('Lift')):'';
-            const tip=cardan?'Замер между центрами крестовин. Включите ход подвески, чтобы увидеть работу шлицевого соединения.':mode==='side'?'Отрезок соединяет начальное и текущее положение ручки.':mode==='glass'?'Замер по прямой от верхнего положения стекла до текущего.':manual?'Коснитесь двух поверхностей. Поворачивайте машину между нажатиями. Новое касание после замера начинает следующий.':'Расстояние между центрами ступиц в текущей позе.';
+            const tip=cardan?'Длина между центрами крестовин. Наклон измеряется от горизонтали. Включите ход подвески, чтобы увидеть изменение длины относительно исходного положения.':mode==='side'?'Отрезок соединяет начальное и текущее положение ручки.':mode==='glass'?'Замер по прямой от верхнего положения стекла до текущего.':manual?'Коснитесь двух поверхностей. Поворачивайте машину между нажатиями. Новое касание после замера начинает следующий.':'Расстояние между центрами ступиц в текущей позе.';
             t=g(choose('gauge','Замер',gauges))+ends+motion+(manual?g(control('pierce','Сквозь стёкла')):'')+
               '<div class="sectionCtl"><button id="rulerReset" data-do="tapeReset">'+icon('reset')+'<span>Заново</span></button>'+btn('photo','Кадр 4K','cam')+'</div>'+
               note(tip+' Оси модели даны в миллиметрах. Размеры реконструкции приблизительны.');

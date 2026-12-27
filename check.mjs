@@ -96,3 +96,18 @@ assert.ok(index.includes('https://www.youtube.com/iframe_api'));
 assert.ok(index.includes('youtubePlayer')&&index.includes('filmPlayer'));
 assert.ok(readme('README.md').includes('https://superyarik.github.io/bukhanka/#film'));
 console.log('PASS model with YouTube and chaptered MP4 players');
+
+const keys=Object.keys(items).filter(k=>k.startsWith('pic-')).map(k=>k.slice(4));
+assert.equal(keys.length,26);
+for(const key of keys){
+    const pic=read('docs/assets/view-'+key+'.webp');
+    assert.equal(pic.toString('ascii',8,12),'WEBP');
+    assert.equal(pic.toString('ascii',12,16),'VP8 ');
+    assert.equal(pic.readUInt16LE(26)&16383,1440);
+    assert.equal(pic.readUInt16LE(28)&16383,810);
+}
+for(const key of ['chassis','axles','hood','tunnel','fuelR','fuelL'])assert.ok(keys.includes(key));
+for(const key of ['jointF','jointR'])assert.ok(readme('README.md').includes('https://superyarik.github.io/bukhanka/#'+key));
+assert.ok(readme('src/app.js').includes("const screenURL='video/'"));
+assert.ok(!readme('src/app.js').includes('../stills/'));
+console.log('PASS',keys.length,'camera stills, no-WebGL video route and both driveshaft rulers');

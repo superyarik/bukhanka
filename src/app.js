@@ -833,45 +833,116 @@ function fallback(a){
     $('#loadBar').hidden=true;
     status.textContent='Для осмотра в 3D нужен WebGL 2. Можно открыть галерею модели или посмотреть фильм.';
     $('#car').inert=true;
-    const source={"hero": "assets/view-hero.webp", "front": "assets/view-front.webp", "rear": "assets/view-rear.webp", "left": "assets/view-left.webp", "right": "assets/view-right.webp", "wheel": "assets/view-wheel.webp", "headlight": "assets/view-headlight.webp", "cab": "assets/view-cab.webp", "driver": "assets/view-driver.webp", "dash": "assets/view-dash.webp", "cabin": "assets/view-cabin.webp", "door": "assets/view-door.webp", "engine": "assets/view-engine.webp", "levers": "assets/view-levers.webp", "shifter": "assets/view-shifter.webp", "shield": "assets/view-shield.webp", "belts": "assets/view-belts.webp", "roof": "assets/view-roof.webp", "bottom": "assets/view-bottom.webp", "chassis": "assets/view-chassis.webp", "shaft": "assets/view-shaft.webp", "axles": "assets/view-axles.webp"};
+    const galleryURL='assets/view-';
+    const screenURL='video/';
+    const hosted=screenURL==='video/';
+    const filmURL=()=>hosted?screenURL+location.search+(location.hash==='#hd'?'#mp4':''):screenURL;
+    const modal=$('#modal'),body=$('#modalBody'),title=$('#modalHeading');
     const row=document.createElement('div');
     row.className='offline';
     const album=document.createElement('div');
     album.className='shots';
+    const shots=[];
     for(const [key,[name]] of Object.entries(views)){
         const pic=$('#pic-'+key);
         if(!pic)continue;
         const img=new Image();
         img.src='data:image/webp;base64,'+pic.textContent.trim();
-        img.alt=name;
+        img.alt='';
         const item=document.createElement('button');item.className='shot';
-        item.append(img,document.createTextNode(name));album.append(item);
-        item.onclick=()=>{
-            $('#modalHeading').textContent=name;
-            const full=img.cloneNode();full.className='offlineImage';
-            const local=new Image();
-            local.onload=()=>{full.src=local.src};
-            if(source[key])local.src=source[key];
-            $('#modal').dataset.page='film';
-            const back=document.createElement('button');
-            back.textContent='Все ракурсы';back.onclick=gallery;
-            $('#modalBody').replaceChildren(full,back);
-        };
+        item.dataset.camera=key;
+        const label=document.createElement('span');label.textContent=name;
+        item.append(img,label);album.append(item);
+        const id=shots.length;
+        shots.push({name,key,item,img});
+        item.onclick=()=>openStill(id);
+    }
+    const bar=document.createElement('div');bar.className='galleryNav';
+    const back=document.createElement('button');back.textContent='Все ракурсы';
+    const step=(text,sign,dir)=>{
+        const btn=document.createElement('button');btn.setAttribute('aria-label',text);
+        btn.innerHTML=icon(sign);
+        btn.onclick=()=>openStill(current+dir);
+        return btn;
+    };
+    const position=document.createElement('span');
+    position.setAttribute('aria-live','polite');
+    bar.append(back,step('Предыдущий ракурс','prev',-1),position,step('Следующий ракурс','next',1));
+    let current=0,touch=null;
+    const frame=document.createElement('a');
+    frame.className='stillLink';frame.target='_blank';frame.rel='noopener';
+    frame.setAttribute('aria-label','Открыть снимок целиком');
+    const full=new Image();full.className='offlineImage';full.draggable=false;
+    frame.append(full);
+    frame.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
+    frame.addEventListener('touchend',e=>{
+        if(!touch)return;
+        const p=e.changedTouches[0],x=p.clientX-touch.clientX,y=p.clientY-touch.clientY;
+        touch=null;
+        if(Math.abs(x)>Math.max(34,Math.abs(y)*1.6)){
+            if(e.cancelable)e.preventDefault();
+            openStill(current+(x<0?1:-1));
+        }
+    },{passive:false});
+    frame.addEventListener('touchcancel',()=>{touch=null});
+    function present(key,label,...nodes){
+        title.textContent=label;
+        modal.dataset.page=key;
+        if(body.firstElementChild!==nodes[0])body.replaceChildren(...nodes);
+        body.scrollTop=0;
+        if(!modal.open)modal.showModal();
+    }
+    function openStill(i){
+        current=(i+shots.length)%shots.length;
+        const {key,name,img}=shots[current];
+        full.src=img.src;full.alt=name;frame.removeAttribute('href');
+        const local=new Image();
+        local.onload=()=>{if(shots[current].key===key){full.src=frame.href=local.src}};
+        local.src=galleryURL+key+'.webp';
+        position.textContent=(current+1)+' / '+shots.length;
+        present('still',name,frame,bar);
+        // Keep keyboard focus in the dialog when the grid button is removed.
+        if(!modal.contains(document.activeElement))back.focus({preventScroll:true});
     }
     function gallery(){
-        $('#modalHeading').textContent='Ракурсы';
-        $('#modal').dataset.page='cameras';
-        $('#modalBody').replaceChildren(album);
-        if(!a.ui.modal.open)a.ui.modal.showModal();
+        present('cameras','Ракурсы',album);
     }
+    back.onclick=()=>{gallery();shots[current].item.focus()};
+    modal.addEventListener('keydown',e=>{
+        if(modal.dataset.page!=='still'||e.altKey||e.ctrlKey||e.metaKey)return;
+        if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+            e.preventDefault();openStill(current+(e.key==='ArrowRight'?1:-1));
+        }
+    });
+    modal.addEventListener('click',e=>{
+        if(e.target!==modal)return;
+        const box=modal.getBoundingClientRect();
+        if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)a.ui.dismiss();
+    });
     const show=document.createElement('button');show.className='main-action';
     show.textContent='Ракурсы';show.onclick=gallery;
     const film=document.createElement('a');film.className='main-action';
-    film.href='Bukhanka.mp4';film.textContent='Смотреть фильм';
+    film.href=filmURL();film.textContent='Смотреть фильм';
+    function watch(){
+        if(hosted){location.replace(filmURL());return}
+        const player=document.createElement('video');player.id='filmPlayer';player.controls=true;
+        player.playsInline=true;player.preload='metadata';player.src=screenURL;
+        present('film','Буханка · VFX breakdown',player);
+    }
+    if(!hosted)film.onclick=e=>{e.preventDefault();watch()};
     $('[data-do=dismiss]').onclick=()=>a.ui.dismiss();
     row.append(show,film);
     $('#loadWrap').appendChild(row);
     document.documentElement.dataset.ready='failed';
+    function deep(){
+        const key=location.hash.slice(1);
+        if(key==='film'||key==='hd'){watch();return}
+        const i=shots.findIndex(s=>s.key===key);
+        if(i>=0)openStill(i);
+    }
+    window.addEventListener('hashchange',deep);
+    deep();
+
 }
 const viewerApp=new Viewer();
 $('#chrome').inert=true;

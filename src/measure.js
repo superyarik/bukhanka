@@ -70,10 +70,15 @@ export class Tape {
         }else if(name.startsWith('joint')){
             a.camera('bottom',true);
             a.d.cut='drive';
-            a.cam.look.copy(world(V(f?-.186:0,f?.482:1.689,.377)));
+            // Use each cross's own rest centre and animated frame. A point on the
+            // tube or an old flange position traces a false circle when the shaft spins.
+            const joint=(suffix,label)=>{
+                const part=list.find(p=>p.fullName==='Крестовина'+suffix);
+                return {part,rest:part.center.clone(),label};
+            };
+            points=[joint(f?'':'.002','Раздаточная коробка'),joint(f?'.001':'.003','Ведущий мост')];
+            a.cam.look.copy(world(points[0].rest.clone().lerp(points[1].rest,.5)));
             a.cam.zoom=a.narrow?.404:.413;
-            points=[computed(list[f?3873:4010],f?[-.228,.735,.383]:[0,1.302,.393],'Раздаточная коробка'),
-                    computed(list[f?3896:4033],f?[-.221,.227,.369]:[0,2.073,.369],'Ведущий мост')];
         }else if(name==='side'){
             a.camera('hero',true);
             a.cam.az=-1.145;a.cam.pitch=1.044;
@@ -138,6 +143,19 @@ export class Tape {
         set('rulerValue',!valid?'Точка скрыта':live?mm(live.length()):coords.length?'Выберите точку Б':'Отметьте точку А');
         for(const [i,n] of ['А','Б'].entries())set('end'+i,n+'    '+(ends[i]||'—'));
         for(const axis of ['x','y','z'])set('span'+axis,live&&valid?mm(live[axis]):'—');
+        if(this.mode==='jointF'||this.mode==='jointR'){
+            let tilt='—',delta='—';
+            if(live&&valid){
+                const nominal=this.points[0].rest.distanceTo(this.points[1].rest);
+                const change=this.report.distance-nominal;
+                const angle=Math.atan2(Math.abs(live.z),Math.hypot(live.x,live.y))*180/Math.PI;
+                this.report.tilt=angle;
+                this.report.change=change;
+                tilt=format.format(angle)+'°';
+                delta=(Math.abs(change)<.00005?'':change>0?'+':'−')+mm(change);
+            }
+            set('shaftAngle',tilt);set('shaftDelta',delta);
+        }
         const reset=byId('rulerReset');
         if(reset)reset.disabled=!coords.length;
         this.pad.hidden=!coords.length||!valid||!!a.cam.flying;
