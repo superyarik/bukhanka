@@ -71,6 +71,10 @@
     "path": "assets/pic-levers.webp",
     "inline": true
   },
+  "pic-radio": {
+    "path": "assets/pic-radio.webp",
+    "inline": true
+  },
   "pic-rear": {
     "path": "assets/pic-rear.webp",
     "inline": true

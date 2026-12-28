@@ -1,6 +1,6 @@
 import {lockViews} from './locks.js';
 import {gauges} from './measure.js';
-import {playerHTML,attachFilm} from './youtube.js';
+import {playerHTML,attachFilm} from './film.js';
 import {sheetsHTML,attachBook} from './drawings.js';
 import {
     Ruler,Search,DraftingCompass,CarFront,DoorOpen,Gauge,Lightbulb,Boxes,Brush,Plus,Minus,Scan,Orbit,Volume2,VolumeX,Settings2,

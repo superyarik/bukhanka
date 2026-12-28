@@ -44,9 +44,10 @@ class Viewer {
     }
     get d(){return this.drive.to}
     async init(){
-        const maps=preloadStudio(this.small);
         progress(.07,'Подготавливаем студию');
         this.renderer=new T.WebGLRenderer({canvas:surface,alpha:true,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
+        // Never start bitmap decodes if the browser will use the no-WebGL gallery.
+        const maps=preloadStudio(this.small);
         this.renderer.toneMapping=T.NeutralToneMapping;
         this.renderer.outputColorSpace=T.SRGBColorSpace;
         this.renderer.setClearColor(0,0);
@@ -83,7 +84,6 @@ class Viewer {
         this.ui.dismiss();
         this.ui.notice('');
         if(key==='film'||key==='hd'){
-            this.ui.filmSource=key==='film'?'youtube':'mp4';
             this.action('film');return
         }
         if(key==='slalom'){this.lap.open();return}
@@ -836,7 +836,7 @@ function fallback(a){
     const galleryURL='assets/view-';
     const screenURL='video/';
     const hosted=screenURL==='video/';
-    const filmURL=()=>hosted?screenURL+location.search+(location.hash==='#hd'?'#mp4':''):screenURL;
+    const filmURL=()=>hosted?screenURL+location.search+'#mp4':screenURL;
     const modal=$('#modal'),body=$('#modalBody'),title=$('#modalHeading');
     const row=document.createElement('div');
     row.className='offline';

@@ -1,8 +1,10 @@
 /** The movie and the model use a single editorial clock. The video itself stays
  * separate, so the complete 3D viewer can still be saved as one offline HTML file. */
-import edit from './chapters.json';
-const src='Bukhanka.mp4';
-const tc=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+import source from './chapters.json';
+import {prepareFilm} from './seek.js';
+const edit={chapters:source.chapters.map(({frame,title})=>[frame/source.fps,title])};
+const src='Bukhanka.mp4?v=a4c0ed2b54d8';
+const tc=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 export function playerHTML(icon) {
     const chapters=edit.chapters.map(([t,title])=>'<option value="'+t+'">'+tc(t)+'　'+title+'</option>').join('');
     return '<video id="filmPlayer" src="'+src+'" aria-label="Буханка. VFX breakdown" controls autoplay playsinline preload="metadata"></video>'+
@@ -41,16 +43,16 @@ export function preset(t) {
         [30+16/24,{view:'parts',panel:'parts',amount:.68}],[31+8/24,{panel:'paint'}],
         [32,aging(0)],[32+16/24,aging(.5)],[32+32/24,aging(1)],[34,wire],[36,drive],
         [38,shaft],[39,{inspect:['transfer','T']}],[40,gate],[44,{view:'parts',panel:'parts',amount:1}],
-        [51.5,{view:'parts',panel:'parts',amount:1,returning:true}],
-        [56,glass],[57,{view:'rear',panel:'light',extra:{Markers:1,Brake:1}}],
-        [60.5,lamp],[62,{view:'rear',extra:{Markers:1,Motor:1}}],[62.75,glass],
-        [63.75,run('rear',2,45,true)],[66.25,run('driver',2,44,true)],
-        [68.5,run('rear',2,43,true)],[70,run('hero',1,59)],[72.5,run('hero',1,24,false,{Lift:1})],
-        [76,tour(1)],[78,tour(2)],[80,{...tour(2),dark:true}],[82,tour(3)],
-        [84,run('driver',3,29,false,{Sweep:1})],[85.75,run('rear',3,31)],[88,run('hero',3,30,false,{Lamps:1})],
-        [92,run('driver',4,17,false,{Sweep:1})],[92+40/24,run('headlight',4,16,false,{Lamps:1})],
-        [92+80/24,shaft],[99,run('hero',4,26)],[99+64/24,run('wheel',4,24,false,{slow:1})],
-        [104,{land:1,view:'hero',extra:{Lamps:1,Markers:1}}],[108,{}]
+        [1418/24,{view:'parts',panel:'parts',amount:1,returning:true}],
+        [69,{...glass,view:'radio'}],[70,{view:'rear',panel:'light',extra:{Markers:1,Brake:1}}],
+        [73.5,lamp],[75,{view:'rear',extra:{Markers:1,Motor:1}}],[75.75,glass],
+        [76.75,run('rear',2,45,true)],[79.25,run('driver',2,44,true)],
+        [81.5,run('rear',2,43,true)],[83,run('hero',1,59)],[85.5,run('hero',1,24,false,{Lift:1})],
+        [89,tour(1)],[91,tour(2)],[93,{...tour(2),dark:true}],[95,tour(3)],
+        [97,run('driver',3,29,false,{Sweep:1})],[98.75,run('rear',3,31)],[101,run('hero',3,30,false,{Lamps:1})],
+        [105,run('driver',4,17,false,{Sweep:1})],[105+40/24,run('headlight',4,16,false,{Lamps:1})],
+        [105+80/24,shaft],[112,run('hero',4,26)],[112+64/24,run('wheel',4,24,false,{slow:1})],
+        [117,{land:1,view:'hero',extra:{Lamps:1,Markers:1}}],[121,{}]
     ]);
 }
 export function enterShot(a,seconds) {
@@ -100,6 +102,16 @@ export function attachFilm(ui,body){
     const player=body.querySelector('video');
     const select=body.querySelector('#filmChapters');
     const action=body.querySelector('#fromFilm');
+    const clean=prepareFilm(player,message=>{
+        body.querySelector('#filmHelp')?.remove();
+        if(!message)return;
+        const hint=document.createElement('p');
+        hint.id='filmHelp';hint.setAttribute('role','status');hint.textContent=message;body.append(hint);
+    });
+    ui.closeFilm=()=>{
+        if(player.readyState&&!player.seeking)ui.filmTime=player.ended?0:player.currentTime;
+        player.pause();clean();ui.closeFilm=null;
+    };
     const update=()=>{
         if(!player.isConnected||player.readyState===0||player.seeking)return;
         const cur=player.currentTime;
