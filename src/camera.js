@@ -156,6 +156,8 @@ export class CameraRig {
             let factor=Math.max(.768,1.196*h/cw,.729*h/ch);
             if(scene==='front')factor=Math.max(.891,.813*h/cw,.754*h/ch);
             if(Object.hasOwn(kitViews,scene)||['wheel','headlight','fuelR','fuelL','axles','focus','shield'].includes(scene))factor=Math.max(.933,.867*h/cw,.835*h/ch);
+            // The broad wings extend 80 mm either side of the centre, with the left tip nearer the lens.
+            if(scene==='mintBadge')factor=Math.max(factor,1.08*h/cw);
             if(!whole&&scene==='hero'&&!this.app.narrow)factor*=1.078;
             let d=this.distance*factor;
             at.copy(this.look);
