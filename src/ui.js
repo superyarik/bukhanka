@@ -9,6 +9,7 @@ import {
     Megaphone,Wind,SlidersHorizontal,Power,ArrowUpRight,Focus,PaintBucket,ArrowDown,ArrowUp,ScanEye,Rotate3d,AlignHorizontalJustifyCenter
 } from 'lucide';
 import {views,kitViews} from './camera.js';
+import {cameraPreview,permitsView,versions} from './expedition.js';
 import {attachSearch} from './catalog.js';
 import {doors,sideGlass,ports,optics,paint} from './drive.js';
 const icons={search:Search,hero:CarFront,body:DoorOpen,drive:Gauge,light:Lightbulb,parts:Boxes,paint:PaintBucket,plus:Plus,minus:Minus,fit:Scan,orbit:Orbit,sound:Volume2,soundOff:VolumeX,settings:Settings2,cam:Camera,sun:Sun,moon:Moon,point:CircleDot,info:Info,play:Play,pause:Pause,prev:ChevronLeft,next:ChevronRight,reset:RotateCcw,large:Expand,small:Shrink,hide:PanelLeft,layer:Layers3,cams:Grid2x2,x:X,eye:Eye,noeye:EyeOff,film:CirclePlay,refresh:RefreshCw,move:Move3d,download:Download,route:Route,wind:Wind,config:SlidersHorizontal,power:Power,arrow:ArrowUpRight,focus:Focus,brush:Brush,up:ArrowUp,down:ArrowDown,look:ScanEye,spin:Rotate3d,solo:AlignHorizontalJustifyCenter};
@@ -17,12 +18,7 @@ icons.horn=Megaphone;icons.plan=DraftingCompass;icons.rule=Ruler;
 icons.trees=Trees;icons.studio=Warehouse;
 export const all=s=>Array.from(document.querySelectorAll(s));
 const el=s=>document.getElementById(s);
-const thumb=k=>{
-    const v=document.documentElement.dataset.version;
-    const variant='pic-version-'+v+'-'+k;
-    const target=v&&v!=='stock'?el(variant):null;
-    return 'data:image/webp;base64,'+(target||el('pic-'+k)).textContent.trim();
-};
+const thumb=k=>cameraPreview(k,document.documentElement.dataset.version);
 export function icon(name){
     if(!icons[name])throw Error('Missing icon '+name);
     return '<svg viewBox="0 0 24 24" fill="'+(['play','pause'].includes(name)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name].map(([tag,attr])=>'<'+tag+' '+Object.entries(attr).filter(([a])=>a!=='key').map(([a,b])=>a+'="'+b+'"').join(' ')+'/>').join('')+'</svg>';
@@ -86,7 +82,7 @@ const choose=(k,text,items)=>'<label class="down"><span>'+text+'</span><select d
 const segmented=(name,labels)=>'<div class="seg" role="group" aria-label="'+({motStyle:'Цвет деталей',motRate:'Скорость вращения',caseUnit:'Узел трансмиссии',caseLayer:'Глубина разреза',caseTint:'Условные цвета',caseRate:'Скорость стенда',caseMode:'Режим раздатки',brakeAxle:'Выбор моста',brakeSide:'Сторона по ходу движения',salonView:'Обзор салона',gearPage:'Рычаги',Low_Range:'Передача раздаточной коробки',mirrorSide:'Выбор зеркала',mirrorMode:'Ракурс зеркала',lapRate:'Темп воспроизведения',windSide:'Дверь кабины',studyLevel:'Масштаб осмотра',bodyPage:'Настройки кузова',wear:'Состояние покрытия',material:'Поверхность',cut:'Показать',partsScale:'Степень разборки',partPage:'Устройство машины',slice:'Сторона сечения',lampSet:'Освещение',drivePage:'Трансмиссия и управление'}[name]||'Выбор')+'">'+Object.entries(labels).sort((a,b)=>name==='lapRate'||name==='Low_Range'?+a[0]-b[0]:0).map(([id,label])=>'<button data-choose="'+name+'" data-option="'+id+'">'+label+'</button>').join('')+'</div>';
 const meter=(name,desc,unit='')=>'<div><small>'+desc+'</small><b data-count="'+name+'" data-suffix="'+unit+'">0</b></div>';
 const go=()=>'<button class="main-action" data-toggle="Drive">'+icon('play')+'<span>Поехать</span></button>';
-const versionSelect=()=>h('Версия машины')+g(choose('version','Модель',{stock:'Пассажирская',orange:'Оранжевая',green:'Защитная'}));
+const versionSelect=()=>h('Версия машины')+g(choose('version','Модель',{stock:'Пассажирская',orange:'Оранжевая',green:'Защитная',raptor:'65 лет · Раптор',mint:'60 лет · Mint'}));
 const sectionsList=(vehicle)=>Object.fromEntries([['','Вся машина'],...Object.entries(vehicle.sections).map(([k,v])=>[k,v.title])]);
 const materials={0:'Эмаль',1:'Глина',2:'Нормали',3:'Затенение',4:'Сетка'};
 const storedCamera=['hero','cab','cabin','engine','shaft','bottom'];
@@ -139,7 +135,7 @@ export class UI {
         new ResizeObserver(()=>{if(this.a.ready)this.a.request()}).observe(this.drawer);
         document.addEventListener('pointerover',e=>{
             const b=e.target.closest('button[aria-label]');
-            if(b&&e.pointerType!=='touch'&&!b.closest('dialog')&&!b.matches('#wordmark,#film,.sample')) {
+            if(b&&e.pointerType!=='touch'&&!b.closest('dialog')&&!b.matches('#wordmark,#film,#versionPick,.sample')) {
                 clearTimeout(this.ht);
                 this.ht=setTimeout(()=>{
                     const r=b.getBoundingClientRect();
@@ -355,7 +351,7 @@ export class UI {
             if(this.bodyPage==='doors'&&a.expedition)t+=h('Экспедиция')+
                 g(cameraLink('rear','Посмотреть сзади'),control('Exp_Ladder'),control('Exp_Carrier'),link('cargo','Грузовой отсек','body'))+
                 note('При открытии задних дверей лестница поднимается, а калитка с запаской отходит в сторону.');
-            if(this.bodyPage==='doors')t+=g(link('salon',a.expedition?'Салон и грузовой отсек':'Салон и проход','body'),link('locks','Задние замки','config'))+list(doors)+together(btn('openDoors','Открыть все'),btn('closeDoors','Закрыть все'))+g(control('Sweep'),control('Roof'),cameraLink('door','Заглянуть в салон'));
+            if(this.bodyPage==='doors')t+=g(a.expedition?'':cameraLink('rear','Посмотреть сзади'),link('salon',a.expedition?'Салон и грузовой отсек':'Салон и проход','body'),link('locks','Задние замки','config'))+list(doors)+together(btn('openDoors','Открыть все'),btn('closeDoors','Закрыть все'))+g(control('Sweep'),control('Roof'),cameraLink('door','Заглянуть в салон'));
             if(this.bodyPage==='glass')t+=g(link('winder','Стеклоподъёмник','config'))+h('Кабина')+g(ruler('GlassL','Стекло водителя',0,100,1,'%'),ruler('GlassR','Стекло пассажира',0,100,1,'%'),control('VentL'),control('VentR'))+
                 h('Сдвижные окна салона')+list(sideGlass.slice(4,a.expedition?6:8))+together(btn('allGlass','Открыть все'),btn('shutGlass','Закрыть все'));
             if(this.bodyPage==='ports')t+=list(ports)+(a.expedition?note('Перед открытием нижнего щитка снимается защита рулевых тяг. При закрытии она вернётся на место.'):'')+
@@ -413,7 +409,7 @@ export class UI {
               '<div class="dataGrid group">'+meter('pieceCount','Деталей')+meter('zones','Узлов')+'</div>';
         }
         if(this.panel==='paint'){
-            t=versionSelect()+(a.expedition?note('Экспедиция · '+(a.variant==='orange'?'оранжевая':'защитная')+' эмаль, чёрные стальные диски и шины 225/75 R16.'):h('Цвет кузова')+'<div class="group"><div class="palette">'+paint.map(([name,color],i)=>'<button data-choose="color" data-option="'+i+'" style="--paint:'+color+'" aria-label="'+name+'" class="sample"></button>').join('')+'</div><div class="row" id="paintName"></div></div>')+
+            t=versionSelect()+(a.variant==='mint'?note('Mint · 60 лет. Мятный кузов, белый верх и диски, эмблема «1958» за дверью водителя.'):a.expedition?note(a.variant==='raptor'?'Юбилейная серия «65 лет». Зелёное покрытие «Раптор», шины Maxxis AT980 225/75 R16 и знак на левом борту.':'Экспедиция · '+(a.variant==='orange'?'оранжевая':'защитная')+' эмаль, чёрные стальные диски и шины 225/75 R16.'):h('Цвет кузова')+'<div class="group"><div class="palette">'+paint.map(([name,color],i)=>'<button data-choose="color" data-option="'+i+'" style="--paint:'+color+'" aria-label="'+name+'" class="sample"></button>').join('')+'</div><div class="row" id="paintName"></div></div>')+
               h('Состояние')+segmented('wear',{0:'Новая',50:'В работе',100:'Старая'})+g(ruler('wear','Износ',0,100,1,'%'))+h('Визуализация')+
               g(choose('material','Покрытие',materials),control('dark','Ночная студия','moon'))+g(control('spin','Вращать камеру','orbit'));
         }
@@ -439,13 +435,13 @@ export class UI {
         if(key==='cameras'){
             caption='Ракурсы';
             const grid=entries=>'<div class="shots">'+entries.map(([k,row])=>'<button class="shot" data-view="'+k+'"><img src="'+thumb(k)+'" alt=""><span>'+row[0]+'</span></button>').join('')+'</div>';
-            body=(a.expedition?h('Экспедиция')+grid(Object.entries(kitViews))+h('Машина'):'')+grid(Object.entries(views).filter(([k])=>el('pic-'+k)));
+            body=(a.variant!=='stock'?h(versions[a.variant].name)+grid(Object.entries(kitViews).filter(([k])=>permitsView(k,a.variant)))+h('Машина'):'')+grid(Object.entries(views).filter(([k])=>el('pic-'+k)));
         }
         if(key==='info'){
             caption='Буханка';
-            body=(a.expedition?'<p>УАЗ-390995-04 · Экспедиция · версия 11.0</p><p>Семиместный «Комби» с багажником, лестницей, силовыми бамперами, лебёдкой и запаской на калитке. За пассажирскими креслами расположен отдельный грузовой отсек.</p>'+
+            body=(a.expedition?'<p>УАЗ-390995-04 · '+versions[a.variant].name+' · версия 11.1</p><p>Семиместный «Комби» с багажником, лестницей, силовыми бамперами, лебёдкой и запаской на калитке. За пассажирскими креслами расположен отдельный грузовой отсек.</p>'+
               '<div class="dataGrid group"><div><small>Длина</small><b>4 865 мм</b></div><div><small>Ширина без зеркал</small><b>1 940 мм</b></div><div><small>Высота</small><b>2 284 мм</b></div><div><small>Колёсная база</small><b>2 300 мм</b></div></div>':
-              '<p>УАЗ-220695 · версия 11.0</p><p>Пассажирский фургон с двумя ведущими мостами и девятью сиденьями. Кузов восстановлен по фотографиям и схемам. Геометрия рассчитана на съёмку и игры.</p>'+
+              (a.variant==='mint'?'<p>УАЗ-220695 · Mint · 60 лет · версия 11.1</p><p>Девятиместный микроавтобус в двухцветном исполнении 2018 года. Белые стойки и крыша, стальные диски и окантовка решётки. На левом борту юбилейный знак с годом начала производства.</p>':'<p>УАЗ-220695 · версия 11.1</p><p>Пассажирский фургон с двумя ведущими мостами и девятью сиденьями. Кузов восстановлен по фотографиям и схемам. Геометрия рассчитана на съёмку и игры.</p>')+
               '<div class="dataGrid group"><div><small>Длина</small><b>4 363 мм</b></div><div><small>Ширина без зеркал</small><b>1 940 мм</b></div><div><small>Высота</small><b>2 064 мм</b></div><div><small>Колёсная база</small><b>2 300 мм</b></div></div>')+
               h('Как осматривать')+'<p>Потяните машину, чтобы повернуть её. Прокрутите колесо или сведите пальцы для изменения масштаба. Правая кнопка и два пальца сдвигают камеру.</p>'+
               '<p>Нажмите на дверь, стекло, фару или колесо. Двойное нажатие приближает деталь. В кабине можно осмотреться и приблизить приборы.</p>'+

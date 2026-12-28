@@ -2,17 +2,23 @@
 
 [**Открыть модель на телефоне или компьютере**](https://superyarik.github.io/bukhanka/) · [**Запустить в Godot**](#за-рулём-в-godot)
 
-### УАЗ-390995 «Экспедиция»
+### Пять версий «Буханки»
 
-[**Оранжевая**](https://superyarik.github.io/bukhanka/?variant=orange) · [**Защитная**](https://superyarik.github.io/bukhanka/?variant=green) · [**Открыть грузовой отсек**](https://superyarik.github.io/bukhanka/?variant=orange#cargo)
+[**Пассажирская**](https://superyarik.github.io/bukhanka/) · [**Mint · 60 лет**](https://superyarik.github.io/bukhanka/?variant=mint) · [**Оранжевая**](https://superyarik.github.io/bukhanka/?variant=orange) · [**Защитная**](https://superyarik.github.io/bukhanka/?variant=green) · [**Зелёный Раптор**](https://superyarik.github.io/bukhanka/?variant=raptor) · [**Открыть грузовой отсек**](https://superyarik.github.io/bukhanka/?variant=orange#cargo)
 
-[![Оранжевая «Экспедиция» спереди и защитная сзади](docs/cover.jpg)](https://superyarik.github.io/bukhanka/?variant=orange)
+[![Зелёный Раптор, оранжевая «Экспедиция», мятно-белый УАЗ-220695 и защитная «Экспедиция»](docs/cover.jpg)](https://superyarik.github.io/bukhanka/?variant=mint)
 
-Смените машину кнопкой **Экспедиция** вверху страницы. На маленьких экранах она называется **Версия**. У семиместного «Комби» за вторым рядом пассажирского салона стоит перегородка. Посмотрите на штампованные панели, багажник на водостоках, АТ-шины 225/75 R16 и силовой бампер с лебёдкой. В разделе **Кузов** выберите вид сзади и откройте заднюю дверь. Сначала поднимется лестница, затем отойдёт калитка с запаской.
+Нажмите **Версия** рядом с названием машины. После выбора здесь появится имя серии.
 
-В меню **Ракурсы** есть пять крупных планов для обеих расцветок. Посмотрите, как устроены [лебёдка](https://superyarik.github.io/bukhanka/?variant=orange#winch), [защита рулевых тяг](https://superyarik.github.io/bukhanka/?variant=green#protection), [багажник](https://superyarik.github.io/bukhanka/?variant=orange#basket), [калитка с запаской](https://superyarik.github.io/bukhanka/?variant=green#carrier) и [обивка с белой прострочкой](https://superyarik.github.io/bukhanka/?variant=orange#stitch). [План салона](https://superyarik.github.io/bukhanka/?variant=green#salon) показывает семь мест и грузовой отсек.
+[Mint · 60 лет](https://www.uaz.ru/blog/news/uaz-buhanka-anniversary) повторяет двухцветное оформление юбилейного УАЗ-2206 2018 года. У него девять мест, белая крыша со стойками, мятная эмаль ниже окон, белые стальные диски и окантовка решётки. Рассмотрите [юбилейный знак «1958»](https://superyarik.github.io/bukhanka/?variant=mint#mintBadge) за водительской дверью и [салон](https://superyarik.github.io/bukhanka/?variant=mint#salon).
 
-За основу взяты [две заводские расцветки серии 2020 года](https://www.uaz.ru/blog/news/uaz-presents-sgr-expedition) и [схема кузова УАЗ-390995-04](https://www.uaz.ru/data/uploads/uaz/originals/manual-sgr-okt-2024.pdf#page=14). Форма навесных деталей и их ход восстановлены по фотографиям. Это визуальная модель.
+У семиместного «Комби» за вторым рядом пассажирского салона стоит перегородка. Посмотрите на штампованные панели, багажник на водостоках, АТ-шины 225/75 R16 и силовой бампер с лебёдкой. В разделе **Кузов** выберите вид сзади и откройте заднюю дверь. Сначала поднимется лестница, затем отойдёт калитка с запаской.
+
+В меню **Ракурсы** можно рассмотреть [водительскую дверь изнутри](https://superyarik.github.io/bukhanka/?variant=orange#ledge). Посмотрите, как устроены [лебёдка](https://superyarik.github.io/bukhanka/?variant=orange#winch), [защита рулевых тяг](https://superyarik.github.io/bukhanka/?variant=green#protection), [багажник](https://superyarik.github.io/bukhanka/?variant=orange#basket), [калитка с запаской](https://superyarik.github.io/bukhanka/?variant=green#carrier) и [обивка с белой прострочкой](https://superyarik.github.io/bukhanka/?variant=orange#stitch). [План салона](https://superyarik.github.io/bukhanka/?variant=green#salon) показывает семь мест и грузовой отсек.
+
+У [юбилейной серии 2023 года](https://www.uaz.ru/blog/news/65th-anniversary) появились [шильдик «65 лет»](https://superyarik.github.io/bukhanka/?variant=raptor#badge) за водительской дверью, зелёный «Раптор» и [шины Maxxis AT980](https://superyarik.github.io/bukhanka/?variant=raptor#wheel).
+
+За основу «Экспедиции» взяты [две заводские расцветки серии 2020 года](https://www.uaz.ru/blog/news/uaz-presents-sgr-expedition) и [схема кузова УАЗ-390995-04](https://www.uaz.ru/data/uploads/uaz/originals/manual-sgr-okt-2024.pdf#page=14). Форма навесных деталей и их ход восстановлены по фотографиям. Это визуальная модель.
 
 ### Фильм о пассажирской «Буханке»
 
@@ -22,7 +28,7 @@ https://github.com/user-attachments/assets/f43ebde4-3862-4a92-a563-4616849f1d1c
 
 [**Плеер с главами**](https://superyarik.github.io/bukhanka/video/) · [Скачать Full HD · 250 МБ](https://github.com/superyarik/bukhanka/releases/download/v10.0.1/Bukhanka-FullHD.mp4) · [MP4 · 49 МБ](https://github.com/superyarik/bukhanka/raw/refs/heads/main/docs/Bukhanka.mp4)
 
-Для пассажирской версии доступны 27 ракурсов, для «Экспедиции» — 32. Без WebGL 2 открывается галерея из 27 снимков пассажирской машины или 12 снимков выбранной «Экспедиции». Фильм работает и без 3D.
+Для пассажирской машины доступны 27 ракурсов, для Mint — 29, для каждой «Экспедиции» — 33, для «65 лет» — 34. Миниатюры меняются вместе с машиной. Без WebGL 2 открывается галерея выбранной версии. Фильм работает и без 3D.
 
 Загляните в кабину. [На приёмнике выставлено FM 103,7](https://superyarik.github.io/bukhanka/#radio). [Рычаг КПП](https://superyarik.github.io/bukhanka/#shifter) можно перевести в любую передачу и рассмотреть движение ручки вблизи.
 
@@ -71,13 +77,13 @@ https://github.com/user-attachments/assets/f43ebde4-3862-4a92-a563-4616849f1d1c
 
 ## За рулём в Godot
 
-[**Скачать полигон ZIP · 79 МБ**](https://github.com/superyarik/bukhanka/releases/download/godot-v11.0/UAZ-Bukhanka-Godot-v11.0.zip) · [Исходники и управление](godot/README.md) · [SHA-256](https://github.com/superyarik/bukhanka/releases/download/godot-v11.0/UAZ-Bukhanka-Godot-v11.0.zip.sha256)
+[**Скачать полигон ZIP · 79 МБ**](https://github.com/superyarik/bukhanka/releases/download/godot-v11.1/UAZ-Bukhanka-Godot-v11.1.zip) · [Исходники и управление](godot/README.md) · [SHA-256](https://github.com/superyarik/bukhanka/releases/download/godot-v11.1/UAZ-Bukhanka-Godot-v11.1.zip.sha256)
 
 1. Распакуйте архив целиком и откройте [Godot 4.8 Standard](https://godotengine.org/download/archive/4.8-stable/).
 2. Нажмите **Импорт**, выберите `project.godot` и дождитесь импорта. Если вы клонировали репозиторий, файл лежит в [godot/](godot/).
 3. Нажмите **F5**, затем **C** и **W**. **B** перенесёт за руль, **G** запустит круг по трассе, **Y** покажет работу подвески на препятствиях. **Tab** откроет все клавиши.
 
-**5** выбирает пассажирскую машину, **6** — оранжевую «Экспедицию», **7** — защитную. Клавиша **Z** переключает версии по кругу, **O** открывает и закрывает двери. Нажмите **8** для обзора салона и **9** для вида на задние двери. На полигоне работают четыре уровня детализации, фары, поворотники, дворники, зеркала и звуки двигателя. Клавиша **T** меняет погоду, **N** переключает день и ночь.
+**5** выбирает пассажирскую машину, **6** — оранжевую «Экспедицию», **7** — защитную, **L** — «65 лет», **F6** — Mint. Клавиша **Z** переключает версии по кругу, **O** открывает и закрывает двери. Нажмите **8** для обзора салона и **9** для вида на задние двери. На полигоне работают четыре уровня детализации, фары, поворотники, дворники, зеркала и звуки двигателя. Клавиша **T** меняет погоду, **N** переключает день и ночь.
 
 ## За рулём
 
@@ -87,7 +93,7 @@ https://github.com/user-attachments/assets/f43ebde4-3862-4a92-a563-4616849f1d1c
 
 ## Загрузка модели
 
-У пассажирской машины 6 640 деталей, у «Экспедиции» 6 819. Для обеих расцветок используется общий комплект из 806 деталей. Он заменяет 627 элементов пассажирской машины и добавляет к загрузке 1,85 МБ геометрии. На небольших экранах просмотрщик подгружает полную сетку по узлам. Например, для раздаточной коробки нужен один пакет размером 0,69 МБ. В настройках можно принудительно выбрать полную геометрию, а в режиме «Авто» детализация зависит от устройства и движения камеры.
+У пассажирской машины 6 640 деталей, у Mint 6 675, у «Экспедиции» 6 819, у «65 лет» 6 827. Три семиместные версии делят основные сетки. При смене модели на месте заменяются эмаль, шины и шильдик. На небольших экранах просмотрщик подгружает полную сетку по узлам. Например, для раздаточной коробки нужен один пакет размером 0,69 МБ. В настройках можно принудительно выбрать полную геометрию, а в режиме «Авто» детализация зависит от устройства и движения камеры.
 
 Линейка запоминает положение машины в момент касания и запрашивает точные поверхности на пути луча. Для сохранения снимка собирается полная геометрия. Если соединение прервётся, облегчённая машина останется доступна. Для повторной загрузки выберите «Геометрия → Полная» в настройках.
 

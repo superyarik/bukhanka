@@ -30,6 +30,8 @@ mat4 memberPose(float part){
 const shared=`
 uniform vec4 sliceVector;
 varying float cutting;
+varying float grille;
+uniform float grilleIndex;
 varying vec3 restPoint;
 varying vec4 swatch;
 varying vec4 finish;
@@ -79,6 +81,7 @@ ${west}
 uniform sampler2D pigment;
 uniform sampler2D paintMap;
 uniform float expedition;
+uniform vec4 mintUpper;
 uniform sampler2D packedORM;
 uniform sampler2D wear;
 uniform sampler2D pits;
@@ -137,7 +140,13 @@ float coat=.035;
 vec3 glow=vec3(0.);
 vec3 bump=vec3(.0,.0,1.);
 float bead=0.;
-if(id==11&&expedition>.5)albedo=vec3(.013,.015,.017);
+bool mint=expedition>2.5;
+// The rest mesh is upstream of the hinge, suspension and exploded-view transforms.
+float aaMint=clamp(.6*fwidth(restPoint.z),.00013,.012);
+float isWhite=mint?max(grille,smoothstep(mintUpper.w-aaMint,mintUpper.w+aaMint,restPoint.z)):0.;
+vec3 enamel=mix(lacquer,mintUpper.rgb,isWhite);
+if(id==11&&expedition>.5&&(abs(restPoint.x)>.43||restPoint.y>1.5))
+    albedo=mint?mintUpper.rgb:vec3(.013,.015,.017);
 if(id==1){
     vec3 om=texture2D(packedORM,enamelUV).rgb;
     vec3 mask=texture2D(wear,enamelUV).rgb;
@@ -149,7 +158,7 @@ if(id==1){
     vec3 mud=mix(vec3(.048,.031,.019),vec3(.36,.231,.135),ochre);
     vec3 rust=mix(vec3(.045,.009,.003),vec3(.415,.122,.031),ochre*ochre*1.46);
     vec3 body=texture2D(paintMap,enamelUV).rgb;
-    albedo=mix(body*lacquer/vec3(.166,.271,.199),vec3(.382,.377,.277),.24*age2);
+    albedo=mix(body*enamel/vec3(.166,.271,.199),vec3(.382,.377,.277),.24*age2);
     albedo=mix(albedo,mud,.755*dust);
     albedo=mix(albedo,vec3(.121,.122,.111),chip);
     albedo=mix(albedo,rust,oxide);
@@ -159,8 +168,8 @@ if(id==1){
     alloy=sat(om.b+.516*chip*(1.-oxide));
     coat=(.614-.284*ageing)*(1.-damage);
     bump=mix(texture2D(stipple,enamelUV).xyz,texture2D(pits,enamelUV).xyz,ageing)*2.-1.;
-}else if(id==2||id==17){
-    albedo=lacquer;
+}else if(id==2||id==17||id==62){
+    albedo=enamel;
     coat=.447;
     gloss=.298;
     alloy=.044;
@@ -197,6 +206,14 @@ if(id==1){
     float weave=.85+.29*grain(restPoint*416.);
     albedo*=weave;gloss=.736;
 }
+if(expedition>1.5&&!mint&&(id==1||id==2||id==17||id==62)){
+    float speckle=grain(restPoint*420.);
+    albedo*=.947+.101*speckle;
+    gloss=clamp(gloss+.184+.096*speckle,.49,.93);
+    alloy*=.19;
+    coat*=.20;
+    bump.xy+=.123*(vec2(speckle,grain(restPoint.yzx*453.))-.5);
+}
 if(mire>0.&&coatMode==0.&&restPoint.z<1.57){
     float side=abs(restPoint.x);
     float stain=smoothstep(.749,.861,side);
@@ -223,7 +240,7 @@ if(mire>0.&&coatMode==0.&&restPoint.z<1.57){
 }
 if(weather.x>0.&&coatMode==0.){
     bool window0=(id==3||id==4);
-    if(id==1||id==2||id==17||id==5||window0){
+    if(id==1||id==2||id==17||id==62||id==5||window0){
         float dusting=smoothstep(.71,.99,restPoint.z);
         gloss=mix(gloss,.082,.513*dusting);
         albedo*=1.-.134*dusting;
@@ -374,6 +391,9 @@ export async function makePaint(asset,small,maps) {
     const palette=new T.DataTexture(look,width,2,T.RGBAFormat,T.FloatType);
     palette.needsUpdate=true;
     const u={expedition:uniform(0),beltPhase:uniform(new T.Vector2()),extents:uniform(asset.extents),partPose:uniform(asset.bones),palette:uniform(palette),ageing:uniform(.14),blown:uniform(0),coatMode:uniform(0),lacquer:uniform(V(.166,.271,.199)),lamps:uniform(new T.Vector4(0,0,0,0)),extras:uniform(new T.Vector4(0,0,0,0)),ceiling:uniform(0),dashboard:uniform(0),night:uniform(0),clearwind:uniform(0),weather:uniform(new T.Vector4()),sliceVector:uniform(new T.Vector4(0,0,0,20))};
+    const tones=asset.meta.kit?.twoTone;
+    u.mintUpper=uniform(new T.Vector4(...(tones?.white||[1,1,1]),tones?.line||0));
+    u.grilleIndex=uniform(tones?.grille??-1);
     Object.assign(u,await (maps||prepareChannels(small)));
     u.mire=uniform(0);
     u.streetMap=uniform(null);u.streetSun=uniform(null);u.street=uniform(new T.Vector4());
@@ -391,6 +411,7 @@ export async function makePaint(asset,small,maps) {
                 mat4 rest=memberPose(memberIndex);
                 state=vec4(rest[0].w,rest[1].w,rest[2].w,rest[3].w);
                 vec3 objectNormal=mat3(rest)*unpackUnitNormal(normal.xy);
+                grille=float(abs(memberIndex-grilleIndex)<.25);
                 restPoint=restCoord(position);
                 if(state.z>1.){
                     mat4 section=memberPose(state.z+floor(uv.x*65535.+.5));
@@ -423,8 +444,8 @@ export async function makePaint(asset,small,maps) {
     });
     function update(state,cabin,road=false) {
         const {paint,wear=0,explode=0,dark,mode=0}=state;
-        u.expedition.value=asset.isCombi?1:0;
-        u.lacquer.value.set(...(asset.isCombi?asset.meta.kit.paint[asset.variant]:(paint||[.166,.271,.199])));
+        u.expedition.value=asset.variant==='mint'?3:asset.variant==='raptor'?2:asset.isCombi?1:0;
+        u.lacquer.value.set(...(u.expedition.value?asset.meta.kit.paint[asset.variant]:(paint||[.166,.271,.199])));
         u.sliceVector.value.fromArray(state.sliceVector||[0,0,0,20]);
         u.weather.value.set(road?(state.land%4===2?1:state.land%4===3?-1:0):0,state.tourTime||0,state.weep||0,state.wipers||0);
         u.ageing.value=wear;

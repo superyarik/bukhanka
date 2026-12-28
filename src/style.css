@@ -753,6 +753,9 @@ dialog::backdrop{background:#0b14164d;backdrop-filter:blur(8px)}
 #versionPick i:after{background:#626e43;margin-left:-5px}
 html[data-version=orange] #versionPick i:after,html[data-version=green] #versionPick i:before{display:none}
 html[data-version=green] #versionPick i:after{margin-left:0}
+html[data-version=raptor] #versionPick i:before{background:#19c448}
+html[data-version=mint] #versionPick i:before{background:linear-gradient(to bottom,#f8faf9 0 42%,#87b6a3 42% 100%)}
+html[data-version=raptor] #versionPick i:after,html[data-version=mint] #versionPick i:after{display:none}
 #versionList{position:absolute;top:calc(100% + 9px);left:0;display:grid;gap:3px;padding:6px;border-radius:23px;width:min(315px,calc(100vw - var(--left) - var(--right)));max-height:calc(100dvh - var(--top) - 74px);overflow:auto}
 #versionList button{display:flex;width:100%;gap:12px;justify-content:start;padding:9px 10px 9px 8px;min-height:67px;line-height:1.28;text-align:left;border-radius:17px}
 #versionList button img{width:86px;height:51px;object-fit:cover;border-radius:11px}
@@ -779,6 +782,11 @@ html[data-version=green] #versionPick i:after{margin-left:0}
  #versionPick span{display:none}
  #versionPick .shortVersion{display:inline}
 }
+@media(max-width:360px) and (min-height:501px){
+ #versionList{gap:2px}
+ #versionList button{padding:7px;gap:8px;min-height:62px}
+ #versionList button img{width:74px;height:44px}
+}
 @media(max-width:333px){#versionPick i{display:none}}
 @media(max-height:500px) and (min-width:543px){
  #versions{top:var(--top);left:calc(var(--left) + 157px)}
@@ -792,5 +800,11 @@ html[data-version=green] #versionPick i:after{margin-left:0}
 }
 @media(max-height:400px) and (min-width:543px){
  #versionList{max-height:calc(100dvh - var(--top) - 64px)}
+}
+@media(max-height:359px) and (min-width:543px){
+ #versionList{gap:1px}
+ #versionList button{min-height:44px;padding:3px 8px;line-height:1.16}
+ #versionList button img{width:62px;height:35px;border-radius:9px}
+ #versionList small{margin-top:1px}
 }
 @media(prefers-reduced-motion:reduce){#versionPick svg{transition:none}}

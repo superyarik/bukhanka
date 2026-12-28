@@ -29,6 +29,6 @@ done
 # directory copied from another platform or a partially completed import.
 echo 'Godot проверяет модели, текстуры и звук…'
 "$engine" --headless --path "$project_dir" --import
-echo 'Z — смена машины. 5 / 6 / 7 — пассажирская / оранжевая / защитная.'
+echo 'Z — смена машины. 5 / 6 / 7 / L / F6 — пассажирская / оранжевая / защитная / 65 лет / Mint.'
 echo 'WASD — за руль. Пробел — тормоз. C — вид сзади. B — кабина. Tab — клавиши.'
 exec "$engine" --path "$project_dir" "$@"

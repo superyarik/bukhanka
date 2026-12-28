@@ -1,12 +1,16 @@
-/** One shared mechanical assembly for both factory liveries. All coordinates in Blender metres. */
+/** Passenger and Combi bodies, independent anniversary trim. Coordinates in Blender metres. */
 import * as T from 'three';
 import {MeshoptDecoder} from 'meshoptimizer/decoder';
 
-export const versions={
-    stock:{code:'УАЗ-220695',name:'Пассажирская',detail:'9 мест',swatch:'#819e8e'},
-    orange:{code:'УАЗ-390995',name:'Экспедиция',detail:'Оранжевый · 7 мест',swatch:'#ec611f'},
-    green:{code:'УАЗ-390995',name:'Экспедиция',detail:'Защитный · 7 мест',swatch:'#626e43'}
-};
+import {versions,permitsView,isCombi} from './versions.js';
+export {versions,permitsView,isCombi};
+export function cameraPreview(key,variant='stock'){
+    const id=variant==='stock'?'pic-'+key:'pic-version-'+variant+'-live-'+key;
+    const pic=document.getElementById(id);
+    // The staged preview build has no live stills yet. Never substitute a different vehicle.
+    if(!pic)return '';
+    return 'data:image/webp;base64,'+pic.textContent.trim();
+}
 export function unpack(bytes,meta){
     if(!bytes)return null;
     const length=new DataView(bytes.buffer,bytes.byteOffset).getUint32(0,true);
@@ -40,6 +44,7 @@ export function mountKit(asset){
     const kit=asset.meta.kit;
     if(!kit)return;
     const hidden=new Set(kit.hide);
+    const jubilee=new Set(kit.jubilee),classic=new Set(kit.classic),mint=new Set(kit.mint);
     const refs={};
     for(const p of asset.parts){
         if(p.i>=kit.base)break;
@@ -56,6 +61,9 @@ export function mountKit(asset){
     kit.mount.forEach((mount,i)=>{
         const p=asset.parts[kit.base+i];
         p.mount=mount;
+        p.anniversaryOnly=jubilee.has(i);
+        p.launchOnly=classic.has(i);
+        p.mintOnly=mint.has(i);
         if(kit.seat[i])p.seat=kit.seat[i];
         p.guard=kit.skid.includes(i);
         if(p.guard)p.action='Shield';
@@ -84,14 +92,15 @@ export function mountKit(asset){
     };
 }
 export function activate(asset,key){
-    const active=!!asset.meta.kit&&key!=='stock';
+    const active=!!asset.meta.kit&&isCombi(key);
     if(asset.variant===key)return;
     asset.variant=key;
     asset.isCombi=active;
     let triangles=0,mobile=0,count=0;
     for(const g of Object.values(asset.sections)){g.activeCount=0;g.box.makeEmpty()}
     for(const p of asset.parts){
-        p.enabled=active?!p.standardOnly:!p.mount;
+        p.enabled=active?!p.standardOnly&&!p.mintOnly&&!(key==='raptor'?p.launchOnly:p.anniversaryOnly)
+            :!p.mount||!!(key==='mint'&&p.mintOnly);
         if(!p.enabled)continue;
         count++;triangles+=p.ni;mobile+=p.nl;
         p.g.activeCount++;p.g.box.union(p.box);
@@ -118,17 +127,14 @@ export function versionControls(app){
         document.documentElement.dataset.version=key;
         document.getElementById('versionId').textContent=info.code;
         const full=info.name+' · '+info.detail;
-        document.title='Буханка · '+info.code+(v?' Экспедиция':'');
+        document.title='Буханка · '+info.code+(v?' · '+full:'');
+        button.querySelector('span').textContent=key==='raptor'?'65 лет':key==='mint'?'Mint':key==='stock'?'Версия':'Экспедиция';
         document.getElementById('viewer').setAttribute('aria-label','Трёхмерная модель '+info.code+' · '+full);
         button.setAttribute('aria-label','Сменить версию. Сейчас '+full);
         for(const c of cards)c.setAttribute('aria-pressed',String(c.dataset.variant===key));
-        for(const q of document.querySelectorAll('[data-view="hero"] img')){
-            const pic=document.getElementById(v?'pic-version-'+key+'-hero':'pic-hero');
-            if(pic)q.src='data:image/webp;base64,'+pic.textContent.trim();
-        }
-        for(const q of document.querySelectorAll('[data-view="cabin"] img')){
-            const pic=document.getElementById(v?'pic-version-'+key+'-cabin':'pic-cabin');
-            if(pic)q.src='data:image/webp;base64,'+pic.textContent.trim();
+        for(const b of document.querySelectorAll('[data-view]')){
+            const q=b.querySelector('img');
+            if(q)q.src=cameraPreview(b.dataset.view,key);
         }
     }
     button.onclick=()=>{
@@ -145,7 +151,7 @@ export function versionControls(app){
         if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);return}
         if(e.key==='ArrowDown'||e.key==='ArrowUp'){
             e.preventDefault();e.stopPropagation();
-            cards[(cards.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:2))%3].focus();
+            cards[(cards.indexOf(document.activeElement)+cards.length+(e.key==='ArrowDown'?1:-1))%cards.length].focus();
         }
     });
     sync();
@@ -155,6 +161,6 @@ export function shareVersion(key){
     const url=new URL(location.href);
     if(key==='stock')url.searchParams.delete('variant');
     else url.searchParams.set('variant',key);
-    if(/^#(part-|walk$|salon$|cargo$|locks$|mirrors?$)/.test(url.hash)||key==='stock'&&/^#(basket|protection|winch|carrier|stitch)$/.test(url.hash))url.hash='';
+    if(/^#(part-|walk$|salon$|cargo$|locks$|mirrors?$)/.test(url.hash)||!permitsView(url.hash.slice(1),key))url.hash='';
     try{history.replaceState(null,'',url)}catch{/* file:// on some mobile browsers disallows this. */}
 }

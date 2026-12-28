@@ -1,9 +1,10 @@
 extends RefCounted
 # Mesh sets share the live vehicle, wheel contacts, suspension, steering and the four PBR atlases.
-const NAMES = ["Пассажирская", "Экспедиция · оранжевая", "Экспедиция · защитная"]
-const IDS = ["stock", "orange", "green"]
+const NAMES = ["Пассажирская", "Экспедиция · оранжевая", "Экспедиция · защитная", "65 лет · зелёный Раптор", "Mint · 60 лет"]
+const IDS = ["stock", "orange", "green", "raptor", "mint"]
+const MINT = 4
 const WHEELS = ["Wheel_FL","Wheel_FR","Wheel_RL","Wheel_RR"]
-const SWATCH = ["#88a08d","#f76620","#879267"]
+const SWATCH = ["#88a08d","#f76620","#879267","#24d44c","#9ec9b4"]
 var host
 var index := 0
 var spec: Dictionary
@@ -12,8 +13,10 @@ var colliders := []
 var picker := Button.new()
 var paint := Color.WHITE
 var lamps := {}
+var trim := {}
 var enabled: bool:
-    get:return index != 0
+    # The truck-only motions, collisions and cameras are shared by the three 390995s.
+    get:return index > 0 and index != MINT
 
 func setup(view, stack: VBoxContainer):
     host = view
@@ -23,7 +26,7 @@ func setup(view, stack: VBoxContainer):
     picker.flat=true
     picker.alignment=HORIZONTAL_ALIGNMENT_LEFT
     picker.add_theme_font_size_override("font_size",16)
-    picker.tooltip_text="Z — следующая машина. 5 — пассажирская, 6 — оранжевая, 7 — защитная"
+    picker.tooltip_text="Z — следующая машина. 5 — пассажирская, 6 — оранжевая, 7 — защитная, L — 65 лет, F6 — Mint"
     picker.pressed.connect(next)
     stack.add_child(picker)
     stack.move_child(picker,1)
@@ -54,7 +57,76 @@ func update_picker():
     picker.add_theme_color_override("font_hover_color",Color.WHITE)
 
 func next():
-    select((index+1)%3)
+    select((index+1)%IDS.size())
+
+func load_trim():
+    var package:PackedScene=load("res://vehicle/UAZ-390995-Trim.glb")
+    var assembly:=package.instantiate()
+    for node in assembly.find_children("*","MeshInstance3D",true,false):
+        trim[String(node.name)]=node.mesh
+    assembly.free()
+    assert(trim.has_all(["Classic0","Classic1","Bravo0","Bravo1","Jubilee","Mint","MintFL","MintFR"]))
+
+func fit_trim(lod:int,body:MeshInstance3D,joints:Dictionary) -> Dictionary:
+    if lod>1:return {}
+    var badge:=MeshInstance3D.new()
+    badge.name="Jubilee"
+    badge.mesh=trim.Jubilee
+    body.add_child(badge)
+    var tyres:=[]
+    for i in 5:
+        var tyre:=MeshInstance3D.new()
+        tyre.name="Tread"
+        if i<4:
+            host.visuals[lod][i].add_child(tyre)
+            if WHEELS[i].ends_with("R"):tyre.rotation.y=PI
+        else:
+            joints.Carrier.add_child(tyre)
+            tyre.position=Vector3(.098,1.154,-3.493)-joints.Carrier.position
+            tyre.rotation.y=PI*.5
+        tyres.append(tyre)
+    var anniversary:=[]
+    for key in ["Mint","MintFL","MintFR"]:
+        var part:=MeshInstance3D.new()
+        part.name=key
+        part.mesh=trim[key]
+        if key=="Mint":body.add_child(part)
+        else:
+            var door:MeshInstance3D=host.body_levels[lod].find_child("Door_"+key.right(2),true,false)
+            door.add_child(part)
+            part.material_override=mint_material(lod,String(door.name),null,true)
+        anniversary.append(part)
+    return {"badge":badge,"mint":anniversary,"tyres":tyres,"lod":str(lod)}
+
+func mint_material(lod:int,key:String,base:StandardMaterial3D,ledge:bool=false) -> ShaderMaterial:
+    var coating:=ShaderMaterial.new()
+    coating.shader=preload("res://mint.gdshader")
+    var lower:Array=spec.paint.mint
+    var upper:Array=spec.twoTone.white
+    coating.set_shader_parameter("mint",Color(lower[0],lower[1],lower[2]).linear_to_srgb())
+    coating.set_shader_parameter("white",Color(upper[0],upper[1],upper[2]).linear_to_srgb())
+    coating.set_shader_parameter("local_line",float(spec.twoTone.line)-float(host.pivots[key].position[1]))
+    coating.set_shader_parameter("ledge",ledge)
+    if base:
+        coating.set_shader_parameter("finish_mask",load("res://vehicle/LOD%d-Mint.png"%lod))
+        coating.set_shader_parameter("base_color",base.albedo_texture)
+        coating.set_shader_parameter("orm",base.roughness_texture)
+        coating.set_shader_parameter("relief",base.normal_texture)
+        coating.next_pass=base.next_pass
+    return coating
+
+func mint_binding(lod:int,binding:Dictionary) -> Array:
+    # All LOD wheels share one physics parent, so Godot renames some of the instance nodes.
+    var mesh:Mesh=binding.original[0]
+    var key:String=binding.key
+    if not mesh or not (key=="Body" or key.begins_with("Door_") or key in WHEELS):
+        return binding.original
+    var layers:Array=binding.original[1].duplicate()
+    for j in mesh.get_surface_count():
+        var mat:Material=layers[j] if layers[j] else mesh.surface_get_material(j)
+        if mat is StandardMaterial3D and mat.transparency==BaseMaterial3D.TRANSPARENCY_DISABLED:
+            layers[j]=mint_material(lod,key,mat)
+    return [mesh,layers]
 
 func lamp(key:String) -> StandardMaterial3D:
     if key not in lamps:
@@ -107,6 +179,7 @@ func load_level(lod: int):
                 overrides.append(node.get_surface_override_material(j))
         record.original=[node.mesh,overrides]
         record.node=node
+        record.key=name_key
         var assigned:=[]
         for j in part.mesh.get_surface_count():
             var src=part.mesh.surface_get_material(j) as StandardMaterial3D
@@ -126,31 +199,46 @@ func load_level(lod: int):
         record.kit=[part.mesh,assigned]
         bindings.append(record)
     assert(bindings.size()==15 and attachments.size()==2)
-    levels.append({"bindings":bindings,"enamel":enamel,"solid":solid,"joints":attachments})
+    levels.append({"bindings":bindings,"enamel":enamel,"solid":solid,"joints":attachments,
+        "trim":fit_trim(lod,original,attachments)})
     kit.free()
 
 func select(value:int):
     if value==index or value<0 or value>=IDS.size():return
     if value>0 and levels.is_empty():
+        load_trim()
         for lod in 4:load_level(lod)
-    var swap_meshes:bool=enabled!=(value>0)
+    var swap_meshes:bool=enabled!=(value>0 and value!=MINT) or value==MINT or index==MINT
     index=value
-    if enabled:
+    var jubilee:bool=IDS[index]=="raptor"
+    if index>0:
         var rgb=spec.paint[IDS[index]]
         paint=Color(rgb[0],rgb[1],rgb[2])
     for entry in levels:
         if enabled:
             entry.enamel.set_shader_parameter("paint",paint.linear_to_srgb())
+            entry.enamel.set_shader_parameter("raptor",jubilee)
             entry.solid.albedo_color=paint.linear_to_srgb()
+            entry.solid.roughness=.55 if jubilee else .291
+        if not entry.trim.is_empty():
+            var detail:Dictionary=entry.trim
+            detail.badge.visible=jubilee
+            for part in detail.mint:part.visible=index==MINT
+            for tyre in detail.tyres:
+                tyre.mesh=trim[("Bravo" if jubilee else "Classic")+detail.lod] if enabled else null
+                tyre.visible=enabled
         if not swap_meshes:continue
         for binding in entry.bindings:
             var dst:MeshInstance3D=binding.node
             var state:Array=binding.kit if enabled else binding.original
+            if index==MINT:
+                if not binding.has("mint"):binding.mint=mint_binding(levels.find(entry),binding)
+                state=binding.mint
             # Clear stale overrides when a mesh changes its surface count.
             if dst.mesh:
                 for j in dst.mesh.get_surface_count():dst.set_surface_override_material(j,null)
             dst.mesh=state[0]
-            dst.visible=host.active==levels.find(entry) if String(dst.name).begins_with("Wheel_") else dst.mesh!=null
+            dst.visible=host.active==levels.find(entry) if binding.key in WHEELS else dst.mesh!=null
             for j in state[1].size():dst.set_surface_override_material(j,state[1][j])
     for hull in colliders:hull.set_deferred("disabled",not enabled)
     update_picker()

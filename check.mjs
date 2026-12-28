@@ -3,6 +3,7 @@ import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {MeshoptDecoder} from 'meshoptimizer/decoder';
+import {permitsView} from './src/versions.js';
 import {unpack,attach} from './src/expedition.js';
 import {tag,layout,expand} from './src/streams.js';
 const read=f=>fs.readFileSync(f);
@@ -50,8 +51,20 @@ console.log('PASS',plan.base.count,'initial vertices,',plan.chunks.length,'packe
 // Decode both detail levels. A kit vertex must always identify its own part.
 const kit=unpack(data('expedition'),meta);
 assert.equal(kit.base,6640);
-assert.equal(kit.base-kit.hide.length+kit.parts.length,6819);
-assert.equal(kit.parts.length,806);
+assert.equal(kit.base-kit.hide.length+kit.parts.length-kit.mint.length-kit.jubilee.length,6819);
+assert.equal(kit.base-kit.hide.length+kit.parts.length-kit.mint.length-kit.classic.length,6827);
+assert.equal(kit.parts.length,929);
+assert.equal(kit.base+kit.mint.length,6675);
+assert.equal(kit.mint.filter(i=>kit.parts[i][0].startsWith('Юбилей')).length,35);
+assert.equal(meta.parts[kit.twoTone.grille][0],'Рамка решётки');
+assert.equal(kit.twoTone.line,1.364);
+assert.ok(kit.twoTone.white.every(v=>v>.86));
+assert.equal(new Set([...kit.jubilee,...kit.classic,...kit.mint]).size,203);
+assert.equal(kit.jubilee.filter(i=>kit.parts[i][0].includes('MAXXIS')).length,5);
+assert.equal(kit.classic.filter(i=>kit.parts[i][0].includes('BFGOODRICH')).length,5);
+assert.equal(kit.jubilee.filter(i=>kit.parts[i][0].startsWith('Юбилей')).length,8);
+assert.ok(kit.paint.raptor[1]>.5&&kit.paint.raptor[0]<.02);
+assert.equal(meta.materials['Внутренняя панель двери'][0],62);
 assert.equal(kit.skid.length,13);
 assert.equal(Object.values(kit.seat).length,28);
 assert.equal(new Set(Object.values(kit.seat)).size,7);
@@ -70,11 +83,11 @@ for(let tier=0;tier<2;tier++){
         for(let j=first;j<first+count;j++)assert.equal(words[10*idx[j]+3],kit.base+i);
     }
 }
-for(const v of ['orange','green']){
+for(const v of ['orange','green','raptor','mint']){
     assert.ok(items['pic-version-'+v].inline&&introLink(v));
 }
 function introLink(k){return read('README.md').toString().includes('?variant='+k)}
-console.log('PASS UAZ-390995, 6819 parts, shared kit, full and compact geometry');
+console.log('PASS UAZ-220695 and UAZ-390995, 6640 / 6675 / 6819 / 6827 parts, full and compact geometry');
 const engine=data('motor');
 assert.equal(engine.toString('ascii',0,4),'ZMZ1');
 const start=8+engine.readUInt32LE(4);
@@ -141,26 +154,48 @@ for(const key of ['chassis','axles','hood','tunnel','fuelR','fuelL'])assert.ok(k
 for(const key of ['jointF','jointR'])assert.ok(readme('README.md').includes('https://superyarik.github.io/bukhanka/#'+key));
 assert.ok(readme('src/app.js').includes("const screenURL='video/'"));
 assert.ok(!readme('src/app.js').includes('../stills/'));
-const extraViews=Object.keys(JSON.parse(read('src/expedition_views.json')));
-assert.equal(extraViews.length,12);
-for(const key of extraViews)for(const variant of ['orange','green']){
+const extraViews=JSON.parse(read('src/expedition_views.json'));
+assert.equal(Object.keys(extraViews).length,14);
+let album=0,live=0;
+const kitCams=[...read('src/camera.js').toString().split('export const kitViews={')[1].split('};')[0].matchAll(/^ +([A-Za-z]+):\['/gm)].map(m=>m[1]);
+assert.equal(kitCams.length,8);
+for(const variant of ['orange','green','raptor','mint']){
+    for(const k of [...kitCams,...keys]){
+        if(!permitsView(k,variant))continue;
+        const id='pic-version-'+variant+'-live-'+k;
+        assert.ok(items[id]?.inline,id);
+        const pic=read('docs/'+items[id].path);
+        assert.equal(pic.readUInt16LE(26)&16383,352);
+        assert.equal(pic.readUInt16LE(28)&16383,198);
+        if(items['pic-'+k])assert.notDeepEqual(pic,read('docs/'+items['pic-'+k].path));
+        live++;
+    }
+}
+assert.equal(live,129);
+const mintViews=JSON.parse(read('src/mint_views.json'));
+assert.equal(Object.keys(mintViews).length,11);
+for(const variant of ['orange','green','raptor','mint'])for(const [key,[,,only]] of Object.entries(variant==='mint'?mintViews:extraViews)){
+    if(only&&only!==variant)continue;
+    album++;
     const pic=read('docs/assets/view-'+variant+'-'+key+'.webp');
     assert.equal(pic.toString('ascii',8,12),'WEBP');
     assert.equal(pic.readUInt16LE(26)&16383,1440);
     assert.equal(pic.readUInt16LE(28)&16383,810);
     assert.ok(items['pic-version-'+variant+'-'+key].inline);
 }
-console.log('PASS',keys.length+2*extraViews.length,'stills, no-WebGL video route and both driveshaft rulers');
+assert.equal(album,51);
+console.log('PASS',live,'variant previews and',keys.length+album,'gallery stills');
 
 // The driving simulator is self-contained and lives outside the static viewer.
-assert.ok(intro.includes('godot/README.md')&&intro.includes('/releases/download/godot-v11.0/UAZ-Bukhanka-Godot-v11.0.zip'));
+assert.ok(intro.includes('godot/README.md')&&intro.includes('/releases/download/godot-v11.1/UAZ-Bukhanka-Godot-v11.1.zip'));
 assert.ok(readme('godot/project.godot').includes('run/main_scene="res://test.tscn"'));
-for(const f of ['test.tscn','smoke.gd','test.gd','expedition.gd','expedition.gdshader','expedition.json','yard/range.gd','yard/mechanisms.wav','yard/mechanisms.wav.import','yard/driver.glb','pivots.json','colliders.json','Играть.command','run.sh','Play.cmd']){
+for(const f of ['test.tscn','smoke.gd','test.gd','expedition.gd','expedition.gdshader','mint.gdshader','expedition.json','vehicle/UAZ-390995-Trim.glb','vehicle/UAZ-390995-Trim.glb.import','yard/range.gd','yard/mechanisms.wav','yard/mechanisms.wav.import','yard/driver.glb','pivots.json','colliders.json','Играть.command','run.sh','Play.cmd']){
     assert.ok(read('godot/'+f).length>20,f);
 }
 for(const key of ['v10','Expedition'])for(let n=0;n<4;n++){
     const name='godot/vehicle/UAZ-'+key+'-LOD'+n+'.glb',b=read(name);
     assert.ok(b.toString('ascii',0,4)==='glTF'&&b.readUInt32LE(4)===2&&b.readUInt32LE(8)===b.length);
+    assert.ok(read('godot/vehicle/LOD'+n+'-Mint.png').length>1000);
     assert.ok(read(name+'.import').length>0 && read('godot/vehicle/LOD'+n+'-Lights.png').length>1000);
 }
 assert.ok(!fs.existsSync('docs/godot'));

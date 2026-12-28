@@ -136,7 +136,7 @@ func create_ui():
     info.add_theme_font_size_override("font_size",15)
     info.add_theme_color_override("font_color",Color("edf1e9"))
     info.text="WASD   движение    Пробел   тормоз    R   сброс    G   круг    Y   грунт\nЛКМ   обзор    Колесо   зум    B   кабина    C   за машиной    M   зеркала\nO   двери    V   щётки    F   фары    N   ночь    T   погода    P   габариты\nQ, E   поворот    X   аварийка    J   ПТФ    1–4   LOD    0   авто\nI   зажигание    Shift   газ на месте    K   сигнал\nU   звук    − / +   громкость    Tab   подсказки    H   меню"
-    info.text+="\nZ   сменить машину    5   пассажирская    6   оранжевая    7   защитная"
+    info.text+="\nZ   смена    5   пассажирская    6   оранжевая    7   защитная    L   65 лет"
     info.text+="\n8   салон    9   задние двери    ПКМ   вернуть ракурс"
     info.visible=false
     edition.setup(self,stack)
@@ -304,6 +304,8 @@ func _unhandled_input(e):
             KEY_1,KEY_2,KEY_3,KEY_4:forced=e.physical_keycode-KEY_1
             KEY_Z:edition.next()
             KEY_5,KEY_6,KEY_7:edition.select(e.physical_keycode-KEY_5)
+            KEY_L:edition.select(3)
+            KEY_F6:edition.select(4)
             KEY_O:latch=not latch
             KEY_F:switch_lights(not lamps_on)
             KEY_P:marker_on=not marker_on
@@ -477,6 +479,11 @@ func drive_axis(view: Node3D, key: String, angle: float):
         extrema[key]=maxf(extrema.get(key,0.),absf(angle))
 func sync_animation():
     if active<0:return
+    # VehicleWheel3D can supply a reflected local Z axis. Restore handedness
+    # on the graphics only, preserving the wheel's physics, spin and steering.
+    for wheel in visuals[active]:
+        if wheel.global_basis.determinant()<0.:
+            wheel.basis.z=-wheel.basis.z
     var view:=body_levels[active]
     var ease_open:=smoothstep(0.,1.,opened)
     edition.pose(active,ease_open,auxiliary)

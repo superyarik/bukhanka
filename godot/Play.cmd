@@ -18,7 +18,7 @@ for %%F in (project.godot test.tscn test.gd expedition.gd expedition.gdshader ex
 echo Preparing Godot assets...
 "%ENGINE%" --headless --path . --import
 if errorlevel 1 goto error
-echo Z cycles vehicles. 5 passenger, 6 orange expedition, 7 green expedition.
+echo Z cycles vehicles. 5 passenger, 6 orange expedition, 7 olive expedition, L 65th anniversary, F6 Mint.
 "%ENGINE%" --path .
 if errorlevel 1 goto error
 popd

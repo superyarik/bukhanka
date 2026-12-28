@@ -1,5 +1,6 @@
 {
   "hero": ["Снаружи", "hero"],
+  "badge": ["Знак «65 лет»", "badge", "raptor"],
   "front": ["Передний бампер", "face"],
   "winch": ["Лебёдка", "winch"],
   "protection": ["Защита тяг", "below"],
@@ -8,6 +9,7 @@
   "carrier": ["Лестница и калитка", "tail"],
   "access": ["Открытые двери", "access"],
   "cabin": ["Пассажирские места", "seats"],
+  "ledge": ["Дверь изнутри", "ledge"],
   "stitch": ["Обивка", "stitch"],
   "partition": ["Перегородка", "hatch"],
   "cargo": ["Грузовой отсек", "hold"]

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {versions,versionControls,currentVersion,shareVersion} from './expedition.js';
+import {versions,versionControls,currentVersion,shareVersion,permitsView,isCombi} from './expedition.js';
 import {Inspection} from './inspection.js';
 import {Tape} from './measure.js';
 import {Lap} from './lap.js';
@@ -9,8 +9,9 @@ import {Selectors} from './levers.js';
 import {Winder} from './winder.js';
 import {partIndex} from './catalog.js';
 import {vehicle,world,local,V,clamp,tau} from './asset.js';
-import {CameraRig,views,kitViews} from './camera.js';
+import {CameraRig,views} from './camera.js';
 import expeditionViews from './expedition_views.json';
+import mintViews from './mint_views.json';
 import {makeStudio,preloadStudio} from './studio.js';
 import {Controller,defaults,doors,ports,sideGlass,openings,optics} from './drive.js';
 import {UI,$,all,icon,prompt} from './ui.js';
@@ -31,7 +32,7 @@ const defaultSmall=()=>matchMedia('(max-width: 899px)').matches||navigator.hardw
 class Viewer {
     constructor(){
         this.quality='auto';this.small=defaultSmall();
-        this.variant=currentVersion();this.drive=new Controller(this);
+        this.variant=currentVersion();document.documentElement.dataset.version=this.variant;this.drive=new Controller(this);
         this.dark=false;this.reduced=motion.matches;
         this.showPoints=true;this.minimal=false;
         this.ready=false;this.drag=new Map();this.spin=false;
@@ -45,7 +46,7 @@ class Viewer {
         this.fastPass=false;
     }
     get d(){return this.drive.to}
-    get expedition(){return this.variant!=='stock'}
+    get expedition(){return isCombi(this.variant)}
     setVersion(key){
         if(!Object.hasOwn(versions,key)||key===this.variant||!this.model?.meta.kit)return;
         this.endTour();
@@ -54,17 +55,17 @@ class Viewer {
         if(!['','hero','paint','body'].includes(panel))this.ui.change('');
         if(this.ui.modal.open)this.ui.dismiss();
         this.tape.wipe();this.hover=null;this.filter=this.library=null;
-        if(key==='stock'||!this.expedition){
+        if(!isCombi(key)||!this.expedition){
             this.d.only='';this.d.cut='';this.d.slice=0;
             for(const k of ['SlideL3','SlideR3','Exp_Ladder','Exp_Carrier','Door_RL','Door_RR','LatchL','LatchR'])this.d[k]=this.drive.live[k]=0;
-            if(key==='stock')this.d.color=0;
+            if(!isCombi(key))this.d.color=0;
         }
         this.variant=key;this.model.activate(key);
-        if(!this.expedition&&Object.hasOwn(kitViews,this.cam.name))this.camera('hero');
+        if(!permitsView(this.cam.name,key))this.camera('hero');
         this.versions.sync();shareVersion(key);
         if(this.ui.panel)this.ui.renderPanel();
         this.ui.refresh();this.request();
-        if(this.height>480)this.ui.notice(versions[key].name+' · '+versions[key].detail);
+        if(this.height>480)this.ui.notice(key==='raptor'?'65 лет · Зелёный Раптор':versions[key].name+' · '+versions[key].detail);
     }
     async init(){
         progress(.07,'Подготавливаем студию');
@@ -322,7 +323,7 @@ class Viewer {
         this.request();
     }
     camera(key,instant=false) {
-        if(!this.expedition&&Object.hasOwn(kitViews,key))key='hero';
+        if(!permitsView(key,this.variant))key='hero';
         if(['levers','shifter'].includes(key)){this.gears.open(key);return}
         if(this.gears.active||this.bench.active)this.ui.change('');
         if(['shield','belts','protection'].includes(key)){
@@ -881,8 +882,10 @@ function fallback(a){
     const album=document.createElement('div');
     album.className='shots';
     const shots=[];
-    for(const [key,[name]] of Object.entries(a.expedition?expeditionViews:views)){
-        const pic=$(a.expedition?'#pic-version-'+a.variant+'-'+key:'#pic-'+key);
+    const custom=a.variant!=='stock',stillViews=a.variant==='mint'?mintViews:a.expedition?expeditionViews:views;
+    for(const [key,[name]] of Object.entries(stillViews)){
+        if(!permitsView(key,a.variant))continue;
+        const pic=$(custom?'#pic-version-'+a.variant+'-'+key:'#pic-'+key);
         if(!pic)continue;
         const img=new Image();
         img.src='data:image/webp;base64,'+pic.textContent.trim();
@@ -936,7 +939,7 @@ function fallback(a){
         full.src=img.src;full.alt=name;frame.removeAttribute('href');
         const local=new Image();
         local.onload=()=>{if(shots[current].key===key){full.src=frame.href=local.src}};
-        local.src=a.expedition
+        local.src=custom
             ?(galleryURL+a.variant+'-'+key+'.webp')
             :galleryURL+key+'.webp';
         position.textContent=(current+1)+' / '+shots.length;
@@ -995,12 +998,12 @@ function fallback(a){
 
 }
 const viewerApp=new Viewer();
-if(viewerApp.expedition){
+if(viewerApp.variant!=='stock'){
     const pic=$('#pic-version-'+viewerApp.variant+'-hero');
     if(pic){
         $('#preview').style.backgroundImage='url(data:image/webp;base64,'+pic.textContent.trim()+')';
         $('#preview').classList.add('expedition');
-        $('#loadName').textContent='УАЗ-390995 · Экспедиция';
+        $('#loadName').textContent=versions[viewerApp.variant].code+' · '+versions[viewerApp.variant].name;
     }
 }
 $('#chrome').inert=true;

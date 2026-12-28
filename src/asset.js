@@ -234,7 +234,7 @@ export class Vehicle {
             return;
         }
         this.geom.setIndex(ix.faces);
-        const groups=this.isCombi?ix.groups:ix.groups.slice(0,3);
+        const groups=this.variant==='stock'?ix.groups.slice(0,3):ix.groups;
         this.geom.setDrawRange(0,groups.reduce((n,g)=>n+g[1],0));
         for(const group of groups)this.geom.addGroup(...group);
         this.maskChanged=false;

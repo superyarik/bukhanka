@@ -36,6 +36,7 @@ func variants() -> void:
         var joint = car.levels[lod].joints
         check(level.active==lod and body.mesh!=base[lod] and joint.Carrier.visible, "Kit at LOD "+str(lod))
         check(level.visuals[lod].all(func(n):return n.visible and n.mesh!=null), "Wheel visibility")
+        check(level.visuals[lod].all(func(n):return n.global_basis.determinant()>.99), "Outward tyre lettering")
         check(body.get_active_material(0).next_pass==level.optics[lod], "Body light circuits")
         level.opened=.24
         level.sync_animation()
@@ -52,6 +53,46 @@ func variants() -> void:
         check(joint.Carrier.basis.is_equal_approx(Basis.IDENTITY) and joint.Ladder.basis.is_equal_approx(Basis.IDENTITY), "Latches closed")
     tap(KEY_7)
     check(car.index==2 and car.paint.g>car.paint.r, "Green version")
+    for lod in 2:
+        var cut=car.levels[lod].trim
+        check(not cut.badge.visible and cut.tyres.size()==5 and cut.tyres[0].mesh==car.trim["Classic"+str(lod)],"Launch tread")
+    tap(KEY_L)
+    check(car.index==3 and car.paint.g>.5 and car.paint.r<.02,"65th green finish")
+    for lod in 4:
+        var kit=car.levels[lod]
+        check(kit.enamel.get_shader_parameter("raptor") and kit.solid.roughness>.5,"Raptor finish")
+        if lod>=2:continue
+        check(kit.trim.badge.visible and kit.trim.tyres[4].get_parent()==kit.joints.Carrier,"Badge and spare")
+        for tyre in kit.trim.tyres:
+            check(tyre.visible and tyre.mesh==car.trim["Bravo"+str(lod)],"Maxxis tread")
+    tap(KEY_6)
+    check(not car.levels[0].trim.badge.visible and not car.levels[0].enamel.get_shader_parameter("raptor"),"Restore launch paint")
+    tap(KEY_7)
+    tap(KEY_Z)
+    check(car.index==3,"Keyboard cycle to jubilee")
+    tap(KEY_Z)
+    await physics_frame
+    check(car.index==4 and not car.enabled and car.colliders.all(func(c):return c.disabled),"Mint uses passenger collision hull")
+    for lod in 4:
+        var body=level.body_levels[lod].find_child("Body",true,false)
+        var door=level.body_levels[lod].find_child("Door_RL",true,false)
+        check(body.mesh==base[lod] and body.get_active_material(0) is ShaderMaterial,"Mint stock body")
+        check(body.get_active_material(0).next_pass==level.optics[lod] and door.get_active_material(0).next_pass==level.optics[lod],"Mint lights preserved")
+        check(body.get_active_material(0).get_shader_parameter("finish_mask")!=null,"Mint coachwork atlas")
+        check(absf(door.get_active_material(0).get_shader_parameter("local_line")-float(car.spec.twoTone.line)+door.position.y)<.00001,"Rest-space belt line")
+        check(not car.levels[lod].joints.Carrier.visible and level.visuals[lod].all(func(n):return n.get_active_material(0) is ShaderMaterial and n.visible==(level.active==lod)),"White wheel, no carrier")
+        if lod<2:
+            var details=car.levels[lod].trim
+            check(details.mint.size()==3 and details.mint.all(func(n):return n.visible) and not details.badge.visible,"Mint trim")
+            check(details.tyres.all(func(n):return not n.visible),"No AT tyres on Mint")
+    tap(KEY_6)
+    tap(KEY_F6)
+    check(car.index==4 and car.paint.g>car.paint.r,"Mint shortcut")
+    level.opened=.46
+    level.sync_animation()
+    check(not level.body_levels[level.active].find_child("Door_RL",true,false).basis.is_equal_approx(Basis.IDENTITY),"Mint rear opens without a carrier")
+    level.opened=0.
+    level.sync_animation()
     tap(KEY_0)
     tap(KEY_8)
     level.update_view()
@@ -66,10 +107,11 @@ func variants() -> void:
     check(level.viewpoint==level.View.ORBIT, "Restore orbit")
     car.picker.pressed.emit()
     await physics_frame
-    check(not car.enabled and car.colliders.all(func(c):return c.disabled), "HUD switch to stock")
+    check(car.index==0 and not car.enabled and car.colliders.all(func(c):return c.disabled), "HUD switch to stock")
+    check(not car.levels[0].trim.badge.visible and car.levels[0].trim.tyres.all(func(n):return not n.visible and n.mesh==null),"No trim left on passenger vehicle")
     for lod in 4:
         var body = level.body_levels[lod].find_child("Body",true,false)
-        check(body.mesh==base[lod] and body.get_active_material(0).next_pass==level.optics[lod] and not car.levels[lod].joints.Ladder.visible, "Stock restored")
+        check(body.mesh==base[lod] and body.get_active_material(0) is StandardMaterial3D and body.get_active_material(0).next_pass==level.optics[lod] and not car.levels[lod].joints.Ladder.visible, "Stock restored")
     tap(KEY_Z)
     check(car.index==1, "Keyboard cycle")
     tap(KEY_5)
@@ -121,7 +163,7 @@ func run() -> void:
     tap(KEY_R)
     check(not level.cruise and not level.testbed, "Reset failed")
     var status := 0 if failures.is_empty() else 1
-    print("Bukhanka ", "PASS" if status == 0 else "FAIL", " | LOD ", level.body_levels.size(), " | variants 3 | sounds ", sounds.size(), " | travel ", snappedf(travel, 0.1), " m")
+    print("Bukhanka ", "PASS" if status == 0 else "FAIL", " | LOD ", level.body_levels.size(), " | variants ", level.edition.IDS.size(), " | sounds ", sounds.size(), " | travel ", snappedf(travel, 0.1), " m")
     level.queue_free()
     sounds = {}
     level = null

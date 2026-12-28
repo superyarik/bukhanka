@@ -217,6 +217,142 @@
     "path": "assets/pic-version-green-hero.webp",
     "inline": true
   },
+  "pic-version-green-ledge": {
+    "path": "assets/pic-version-green-ledge.webp",
+    "inline": true
+  },
+  "pic-version-green-live-axles": {
+    "path": "assets/pic-version-green-live-axles.webp",
+    "inline": true
+  },
+  "pic-version-green-live-basket": {
+    "path": "assets/pic-version-green-live-basket.webp",
+    "inline": true
+  },
+  "pic-version-green-live-belts": {
+    "path": "assets/pic-version-green-live-belts.webp",
+    "inline": true
+  },
+  "pic-version-green-live-bottom": {
+    "path": "assets/pic-version-green-live-bottom.webp",
+    "inline": true
+  },
+  "pic-version-green-live-cab": {
+    "path": "assets/pic-version-green-live-cab.webp",
+    "inline": true
+  },
+  "pic-version-green-live-cabin": {
+    "path": "assets/pic-version-green-live-cabin.webp",
+    "inline": true
+  },
+  "pic-version-green-live-carrier": {
+    "path": "assets/pic-version-green-live-carrier.webp",
+    "inline": true
+  },
+  "pic-version-green-live-chassis": {
+    "path": "assets/pic-version-green-live-chassis.webp",
+    "inline": true
+  },
+  "pic-version-green-live-dash": {
+    "path": "assets/pic-version-green-live-dash.webp",
+    "inline": true
+  },
+  "pic-version-green-live-door": {
+    "path": "assets/pic-version-green-live-door.webp",
+    "inline": true
+  },
+  "pic-version-green-live-driver": {
+    "path": "assets/pic-version-green-live-driver.webp",
+    "inline": true
+  },
+  "pic-version-green-live-engine": {
+    "path": "assets/pic-version-green-live-engine.webp",
+    "inline": true
+  },
+  "pic-version-green-live-front": {
+    "path": "assets/pic-version-green-live-front.webp",
+    "inline": true
+  },
+  "pic-version-green-live-fuelL": {
+    "path": "assets/pic-version-green-live-fuelL.webp",
+    "inline": true
+  },
+  "pic-version-green-live-fuelR": {
+    "path": "assets/pic-version-green-live-fuelR.webp",
+    "inline": true
+  },
+  "pic-version-green-live-headlight": {
+    "path": "assets/pic-version-green-live-headlight.webp",
+    "inline": true
+  },
+  "pic-version-green-live-hero": {
+    "path": "assets/pic-version-green-live-hero.webp",
+    "inline": true
+  },
+  "pic-version-green-live-hood": {
+    "path": "assets/pic-version-green-live-hood.webp",
+    "inline": true
+  },
+  "pic-version-green-live-ledge": {
+    "path": "assets/pic-version-green-live-ledge.webp",
+    "inline": true
+  },
+  "pic-version-green-live-left": {
+    "path": "assets/pic-version-green-live-left.webp",
+    "inline": true
+  },
+  "pic-version-green-live-levers": {
+    "path": "assets/pic-version-green-live-levers.webp",
+    "inline": true
+  },
+  "pic-version-green-live-protection": {
+    "path": "assets/pic-version-green-live-protection.webp",
+    "inline": true
+  },
+  "pic-version-green-live-radio": {
+    "path": "assets/pic-version-green-live-radio.webp",
+    "inline": true
+  },
+  "pic-version-green-live-rear": {
+    "path": "assets/pic-version-green-live-rear.webp",
+    "inline": true
+  },
+  "pic-version-green-live-right": {
+    "path": "assets/pic-version-green-live-right.webp",
+    "inline": true
+  },
+  "pic-version-green-live-roof": {
+    "path": "assets/pic-version-green-live-roof.webp",
+    "inline": true
+  },
+  "pic-version-green-live-shaft": {
+    "path": "assets/pic-version-green-live-shaft.webp",
+    "inline": true
+  },
+  "pic-version-green-live-shield": {
+    "path": "assets/pic-version-green-live-shield.webp",
+    "inline": true
+  },
+  "pic-version-green-live-shifter": {
+    "path": "assets/pic-version-green-live-shifter.webp",
+    "inline": true
+  },
+  "pic-version-green-live-stitch": {
+    "path": "assets/pic-version-green-live-stitch.webp",
+    "inline": true
+  },
+  "pic-version-green-live-tunnel": {
+    "path": "assets/pic-version-green-live-tunnel.webp",
+    "inline": true
+  },
+  "pic-version-green-live-wheel": {
+    "path": "assets/pic-version-green-live-wheel.webp",
+    "inline": true
+  },
+  "pic-version-green-live-winch": {
+    "path": "assets/pic-version-green-live-winch.webp",
+    "inline": true
+  },
   "pic-version-green-partition": {
     "path": "assets/pic-version-green-partition.webp",
     "inline": true
@@ -249,6 +385,170 @@
     "path": "assets/pic-version-green.webp",
     "inline": true
   },
+  "pic-version-mint-access": {
+    "path": "assets/pic-version-mint-access.webp",
+    "inline": true
+  },
+  "pic-version-mint-axles": {
+    "path": "assets/pic-version-mint-axles.webp",
+    "inline": true
+  },
+  "pic-version-mint-cabin": {
+    "path": "assets/pic-version-mint-cabin.webp",
+    "inline": true
+  },
+  "pic-version-mint-front": {
+    "path": "assets/pic-version-mint-front.webp",
+    "inline": true
+  },
+  "pic-version-mint-hero": {
+    "path": "assets/pic-version-mint-hero.webp",
+    "inline": true
+  },
+  "pic-version-mint-ledge": {
+    "path": "assets/pic-version-mint-ledge.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-axles": {
+    "path": "assets/pic-version-mint-live-axles.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-belts": {
+    "path": "assets/pic-version-mint-live-belts.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-bottom": {
+    "path": "assets/pic-version-mint-live-bottom.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-cab": {
+    "path": "assets/pic-version-mint-live-cab.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-cabin": {
+    "path": "assets/pic-version-mint-live-cabin.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-chassis": {
+    "path": "assets/pic-version-mint-live-chassis.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-dash": {
+    "path": "assets/pic-version-mint-live-dash.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-door": {
+    "path": "assets/pic-version-mint-live-door.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-driver": {
+    "path": "assets/pic-version-mint-live-driver.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-engine": {
+    "path": "assets/pic-version-mint-live-engine.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-front": {
+    "path": "assets/pic-version-mint-live-front.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-fuelL": {
+    "path": "assets/pic-version-mint-live-fuelL.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-fuelR": {
+    "path": "assets/pic-version-mint-live-fuelR.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-headlight": {
+    "path": "assets/pic-version-mint-live-headlight.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-hero": {
+    "path": "assets/pic-version-mint-live-hero.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-hood": {
+    "path": "assets/pic-version-mint-live-hood.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-ledge": {
+    "path": "assets/pic-version-mint-live-ledge.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-left": {
+    "path": "assets/pic-version-mint-live-left.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-levers": {
+    "path": "assets/pic-version-mint-live-levers.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-mintBadge": {
+    "path": "assets/pic-version-mint-live-mintBadge.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-radio": {
+    "path": "assets/pic-version-mint-live-radio.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-rear": {
+    "path": "assets/pic-version-mint-live-rear.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-right": {
+    "path": "assets/pic-version-mint-live-right.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-roof": {
+    "path": "assets/pic-version-mint-live-roof.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-shaft": {
+    "path": "assets/pic-version-mint-live-shaft.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-shield": {
+    "path": "assets/pic-version-mint-live-shield.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-shifter": {
+    "path": "assets/pic-version-mint-live-shifter.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-tunnel": {
+    "path": "assets/pic-version-mint-live-tunnel.webp",
+    "inline": true
+  },
+  "pic-version-mint-live-wheel": {
+    "path": "assets/pic-version-mint-live-wheel.webp",
+    "inline": true
+  },
+  "pic-version-mint-mintBadge": {
+    "path": "assets/pic-version-mint-mintBadge.webp",
+    "inline": true
+  },
+  "pic-version-mint-rear": {
+    "path": "assets/pic-version-mint-rear.webp",
+    "inline": true
+  },
+  "pic-version-mint-roof": {
+    "path": "assets/pic-version-mint-roof.webp",
+    "inline": true
+  },
+  "pic-version-mint-salon": {
+    "path": "assets/pic-version-mint-salon.webp",
+    "inline": true
+  },
+  "pic-version-mint-wheel": {
+    "path": "assets/pic-version-mint-wheel.webp",
+    "inline": true
+  },
+  "pic-version-mint": {
+    "path": "assets/pic-version-mint.webp",
+    "inline": true
+  },
   "pic-version-orange-access": {
     "path": "assets/pic-version-orange-access.webp",
     "inline": true
@@ -275,6 +575,142 @@
   },
   "pic-version-orange-hero": {
     "path": "assets/pic-version-orange-hero.webp",
+    "inline": true
+  },
+  "pic-version-orange-ledge": {
+    "path": "assets/pic-version-orange-ledge.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-axles": {
+    "path": "assets/pic-version-orange-live-axles.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-basket": {
+    "path": "assets/pic-version-orange-live-basket.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-belts": {
+    "path": "assets/pic-version-orange-live-belts.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-bottom": {
+    "path": "assets/pic-version-orange-live-bottom.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-cab": {
+    "path": "assets/pic-version-orange-live-cab.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-cabin": {
+    "path": "assets/pic-version-orange-live-cabin.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-carrier": {
+    "path": "assets/pic-version-orange-live-carrier.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-chassis": {
+    "path": "assets/pic-version-orange-live-chassis.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-dash": {
+    "path": "assets/pic-version-orange-live-dash.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-door": {
+    "path": "assets/pic-version-orange-live-door.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-driver": {
+    "path": "assets/pic-version-orange-live-driver.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-engine": {
+    "path": "assets/pic-version-orange-live-engine.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-front": {
+    "path": "assets/pic-version-orange-live-front.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-fuelL": {
+    "path": "assets/pic-version-orange-live-fuelL.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-fuelR": {
+    "path": "assets/pic-version-orange-live-fuelR.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-headlight": {
+    "path": "assets/pic-version-orange-live-headlight.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-hero": {
+    "path": "assets/pic-version-orange-live-hero.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-hood": {
+    "path": "assets/pic-version-orange-live-hood.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-ledge": {
+    "path": "assets/pic-version-orange-live-ledge.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-left": {
+    "path": "assets/pic-version-orange-live-left.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-levers": {
+    "path": "assets/pic-version-orange-live-levers.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-protection": {
+    "path": "assets/pic-version-orange-live-protection.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-radio": {
+    "path": "assets/pic-version-orange-live-radio.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-rear": {
+    "path": "assets/pic-version-orange-live-rear.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-right": {
+    "path": "assets/pic-version-orange-live-right.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-roof": {
+    "path": "assets/pic-version-orange-live-roof.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-shaft": {
+    "path": "assets/pic-version-orange-live-shaft.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-shield": {
+    "path": "assets/pic-version-orange-live-shield.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-shifter": {
+    "path": "assets/pic-version-orange-live-shifter.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-stitch": {
+    "path": "assets/pic-version-orange-live-stitch.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-tunnel": {
+    "path": "assets/pic-version-orange-live-tunnel.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-wheel": {
+    "path": "assets/pic-version-orange-live-wheel.webp",
+    "inline": true
+  },
+  "pic-version-orange-live-winch": {
+    "path": "assets/pic-version-orange-live-winch.webp",
     "inline": true
   },
   "pic-version-orange-partition": {
@@ -307,6 +743,210 @@
   },
   "pic-version-orange": {
     "path": "assets/pic-version-orange.webp",
+    "inline": true
+  },
+  "pic-version-raptor-access": {
+    "path": "assets/pic-version-raptor-access.webp",
+    "inline": true
+  },
+  "pic-version-raptor-badge": {
+    "path": "assets/pic-version-raptor-badge.webp",
+    "inline": true
+  },
+  "pic-version-raptor-basket": {
+    "path": "assets/pic-version-raptor-basket.webp",
+    "inline": true
+  },
+  "pic-version-raptor-cabin": {
+    "path": "assets/pic-version-raptor-cabin.webp",
+    "inline": true
+  },
+  "pic-version-raptor-cargo": {
+    "path": "assets/pic-version-raptor-cargo.webp",
+    "inline": true
+  },
+  "pic-version-raptor-carrier": {
+    "path": "assets/pic-version-raptor-carrier.webp",
+    "inline": true
+  },
+  "pic-version-raptor-front": {
+    "path": "assets/pic-version-raptor-front.webp",
+    "inline": true
+  },
+  "pic-version-raptor-hero": {
+    "path": "assets/pic-version-raptor-hero.webp",
+    "inline": true
+  },
+  "pic-version-raptor-ledge": {
+    "path": "assets/pic-version-raptor-ledge.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-axles": {
+    "path": "assets/pic-version-raptor-live-axles.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-badge": {
+    "path": "assets/pic-version-raptor-live-badge.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-basket": {
+    "path": "assets/pic-version-raptor-live-basket.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-belts": {
+    "path": "assets/pic-version-raptor-live-belts.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-bottom": {
+    "path": "assets/pic-version-raptor-live-bottom.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-cab": {
+    "path": "assets/pic-version-raptor-live-cab.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-cabin": {
+    "path": "assets/pic-version-raptor-live-cabin.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-carrier": {
+    "path": "assets/pic-version-raptor-live-carrier.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-chassis": {
+    "path": "assets/pic-version-raptor-live-chassis.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-dash": {
+    "path": "assets/pic-version-raptor-live-dash.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-door": {
+    "path": "assets/pic-version-raptor-live-door.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-driver": {
+    "path": "assets/pic-version-raptor-live-driver.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-engine": {
+    "path": "assets/pic-version-raptor-live-engine.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-front": {
+    "path": "assets/pic-version-raptor-live-front.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-fuelL": {
+    "path": "assets/pic-version-raptor-live-fuelL.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-fuelR": {
+    "path": "assets/pic-version-raptor-live-fuelR.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-headlight": {
+    "path": "assets/pic-version-raptor-live-headlight.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-hero": {
+    "path": "assets/pic-version-raptor-live-hero.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-hood": {
+    "path": "assets/pic-version-raptor-live-hood.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-ledge": {
+    "path": "assets/pic-version-raptor-live-ledge.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-left": {
+    "path": "assets/pic-version-raptor-live-left.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-levers": {
+    "path": "assets/pic-version-raptor-live-levers.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-protection": {
+    "path": "assets/pic-version-raptor-live-protection.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-radio": {
+    "path": "assets/pic-version-raptor-live-radio.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-rear": {
+    "path": "assets/pic-version-raptor-live-rear.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-right": {
+    "path": "assets/pic-version-raptor-live-right.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-roof": {
+    "path": "assets/pic-version-raptor-live-roof.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-shaft": {
+    "path": "assets/pic-version-raptor-live-shaft.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-shield": {
+    "path": "assets/pic-version-raptor-live-shield.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-shifter": {
+    "path": "assets/pic-version-raptor-live-shifter.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-stitch": {
+    "path": "assets/pic-version-raptor-live-stitch.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-tunnel": {
+    "path": "assets/pic-version-raptor-live-tunnel.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-wheel": {
+    "path": "assets/pic-version-raptor-live-wheel.webp",
+    "inline": true
+  },
+  "pic-version-raptor-live-winch": {
+    "path": "assets/pic-version-raptor-live-winch.webp",
+    "inline": true
+  },
+  "pic-version-raptor-partition": {
+    "path": "assets/pic-version-raptor-partition.webp",
+    "inline": true
+  },
+  "pic-version-raptor-protection": {
+    "path": "assets/pic-version-raptor-protection.webp",
+    "inline": true
+  },
+  "pic-version-raptor-rear": {
+    "path": "assets/pic-version-raptor-rear.webp",
+    "inline": true
+  },
+  "pic-version-raptor-roof": {
+    "path": "assets/pic-version-raptor-roof.webp",
+    "inline": true
+  },
+  "pic-version-raptor-stitch": {
+    "path": "assets/pic-version-raptor-stitch.webp",
+    "inline": true
+  },
+  "pic-version-raptor-wheel": {
+    "path": "assets/pic-version-raptor-wheel.webp",
+    "inline": true
+  },
+  "pic-version-raptor-winch": {
+    "path": "assets/pic-version-raptor-winch.webp",
+    "inline": true
+  },
+  "pic-version-raptor": {
+    "path": "assets/pic-version-raptor.webp",
     "inline": true
   },
   "pic-version-stock-rear": {
