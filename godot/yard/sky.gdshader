@@ -1,0 +1,32 @@
+shader_type sky;
+uniform sampler2D clouds : filter_linear_mipmap,repeat_enable;
+uniform vec3 sun_vector = vec3(-.6,.57,.53);
+uniform float night = 0.;
+uniform float cloud=0.;
+void sky() {
+    vec3 e=EYEDIR;
+    float angle=max(e.y,.0001);
+    float t=pow(angle,.626);
+    float glint=max(dot(e,sun_vector),0.);
+    vec3 clear=mix(vec3(.823,.848,.855),vec3(.329,.523,.69),smoothstep(.0,.645,t));
+    clear=mix(clear,vec3(.149,.296,.46),smoothstep(.55,1.,t));
+    vec3 warm=vec3(1.,.724,.434);
+    vec3 scat=warm*(.184*pow(glint,4.)+.39*pow(glint,48.)+.556*pow(glint,278.));
+    vec3 sun=warm*4.29*smoothstep(.99979,.999917,glint);
+    vec2 p=e.xz/(angle+.123);
+    float a=texture(clouds,p*vec2(.127,.083)).g;
+    float b=texture(clouds,p*vec2(.297,.183)+vec2(.46,.19)).g;
+    float h=.71*a+.29*b;
+    float density=smoothstep(.408,.682,h)*smoothstep(.02,.179,angle);
+    vec3 fluff=mix(vec3(1.,.978,.929),vec3(.63,.664,.705),smoothstep(.615,.986,h));
+    vec3 day=mix(clear+scat+sun,fluff+.14*scat,density*.852);
+    vec3 dusk=mix(vec3(.207,.271,.456),vec3(.023,.055,.118),smoothstep(.0,.717,t));
+    dusk+=vec3(.196,.102,.049)*pow(1.-t,8.);
+    dusk=mix(dusk,vec3(.259,.302,.383),density*.64);
+    dusk+=vec3(.711,.825,.963)*(.114*pow(glint,46.)+.88*smoothstep(.99979,.999934,glint));
+    vec3 storm=mix(vec3(.286,.34,.407),vec3(.683,.735,.762),a*.77+b*.23);
+    day=mix(day,storm+pow(1.-t,4.)*vec3(.146),cloud*.958);
+    vec3 result=mix(day,dusk,night);
+    result=mix(vec3(.202,.208,.169)*(1.-.674*night),result,smoothstep(-.194,.0,e.y));
+    COLOR=result;
+}

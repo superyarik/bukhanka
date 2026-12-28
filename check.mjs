@@ -113,3 +113,17 @@ for(const key of ['jointF','jointR'])assert.ok(readme('README.md').includes('htt
 assert.ok(readme('src/app.js').includes("const screenURL='video/'"));
 assert.ok(!readme('src/app.js').includes('../stills/'));
 console.log('PASS',keys.length,'camera stills, no-WebGL video route and both driveshaft rulers');
+
+// The driving simulator is self-contained and lives outside the static viewer.
+assert.ok(intro.includes('godot/README.md')&&intro.includes('/releases/download/godot-v10.0/UAZ-220695-Godot-v10.0.zip'));
+assert.ok(readme('godot/project.godot').includes('run/main_scene="res://test.tscn"'));
+for(const f of ['test.tscn','smoke.gd','test.gd','yard/range.gd','yard/mechanisms.wav','yard/mechanisms.wav.import','yard/driver.glb','pivots.json','colliders.json','Играть.command','run.sh','Play.cmd']){
+    assert.ok(read('godot/'+f).length>20,f);
+}
+for(let n=0;n<4;n++){
+    const name='godot/vehicle/UAZ-v10-LOD'+n+'.glb',b=read(name);
+    assert.ok(b.toString('ascii',0,4)==='glTF'&&b.readUInt32LE(4)===2&&b.readUInt32LE(8)===b.length);
+    assert.ok(read(name+'.import').length>0 && read('godot/vehicle/LOD'+n+'-Lights.png').length>1000);
+}
+assert.ok(!fs.existsSync('docs/godot'));
+console.log('PASS Godot project, four LODs, driver, audio, launchers and standalone archive link');

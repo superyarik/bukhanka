@@ -1,3 +1,9 @@
 node_modules/
 .DS_Store
 *.log
+
+# Local import cache, extracted GLB textures and editor output
+godot/.godot/
+godot/vehicle/UAZ-v10-LOD?_*.*png*
+godot/*.tmp
+godot/*.log
