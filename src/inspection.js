@@ -31,7 +31,7 @@ function track(data){
     return {points,total,sample};
 }
 export function displayed(p,s){
-    if(s.only==='salon')return !!p.seat||p.section==='dashboard'||p.section==='cover'||p.group==='Steering'||p.name==='Боковины моторного отсека'||p.name==='Накладка у переднего щита';
+    if(s.only==='salon')return (p.mount&&p.section==='floor')||!!p.seat||p.section==='dashboard'||p.section==='cover'||p.group==='Steering'||p.name==='Боковины моторного отсека'||p.name==='Накладка у переднего щита';
     const b=p.brake;
     if(s.only!=='brakes'||!b||b[0]!==s.corner)return false;
     const type=b[1];
@@ -71,8 +71,9 @@ export class Inspection {
             if(this.salonView==='plan')cam.load('roof',true);
             else if(this.salonView==='walk')this.walk();
             else cam.load('focus',true,({
+                cargo:['Грузовой отсек',[.022,4.417,1.421],[0,2.4,1.202],64,true],
                 rear:['От задних дверей',[-.013,3.105,1.547],[-.105,1.379,1.154],70,true],
-                inside:['Проход назад',[-.064,.65,1.635],[-.132,2.426,1.209],68,true],
+                inside:[a.expedition?'Задний ряд':'Проход назад',[-.064,.65,1.635],[-.132,2.426,1.209],68,true],
                 entry:['Боковой вход',[-1.67,1.376,1.411],[.084,1.415,1.143],66,true],
                 table:['У стола',[-.67,1.715,1.391],[.096,.836,1.162],66,true]
             })[this.salonView]);
@@ -102,7 +103,7 @@ export class Inspection {
         if(this.power){this.motor.open(view);a.ui.change(key,false);a.request();return}
         if(this.casing){this.box.open(view);a.ui.change(key,false);a.request();return}
         if(this.salon){
-            this.salonView=view||'plan';this.where=0;this.direction=1;
+            this.salonView=a.expedition&&view==='walk'?'entry':view||'plan';this.where=0;this.direction=1;
             this.route??=track(a.model.rig.extras.path);
             for(const k of tags)a.drive.live[k]=a.d[k]=1;
             a.ui.bodyPage='doors';
@@ -164,6 +165,7 @@ export class Inspection {
         if(this.power)return this.motor.toggle();
         if(this.casing)return this.box.toggle();
         this.running=!this.running;
+        if(this.salon&&this.a.expedition){this.running=false;return}
         if(this.running&&this.salon){
             if(this.where>=.999)this.where=0;
             this.direction=1;
@@ -218,7 +220,7 @@ export class Inspection {
         if(read)read.textContent=mm(shoe(this.press*(this.front?.22:.564378)));
     }
     map(){
-        if(!this.salon||!this.active||this.salonView!=='plan'||this.a.minimal){
+        if(!this.salon||!this.active||this.salonView!=='plan'||this.a.minimal||this.a.expedition){
             if(this.overlay)this.overlay.hidden=true;
             return;
         }

@@ -19,7 +19,7 @@ case $("$engine" --version) in
     4.*) ;;
     *) echo 'Для проекта нужен Godot 4. Проверенная версия — 4.8 Standard.' >&2; exit 1 ;;
 esac
-for asset in project.godot test.tscn test.gd pivots.json colliders.json vehicle/UAZ-v10-LOD0.glb vehicle/UAZ-v10-LOD1.glb vehicle/UAZ-v10-LOD2.glb vehicle/UAZ-v10-LOD3.glb yard/driver.glb yard/mechanisms.wav; do
+for asset in project.godot test.tscn test.gd expedition.gd expedition.gdshader expedition.json pivots.json colliders.json vehicle/UAZ-v10-LOD0.glb vehicle/UAZ-v10-LOD1.glb vehicle/UAZ-v10-LOD2.glb vehicle/UAZ-v10-LOD3.glb vehicle/UAZ-Expedition-LOD0.glb vehicle/UAZ-Expedition-LOD1.glb vehicle/UAZ-Expedition-LOD2.glb vehicle/UAZ-Expedition-LOD3.glb yard/driver.glb yard/mechanisms.wav; do
     if [ ! -s "$project_dir/$asset" ]; then
         echo "Не найден $asset. Распакуйте весь архив в одну папку." >&2
         exit 1
@@ -29,5 +29,6 @@ done
 # directory copied from another platform or a partially completed import.
 echo 'Godot проверяет модели, текстуры и звук…'
 "$engine" --headless --path "$project_dir" --import
+echo 'Z — смена машины. 5 / 6 / 7 — пассажирская / оранжевая / защитная.'
 echo 'WASD — за руль. Пробел — тормоз. C — вид сзади. B — кабина. Tab — клавиши.'
 exec "$engine" --path "$project_dir" "$@"

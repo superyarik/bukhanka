@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {versions,versionControls,currentVersion,shareVersion} from './expedition.js';
 import {Inspection} from './inspection.js';
 import {Tape} from './measure.js';
 import {Lap} from './lap.js';
@@ -8,7 +9,8 @@ import {Selectors} from './levers.js';
 import {Winder} from './winder.js';
 import {partIndex} from './catalog.js';
 import {vehicle,world,local,V,clamp,tau} from './asset.js';
-import {CameraRig,views} from './camera.js';
+import {CameraRig,views,kitViews} from './camera.js';
+import expeditionViews from './expedition_views.json';
 import {makeStudio,preloadStudio} from './studio.js';
 import {Controller,defaults,doors,ports,sideGlass,openings,optics} from './drive.js';
 import {UI,$,all,icon,prompt} from './ui.js';
@@ -29,7 +31,7 @@ const defaultSmall=()=>matchMedia('(max-width: 899px)').matches||navigator.hardw
 class Viewer {
     constructor(){
         this.quality='auto';this.small=defaultSmall();
-        this.drive=new Controller(this);
+        this.variant=currentVersion();this.drive=new Controller(this);
         this.dark=false;this.reduced=motion.matches;
         this.showPoints=true;this.minimal=false;
         this.ready=false;this.drag=new Map();this.spin=false;
@@ -43,6 +45,27 @@ class Viewer {
         this.fastPass=false;
     }
     get d(){return this.drive.to}
+    get expedition(){return this.variant!=='stock'}
+    setVersion(key){
+        if(!Object.hasOwn(versions,key)||key===this.variant||!this.model?.meta.kit)return;
+        this.endTour();
+        this.leaveStudy();this.deselect();
+        const panel=this.ui.panel;
+        if(!['','hero','paint','body'].includes(panel))this.ui.change('');
+        if(this.ui.modal.open)this.ui.dismiss();
+        this.tape.wipe();this.hover=null;this.filter=this.library=null;
+        if(key==='stock'||!this.expedition){
+            this.d.only='';this.d.cut='';this.d.slice=0;
+            for(const k of ['SlideL3','SlideR3','Exp_Ladder','Exp_Carrier','Door_RL','Door_RR','LatchL','LatchR'])this.d[k]=this.drive.live[k]=0;
+            if(key==='stock')this.d.color=0;
+        }
+        this.variant=key;this.model.activate(key);
+        if(!this.expedition&&Object.hasOwn(kitViews,this.cam.name))this.camera('hero');
+        this.versions.sync();shareVersion(key);
+        if(this.ui.panel)this.ui.renderPanel();
+        this.ui.refresh();this.request();
+        if(this.height>480)this.ui.notice(versions[key].name+' · '+versions[key].detail);
+    }
     async init(){
         progress(.07,'Подготавливаем студию');
         this.renderer=new T.WebGLRenderer({canvas:surface,alpha:true,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
@@ -52,7 +75,7 @@ class Viewer {
         this.renderer.outputColorSpace=T.SRGBColorSpace;
         this.renderer.setClearColor(0,0);
         const asset=await vehicle(p=>progress(p,p<.47?'Загружаем геометрию':'Собираем подвижные детали'));
-        this.model=asset;this.model.detail(this.small);
+        this.model=asset;asset.activate(this.variant);this.versions=versionControls(this);this.model.detail(this.small);
         progress(.819,'Настраиваем отражения');
         await tick();
         this.studio=await makeStudio(this.renderer,asset,this.small,maps,()=>this.request());
@@ -96,6 +119,7 @@ class Viewer {
         if(Object.hasOwn(engineViews,key)){this.bench.open('motor',engineViews[key]);return}
         const cutaways={transfer:'T','front-diff':'F','rear-diff':'R',powertrain:'A'};
         if(Object.hasOwn(cutaways,key)){this.bench.open('transfer',cutaways[key]);return}
+        if(key==='cargo'&&this.expedition){this.bench.open('salon','cargo');return}
         if(['brakes','drum','steering','salon','walk'].includes(key)){
             this.bench.open(['salon','walk'].includes(key)?'salon':'brakes',({drum:'drum',walk:'walk',steering:'gap'})[key]);return
         }
@@ -238,7 +262,7 @@ class Viewer {
                 here.style.left=(pt.x+1)*this.width*.5+'px';
                 here.style.top=(1-pt.y)*this.height*.5+'px';
             }
-            viewer.classList.toggle('close',s.lap||s.land||this.cam.interior||this.cam.zoom<.861||['headlight','fuelR','fuelL','wheel','focus'].includes(name));
+            viewer.classList.toggle('close',s.lap||s.land||this.cam.interior||this.cam.zoom<.861||['headlight','fuelR','fuelL','wheel','focus','winch','protection','basket'].includes(name));
             this.updateMarks(s);this.tape.update();this.bench.map();
         }
     }
@@ -275,7 +299,7 @@ class Viewer {
         this.deselect();this.endTour();
         this.library??=partIndex(this.model);
         this.study=this.library.all.get(Number(id));
-        if(!this.study)return;
+        if(!this.study){this.ui.notice('Деталь относится к другой версии кузова');return}
         this.drive.resetPose();this.drive.stopBurst();
         this.d.only='';this.spin=false;
         if(!this.studyLevel){
@@ -298,9 +322,10 @@ class Viewer {
         this.request();
     }
     camera(key,instant=false) {
+        if(!this.expedition&&Object.hasOwn(kitViews,key))key='hero';
         if(['levers','shifter'].includes(key)){this.gears.open(key);return}
         if(this.gears.active||this.bench.active)this.ui.change('');
-        if(['shield','belts'].includes(key)){
+        if(['shield','belts','protection'].includes(key)){
             if(this.lap.active)this.ui.change('');
             this.drive.set('land',0);
             if(key==='belts')this.drive.set('Shield',1);
@@ -472,6 +497,7 @@ class Viewer {
             goPart:()=>{if(this.focusHit)this.studyPart(this.focusHit.part.id)},
             backParts:()=>{this.leaveStudy();this.camera('parts')},
             goGroup:()=>{if(this.study){const group=this.study.p.section;this.leaveStudy();this.solo(group)}},
+            cargo:()=>this.bench.open('salon','cargo'),
             home:()=>{this.ui.change('');this.camera('hero')},
             back:()=>this.bench.active?this.ui.change(this.bench.salon?'body':'drive'):(this.lap.active||this.mirrors.active||this.gears.active)?this.ui.change('drive'):(this.winder.active||this.locks.active)?this.ui.change('body'):this.tape.active?this.tape.open():this.ui.change(''),
             dismiss:()=>this.ui.dismiss(),
@@ -573,6 +599,16 @@ class Viewer {
             [89,[-.878,2.3,.369],[-1,0,0]],[101,[.878,2.3,.369],[1,0,0]],[2282,[.944,1.164,.824],[1,0,0]],[2154,[-.944,.618,.824],[-1,0,0]],
             [25,[0,1.33,2.085],[0,0,1]]
         ];
+        // Replaced rear skins no longer own the original door markers.
+        for(const [name,point] of [
+            ['Перекладина лестницы.002',[-.498,3.356,1.421]],
+            ['Запаска • Шина • R16',[.098,3.612,1.155]],
+            ['Корма Л • Комби',[.381,3.239,1.59]],
+            ['Корма П • Комби',[-.221,3.239,1.615]]
+        ]){
+            const part=this.model.parts.find(p=>p.mount&&p.fullName===name);
+            if(part)pins.unshift([part.i,point,[0,1,0]]);
+        }
         this.pins=pins.map(([id,point,normal])=>{
             const b=document.createElement('button');
             b.className='pin';b.dataset.pin=id;b.innerHTML='<b></b>';
@@ -583,7 +619,7 @@ class Viewer {
     updateMarks(s) {
         const cam=this.cam.camera;
         const enabled=!this.mirrors.active&&!this.locks.active&&this.showPoints&&!this.minimal&&!this.tour&&!this.drag.size&&!this.cam.flying&&!this.d.only&&s.explode<.002&&!s.slice&&!this.d.Drive&&(!s.cut||s.cut==='roof')&&
-           ['hero','front','rear','left','right','roof','parts'].includes(this.cam.name)&&!this.ui.panel&&!this.spin;
+           ['hero','front','rear','left','right','roof','parts','carrier'].includes(this.cam.name)&&!this.ui.panel&&!this.spin;
         $('#marks').hidden=!enabled;
         if(!enabled)return;
         const from=local(cam.position),list=[],seen=new Set();
@@ -592,9 +628,11 @@ class Viewer {
         for(const pin of this.pins) {
             const {b,point,normal,p,id}=pin;
             const key=p.action;
-            let good=p.visible&&V().subVectors(from,point).normalize().dot(normal)>.302&&!seen.has(key);
+            const at=point.clone().applyMatrix4(p.matrix);
+            const face=normal.clone().transformDirection(p.matrix);
+            let good=p.visible&&V().subVectors(from,at).normalize().dot(face)>.302&&!seen.has(key);
             if(key==='Lamps'&&((from.x<0&&id===2725)||(from.x>=0&&id===2588)))good=false;
-            const pt=world(point.clone().applyMatrix4(p.matrix)).project(cam);
+            const pt=world(at).project(cam);
             const x=(pt.x+1)*w*.5,y=(1-pt.y)*h*.5;
             if(x<left+13||x>w-right-13||y<top+8||y>h-bottom||pt.z>1||pt.z<0)good=false;
             if(list.length>=(this.narrow?3:5)||list.some(([a,c])=>Math.hypot(a-x,c-y)<54))good=false;
@@ -780,7 +818,7 @@ class Viewer {
             recording.toBlob(blob=>{
                 if(!blob){this.ui.notice('Не удалось записать изображение');return}
                 const link=$('#download');
-                link.download='УАЗ-220695-'+this.cam.name+'.png';
+                link.download=versions[this.variant].code+'-'+this.variant+'-'+this.cam.name+'.png';
                 link.href=URL.createObjectURL(blob);
                 link.click();setTimeout(()=>URL.revokeObjectURL(link.href),8000);
             },'image/png');
@@ -829,7 +867,7 @@ function fallback(a){
     a.ready=false;
     const load=$('#loading');
     load.className='problem';
-    $('#loadName').textContent='Буханка · УАЗ-220695';
+    $('#loadName').textContent='Буханка · '+versions[a.variant].code;
     $('#loadBar').hidden=true;
     status.textContent='Для осмотра в 3D нужен WebGL 2. Можно открыть галерею модели или посмотреть фильм.';
     $('#car').inert=true;
@@ -843,8 +881,8 @@ function fallback(a){
     const album=document.createElement('div');
     album.className='shots';
     const shots=[];
-    for(const [key,[name]] of Object.entries(views)){
-        const pic=$('#pic-'+key);
+    for(const [key,[name]] of Object.entries(a.expedition?expeditionViews:views)){
+        const pic=$(a.expedition?'#pic-version-'+a.variant+'-'+key:'#pic-'+key);
         if(!pic)continue;
         const img=new Image();
         img.src='data:image/webp;base64,'+pic.textContent.trim();
@@ -898,7 +936,9 @@ function fallback(a){
         full.src=img.src;full.alt=name;frame.removeAttribute('href');
         const local=new Image();
         local.onload=()=>{if(shots[current].key===key){full.src=frame.href=local.src}};
-        local.src=galleryURL+key+'.webp';
+        local.src=a.expedition
+            ?(galleryURL+a.variant+'-'+key+'.webp')
+            :galleryURL+key+'.webp';
         position.textContent=(current+1)+' / '+shots.length;
         present('still',name,frame,bar);
         // Keep keyboard focus in the dialog when the grid button is removed.
@@ -931,7 +971,17 @@ function fallback(a){
     }
     if(!hosted)film.onclick=e=>{e.preventDefault();watch()};
     $('[data-do=dismiss]').onclick=()=>a.ui.dismiss();
-    row.append(show,film);
+    const version=document.createElement('select');
+    version.setAttribute('aria-label','Версия машины');
+    for(const [k,v] of Object.entries(versions))version.add(new Option(k==='stock'?v.name:v.name+' · '+v.detail.split(' · ')[0],k));
+    version.value=a.variant;
+    version.onchange=()=>{
+        const url=new URL(location.href);
+        if(version.value==='stock')url.searchParams.delete('variant');
+        else url.searchParams.set('variant',version.value);
+        url.hash='';location.assign(url);
+    };
+    row.append(version,show,film);
     $('#loadWrap').appendChild(row);
     document.documentElement.dataset.ready='failed';
     function deep(){
@@ -945,6 +995,14 @@ function fallback(a){
 
 }
 const viewerApp=new Viewer();
+if(viewerApp.expedition){
+    const pic=$('#pic-version-'+viewerApp.variant+'-hero');
+    if(pic){
+        $('#preview').style.backgroundImage='url(data:image/webp;base64,'+pic.textContent.trim()+')';
+        $('#preview').classList.add('expedition');
+        $('#loadName').textContent='УАЗ-390995 · Экспедиция';
+    }
+}
 $('#chrome').inert=true;
 if(location.hash==='#verify')window.inspectUAZ=viewerApp;
 viewerApp.init().catch(e=>{

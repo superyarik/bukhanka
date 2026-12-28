@@ -75,7 +75,7 @@ func run_mirrors():
         var plate:MeshInstance3D=mirror.plate
         var viewport:SubViewport=mirror.viewport
         var side:int=mirror.side
-        var use:bool=host.pilot and enabled and host.active<=1
+        var use:bool=host.pilot and enabled and host.active<=1 and not (host.edition.enabled and side==0)
         if use:
             var xf:Transform3D=mirror.start
             var basis0:=Basis.IDENTITY

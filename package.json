@@ -1,7 +1,7 @@
 {
-  "name": "uaz-220695-inspector",
-  "description": "Standalone interactive assembly based on the Blender v10 rig",
-  "version": "10.0.0",
+  "name": "uaz-bukhanka-inspector",
+  "description": "Interactive UAZ-220695 and UAZ-390995 Expedition",
+  "version": "11.0.0",
   "private": true,
   "type": "module",
   "scripts": {

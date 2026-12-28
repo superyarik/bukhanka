@@ -1,6 +1,14 @@
 import * as T from 'three';
 import {V,world,local,clamp,tau,ease,lerp} from './asset.js';
+export const kitViews={
+    winch:['Лебёдка',[.54,-1.84,.951],[.025,-1.053,.759],30],
+    protection:['Защита тяг',[.548,-1.90,.052],[.026,-.553,.354],30],
+    basket:['Багажник',[3.21,5.93,6.83],[0,1.50,1.89],31],
+    stitch:['Обивка',[-.274,1.521,1.308],[.015,1.974,1.036],31,true],
+    carrier:['Лестница и калитка',[.67,7.352,1.545],[0,3.175,1.219],37]
+};
 export const views={
+    ...kitViews,
     hero:['Снаружи',[-5.65,-4.78,2.77],[0,1.14,.91],26],
     front:['Спереди',[0,-7.347,1.038],[0,1.094,1.038],21],
     rear:['Сзади',[4.917,7.605,2.684],[0,1.182,.923],26.5],
@@ -144,10 +152,11 @@ export class CameraRig {
         }else {
             let factor=Math.max(.768,1.196*h/cw,.729*h/ch);
             if(scene==='front')factor=Math.max(.891,.813*h/cw,.754*h/ch);
-            if(['wheel','headlight','fuelR','fuelL','axles','focus','shield'].includes(scene))factor=Math.max(.933,.867*h/cw,.835*h/ch);
+            if(Object.hasOwn(kitViews,scene)||['wheel','headlight','fuelR','fuelL','axles','focus','shield'].includes(scene))factor=Math.max(.933,.867*h/cw,.835*h/ch);
             if(!whole&&scene==='hero'&&!this.app.narrow)factor*=1.078;
             let d=this.distance*factor;
             at.copy(this.look);
+            if(model.isCombi&&['hero','front','rear','left','right'].includes(scene))at.y+=.12;
             if((s.only||s.explode>0||scene==='parts')&&scene!=='focus'){
                 const box=model.bounds.getCenter(center);
                 at.copy(world(box));

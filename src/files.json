@@ -107,6 +107,10 @@
     "path": "assets/pic-wheel.webp",
     "inline": true
   },
+  "b-expedition": {
+    "path": "assets/b-expedition.bin",
+    "inline": false
+  },
   "b-lap": {
     "path": "assets/b-lap.bin",
     "inline": false
@@ -184,6 +188,134 @@
   "b-events": {
     "path": "assets/b-events.mp3",
     "inline": false
+  },
+  "pic-version-green-access": {
+    "path": "assets/pic-version-green-access.webp",
+    "inline": true
+  },
+  "pic-version-green-basket": {
+    "path": "assets/pic-version-green-basket.webp",
+    "inline": true
+  },
+  "pic-version-green-cabin": {
+    "path": "assets/pic-version-green-cabin.webp",
+    "inline": true
+  },
+  "pic-version-green-cargo": {
+    "path": "assets/pic-version-green-cargo.webp",
+    "inline": true
+  },
+  "pic-version-green-carrier": {
+    "path": "assets/pic-version-green-carrier.webp",
+    "inline": true
+  },
+  "pic-version-green-front": {
+    "path": "assets/pic-version-green-front.webp",
+    "inline": true
+  },
+  "pic-version-green-hero": {
+    "path": "assets/pic-version-green-hero.webp",
+    "inline": true
+  },
+  "pic-version-green-partition": {
+    "path": "assets/pic-version-green-partition.webp",
+    "inline": true
+  },
+  "pic-version-green-protection": {
+    "path": "assets/pic-version-green-protection.webp",
+    "inline": true
+  },
+  "pic-version-green-rear": {
+    "path": "assets/pic-version-green-rear.webp",
+    "inline": true
+  },
+  "pic-version-green-roof": {
+    "path": "assets/pic-version-green-roof.webp",
+    "inline": true
+  },
+  "pic-version-green-stitch": {
+    "path": "assets/pic-version-green-stitch.webp",
+    "inline": true
+  },
+  "pic-version-green-wheel": {
+    "path": "assets/pic-version-green-wheel.webp",
+    "inline": true
+  },
+  "pic-version-green-winch": {
+    "path": "assets/pic-version-green-winch.webp",
+    "inline": true
+  },
+  "pic-version-green": {
+    "path": "assets/pic-version-green.webp",
+    "inline": true
+  },
+  "pic-version-orange-access": {
+    "path": "assets/pic-version-orange-access.webp",
+    "inline": true
+  },
+  "pic-version-orange-basket": {
+    "path": "assets/pic-version-orange-basket.webp",
+    "inline": true
+  },
+  "pic-version-orange-cabin": {
+    "path": "assets/pic-version-orange-cabin.webp",
+    "inline": true
+  },
+  "pic-version-orange-cargo": {
+    "path": "assets/pic-version-orange-cargo.webp",
+    "inline": true
+  },
+  "pic-version-orange-carrier": {
+    "path": "assets/pic-version-orange-carrier.webp",
+    "inline": true
+  },
+  "pic-version-orange-front": {
+    "path": "assets/pic-version-orange-front.webp",
+    "inline": true
+  },
+  "pic-version-orange-hero": {
+    "path": "assets/pic-version-orange-hero.webp",
+    "inline": true
+  },
+  "pic-version-orange-partition": {
+    "path": "assets/pic-version-orange-partition.webp",
+    "inline": true
+  },
+  "pic-version-orange-protection": {
+    "path": "assets/pic-version-orange-protection.webp",
+    "inline": true
+  },
+  "pic-version-orange-rear": {
+    "path": "assets/pic-version-orange-rear.webp",
+    "inline": true
+  },
+  "pic-version-orange-roof": {
+    "path": "assets/pic-version-orange-roof.webp",
+    "inline": true
+  },
+  "pic-version-orange-stitch": {
+    "path": "assets/pic-version-orange-stitch.webp",
+    "inline": true
+  },
+  "pic-version-orange-wheel": {
+    "path": "assets/pic-version-orange-wheel.webp",
+    "inline": true
+  },
+  "pic-version-orange-winch": {
+    "path": "assets/pic-version-orange-winch.webp",
+    "inline": true
+  },
+  "pic-version-orange": {
+    "path": "assets/pic-version-orange.webp",
+    "inline": true
+  },
+  "pic-version-stock-rear": {
+    "path": "assets/pic-version-stock-rear.webp",
+    "inline": true
+  },
+  "pic-version-stock": {
+    "path": "assets/pic-version-stock.webp",
+    "inline": true
   },
   "b-core": {
     "path": "assets/b-core.bin",

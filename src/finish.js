@@ -78,6 +78,7 @@ uniform vec4 street;
 ${west}
 uniform sampler2D pigment;
 uniform sampler2D paintMap;
+uniform float expedition;
 uniform sampler2D packedORM;
 uniform sampler2D wear;
 uniform sampler2D pits;
@@ -136,6 +137,7 @@ float coat=.035;
 vec3 glow=vec3(0.);
 vec3 bump=vec3(.0,.0,1.);
 float bead=0.;
+if(id==11&&expedition>.5)albedo=vec3(.013,.015,.017);
 if(id==1){
     vec3 om=texture2D(packedORM,enamelUV).rgb;
     vec3 mask=texture2D(wear,enamelUV).rgb;
@@ -371,7 +373,7 @@ export async function makePaint(asset,small,maps) {
     }
     const palette=new T.DataTexture(look,width,2,T.RGBAFormat,T.FloatType);
     palette.needsUpdate=true;
-    const u={beltPhase:uniform(new T.Vector2()),extents:uniform(asset.extents),partPose:uniform(asset.bones),palette:uniform(palette),ageing:uniform(.14),blown:uniform(0),coatMode:uniform(0),lacquer:uniform(V(.166,.271,.199)),lamps:uniform(new T.Vector4(0,0,0,0)),extras:uniform(new T.Vector4(0,0,0,0)),ceiling:uniform(0),dashboard:uniform(0),night:uniform(0),clearwind:uniform(0),weather:uniform(new T.Vector4()),sliceVector:uniform(new T.Vector4(0,0,0,20))};
+    const u={expedition:uniform(0),beltPhase:uniform(new T.Vector2()),extents:uniform(asset.extents),partPose:uniform(asset.bones),palette:uniform(palette),ageing:uniform(.14),blown:uniform(0),coatMode:uniform(0),lacquer:uniform(V(.166,.271,.199)),lamps:uniform(new T.Vector4(0,0,0,0)),extras:uniform(new T.Vector4(0,0,0,0)),ceiling:uniform(0),dashboard:uniform(0),night:uniform(0),clearwind:uniform(0),weather:uniform(new T.Vector4()),sliceVector:uniform(new T.Vector4(0,0,0,20))};
     Object.assign(u,await (maps||prepareChannels(small)));
     u.mire=uniform(0);
     u.streetMap=uniform(null);u.streetSun=uniform(null);u.street=uniform(new T.Vector4());
@@ -421,7 +423,8 @@ export async function makePaint(asset,small,maps) {
     });
     function update(state,cabin,road=false) {
         const {paint,wear=0,explode=0,dark,mode=0}=state;
-        u.lacquer.value.set(...(paint||[.166,.271,.199]));
+        u.expedition.value=asset.isCombi?1:0;
+        u.lacquer.value.set(...(asset.isCombi?asset.meta.kit.paint[asset.variant]:(paint||[.166,.271,.199])));
         u.sliceVector.value.fromArray(state.sliceVector||[0,0,0,20]);
         u.weather.value.set(road?(state.land%4===2?1:state.land%4===3?-1:0):0,state.tourTime||0,state.weep||0,state.wipers||0);
         u.ageing.value=wear;

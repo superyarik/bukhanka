@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {unpack,attach,mountKit,activate} from './expedition.js';
 import {readBytes} from './payload.js';
 import {expand,layout,Refinement} from './streams.js';
 import {lineRig} from './brakelines.js';
@@ -165,25 +166,34 @@ export class Vehicle {
         // Group contiguous triangles without breaking object-local index ranges for picking.
         this.indexStreams=indices.map((arr,level)=>{
             const len=[0,0,0],groups=[];
+            const base=meta.kit?.base??this.parts.length;
             for(const p of this.parts) {
-                len[p.layer]+=level?p.nl:p.ni;
+                if(p.i<base)len[p.layer]+=level?p.nl:p.ni;
                 p[level?'lp':'hp']=level?p.light:p.full;
             }
             let cursor=0;
             for(let j=0;j<3;j++){groups.push([cursor,len[j],j]);cursor+=len[j]}
+            if(meta.kit){groups.push([cursor,meta.kit.indices[level],0]);cursor+=meta.kit.indices[level]}
             if(cursor!==arr.length)throw Error('Index mismatch');
             return {faces:new T.BufferAttribute(arr,1),groups};
         });
         this.support=Object.entries(meta.hull||{}).map(([k,points])=>({points,part:this.parts[+k]}));
+        if(meta.kit)for(const p of this.parts.slice(meta.kit.base)){
+            const {min:a,max:b}=p.box,points=[];
+            for(const x of [a.x,b.x])for(const y of [a.y,b.y])for(const z of [a.z,b.z])points.push(x,y,z);
+            this.support.push({points,part:p});
+        }
         this.coupled=solver(rig,this.parts);
         this.train=geartrain(rig,this.parts);
         this.flex=lineRig(this);
         this.sortedModes=Object.entries(this.rig.modes).sort(([a],[b])=>+a.startsWith('Lift')-+b.startsWith('Lift'));
         this.leaves=this.parts.filter(p=>p.name==='Лист рессоры'||p.name==='Подрессорник');
         this.ordered=this.parts.slice().sort((a,b)=>a.hp-b.hp);
+        mountKit(this);activate(this,'stock');
         this.detail(false);
         this.assemble({});
     }
+    activate(key){activate(this,key)}
     detail(compact) {
         this.requestCompact=!!compact;
         this.applyView();
@@ -224,8 +234,9 @@ export class Vehicle {
             return;
         }
         this.geom.setIndex(ix.faces);
-        this.geom.setDrawRange(0,ix.faces.count);
-        for(const group of ix.groups)this.geom.addGroup(...group);
+        const groups=this.isCombi?ix.groups:ix.groups.slice(0,3);
+        this.geom.setDrawRange(0,groups.reduce((n,g)=>n+g[1],0));
+        for(const group of groups)this.geom.addGroup(...group);
         this.maskChanged=false;
     }
     special(k,m) {
@@ -290,7 +301,7 @@ export class Vehicle {
         for(const [key,mode] of this.sortedModes) {
             let value=s[key]??(key==='Front_Hubs'?1:0);
             if(key.startsWith('Latch'))value=clamp(Math.max(value,10*(s['Door_R'+key.slice(-1)]||0)));
-            if(key==='Door_RL'||key==='Door_RR')value=clamp((value-.1)/.9);
+            if(key==='Door_RL'||key==='Door_RR')value=this.isCombi?clamp((value-this.meta.kit.interval.Doors[0])/(1-this.meta.kit.interval.Doors[0])):clamp((value-.1)/.9);
             if(key==='Tyres'&&(s.arcs||s.Split_F||s.Split_R)){
                 for(const tr of mode.tracks)for(const [tag,nodes] of tr.arcs){
                     const stand=(s['Split_'+tag[0]]||0)*Math.PI/180*.369*(tag[1]==='L'?1:-1);
@@ -312,6 +323,7 @@ export class Vehicle {
             rotate(m,d.axis,d.o,s.engine*d.ratio);
             for(const id of d.ids)this.parts[id].matrix.premultiply(m);
         }
+        if(this.isCombi)this.expeditionPose(s);
         const amount=clamp(s.explode||0);
         const macro=clamp(amount/.68), micro=clamp((amount-.68)/.32);
         for(const g of Object.values(this.sections)) {
@@ -333,6 +345,7 @@ export class Vehicle {
             else if(s.cut==='drive')on=mechanical.has(p.section);
             else if(s.cut==='power')on=chassisOnly.has(p.section);
             else if(s.cut==='roof')on=!freeRoof.has(p.section);
+            if(!p.enabled||(p.guard&&s.Shield>.001&&s.single==null))on=false;
             if(p.trim && s.single==null && s.service===p.trim[0] && s.trim>=p.trim[1])on=false;
             const q=p.matrix;
             if(on&&amount>0) {
@@ -370,7 +383,10 @@ export class Vehicle {
             this.poseData[16*p.i+11]=(s['Lift'+tag]||0)*.001-Math.sign(p.center.x)*.44*Math.sin((s['Bank'+tag]||0)*Math.PI/180);
         }
         this.flex(s);
-        if(box.isEmpty())box.set(V(-1.09,-1.01,0),V(1.09,3.37,2.07));
+        if(box.isEmpty()){
+            if(this.isCombi)box.set(V(-1.09,-1.18,0),V(1.09,3.685,2.284));
+            else box.set(V(-1.09,-1.01,0),V(1.09,3.37,2.07));
+        }
         this.applyView();
         this.bones.needsUpdate=true;
     }
@@ -433,13 +449,14 @@ export class Vehicle {
 }
 export async function vehicle(progress=()=>{}) {
     const hosted=!!document.getElementById('b-core');
-    const [data,src,contact,fullBytes,lightBytes]=await Promise.all([
+    const [data,src,contact,fullBytes,lightBytes,kitBytes]=await Promise.all([
         archive('model'),archive(hosted?'core':'points'),hosted?null:archive('solo'),
-        archive('tri'),archive('light'),MeshoptDecoder.ready
+        archive('tri'),archive('light'),document.getElementById('b-expedition')?archive('expedition'):null,MeshoptDecoder.ready
     ]);
     const {meta,rig}=JSON.parse(new TextDecoder().decode(data));
     progress(hosted?.49:.21);await tick();
-    const points=new Uint8Array(meta.vertices*20);
+    const kit=unpack(kitBytes,meta);
+    const points=new Uint8Array((meta.vertices+(kit?.vertices||0))*20);
     const indices=[fullBytes,lightBytes].map((bytes,i)=>{
         const out=new Uint32Array((i?meta.mobile:meta.triangles)*3);
         MeshoptDecoder.decodeIndexBuffer(new Uint8Array(out.buffer),out.length,4,bytes);
@@ -452,11 +469,12 @@ export async function vehicle(progress=()=>{}) {
         expand(info,info.base,new Uint16Array(points.buffer),src);
         stream=new Refinement(info,points,archive);
     }else{
-        MeshoptDecoder.decodeVertexBuffer(points,meta.vertices,20,src);
+        MeshoptDecoder.decodeVertexBuffer(points.subarray(0,meta.vertices*20),meta.vertices,20,src);
         // The high byte holds AO for parts viewed outside the assembly.
         if(contact.length!==meta.vertices)throw Error('Incorrect occlusion sample count');
         for(let i=0;i<contact.length;i++)points[20*i+15]=contact[i];
     }
+    attach(kit,meta,rig,points,indices);
     progress(.66);await tick();
     return new Vehicle(meta,rig,points,indices,stream);
 }

@@ -23,6 +23,7 @@ export function partIndex(model) {
     const all=new Map();
     const groupCounts=new Map();
     for(const p of model.parts){
+        if(p.enabled===false)continue;
         const id=p.id;
         let item=all.get(id);
         if(!item){

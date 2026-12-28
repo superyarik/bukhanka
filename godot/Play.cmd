@@ -11,13 +11,14 @@ if not defined ENGINE (
   goto error
 )
 if not exist "%ENGINE%" goto error
-for %%F in (project.godot test.tscn test.gd pivots.json colliders.json vehicle\UAZ-v10-LOD0.glb vehicle\UAZ-v10-LOD1.glb vehicle\UAZ-v10-LOD2.glb vehicle\UAZ-v10-LOD3.glb yard\driver.glb yard\mechanisms.wav) do if not exist "%%F" (
+for %%F in (project.godot test.tscn test.gd expedition.gd expedition.gdshader expedition.json pivots.json colliders.json vehicle\UAZ-v10-LOD0.glb vehicle\UAZ-v10-LOD1.glb vehicle\UAZ-v10-LOD2.glb vehicle\UAZ-v10-LOD3.glb vehicle\UAZ-Expedition-LOD0.glb vehicle\UAZ-Expedition-LOD1.glb vehicle\UAZ-Expedition-LOD2.glb vehicle\UAZ-Expedition-LOD3.glb yard\driver.glb yard\mechanisms.wav) do if not exist "%%F" (
   echo Missing %%F. Extract the entire ZIP into one folder.
   goto error
 )
 echo Preparing Godot assets...
 "%ENGINE%" --headless --path . --import
 if errorlevel 1 goto error
+echo Z cycles vehicles. 5 passenger, 6 orange expedition, 7 green expedition.
 "%ENGINE%" --path .
 if errorlevel 1 goto error
 popd

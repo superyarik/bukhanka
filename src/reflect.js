@@ -243,6 +243,7 @@ export class RearView {
         for(const mirror of Object.values(this.decks)){
             mirror.test.visible=false;
             mirror.mesh.visible=false;
+            if(this.a.expedition&&mirror===this.decks.C)continue;
             if(mirror.project(camera,this.frustum))live.push(mirror);
         }
         if(!live.length)return;
@@ -278,6 +279,7 @@ export class RearView {
     }
     open(id='C',mode='eye'){
         const a=this.a;
+        if(a.expedition&&id==='C')id='L';
         a.endTour();a.leaveStudy();a.deselect();a.spin=false;a.hover=null;
         if(a.ui.panel)a.ui.change('');
         a.drive.stopBurst();

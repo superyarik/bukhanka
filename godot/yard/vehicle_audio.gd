@@ -231,10 +231,10 @@ func tune(speed:float,forward:float,throttle:int,braking:bool,touching:float,dt:
         if short_rev:target=idle+3047.*load_mix
     rpm=move_toward(rpm,clampf(target,0.,4210.),dt*(5770. if rpm<target else 4640.))
     motor_mix=lerpf(motor_mix,smoothstep(.32,.89,ignition) if running else 0.,1.-exp(-dt/.072))
-    var pilot:bool=vehicle.pilot
+    var pilot:bool=vehicle.indoors
     var open:float=vehicle.opened
     var door_damp:=1.-open
-    var focus:=clampf(7.5/maxf(1.,vehicle.distance),.169,1.)
+    var focus:=1. if vehicle.viewpoint==vehicle.View.REAR else clampf(7.5/maxf(1.,vehicle.distance),.169,1.)
     var ext:=lerpf(1.,.56,door_damp) if pilot else focus
     var side:float=vehicle.camera.global_basis.x.dot(vehicle.rig.global_basis.z)
     front_pan.pan=clampf(side*(.235 if pilot else .432),-.48,.48)
@@ -281,7 +281,7 @@ func update_surface(kmh:float,exterior:float,touching:float,dt:float):
     layer("snow",roll*(.53 if snow else 0.),rate,dt)
     layer("water",roll*(.285 if rain else 0.),rate,dt)
     layer("air",(.119+.076*vehicle.opened)*exterior*smoothstep(6.,71.,kmh),rate*.89,dt)
-    layer("rain",(.23 if vehicle.pilot else .191)*exterior if rain else .0,1.009,dt)
+    layer("rain",(.23 if vehicle.indoors else .191)*exterior if rain else .0,1.009,dt)
     if rain and kmh>2.9:
         odometer+=kmh*dt/3.6*touching
         if odometer>gap:
@@ -311,7 +311,7 @@ func tick(dt:float,intent:int,braking:bool):
     var states:={
         "signal":vehicle.turn_signal,"pulse":pulse,"lamps":vehicle.lamps_on,
         "fog":vehicle.fog_on,"park":vehicle.marker_on,"brake":braking,
-        "mirror":vehicle.interior.enabled,"inside":vehicle.pilot,
+        "mirror":vehicle.interior.enabled,"inside":vehicle.indoors,
         "sweep":vehicle.sweeping,"half":half,"door":door,"limit":limits,
         "airborne":touch<.51
     }

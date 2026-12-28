@@ -5,13 +5,13 @@ import {Foley} from './audio.js';
 export const doors=['Door_FL','Door_FR','Door_Side','Door_RL','Door_RR'];
 export const sideGlass=['GlassL','GlassR','VentL','VentR','SlideL2','SlideR2','SlideL3','SlideR3'];
 export const ports=['Vent','TankL','TankR','Cover','Shield'];
-export const openings=[...doors,...sideGlass,...ports,'LatchL','LatchR'];
+export const openings=[...doors,...sideGlass,...ports,'Exp_Ladder','Exp_Carrier','LatchL','LatchR'];
 export const optics=['Lamps','Markers','Left','Right','Hazards','Brake','Reverse','Fog','Dash','Cabin'];
 export const paint=[
     ['Шалфей','#729081',[.166,.271,.199]],
     ['Слоновая кость','#e4dac0',[.704,.644,.484]],
     ['Волна','#497886',[.057,.178,.227]],
-    ['Экспедиция','#d77535',[.668,.147,.032]],
+    ['Терракота','#d77535',[.668,.147,.032]],
     ['Графит','#414c52',[.053,.066,.073]]
 ];
 export const maxExplosion=1;
@@ -36,7 +36,12 @@ export class Controller {
     set(k,value) {
         const d=this.to,old=d[k];
         if(value===old)return;
-        if(doors.includes(k)){
+        if(this.app.expedition&&(k==='SlideL3'||k==='SlideR3'))return;
+        if(k==='Exp_Ladder'||k==='Exp_Carrier'){
+            if(!this.app.expedition)return;
+            if(value&&d.Drive)this.stopVehicle();
+            if(!value){d.Door_RL=d.Door_RR=0;if(k==='Exp_Ladder')d.Exp_Carrier=0}
+        }else if(doors.includes(k)){
             if(value&&d.Drive)this.stopVehicle();
         }else if(k.startsWith('Latch')){
             if(value&&d.Drive)this.stopVehicle();
@@ -76,9 +81,19 @@ export class Controller {
         if((k==='Lift'||openings.includes(k))&&value&&d.explode>0)this.stopBurst();
         d[k]=value;
     }
-    toggle(k){this.set(k,this.to[k]?0:1)}
+    toggle(k){
+        if(this.app.expedition&&(k==='Exp_Ladder'||k==='Exp_Carrier')){
+            const d=this.to;
+            if(d.Door_RL||d.Door_RR||k==='Exp_Ladder'&&d.Exp_Carrier){
+                d.Door_RL=d.Door_RR=d.Exp_Carrier=0;
+                if(k==='Exp_Ladder')d.Exp_Ladder=0;
+                return;
+            }
+        }
+        this.set(k,this.to[k]?0:1);
+    }
     closeDoors(){
-        for(const key of [...doors,'LatchL','LatchR'])this.to[key]=0;
+        for(const key of [...doors,'Exp_Ladder','Exp_Carrier','LatchL','LatchR'])this.to[key]=0;
     }
     resetPose() {
         this.stopVehicle();
@@ -115,7 +130,7 @@ export class Controller {
         for(const key of [...openings,...optics,'Low_Range','Front_Hubs']) {
             if(d[key]===s[key])continue;
             const isDoor=doors.includes(key),before=s[key];
-            const rate=key==='Cover'?.496:key==='Shield'?.738:isDoor?1.63:optics.includes(key)?9.4:1.824;
+            const rate=this.app.expedition&&/^Door_R[LR]$/.test(key)?.57:key==='Exp_Carrier'?.79:key==='Exp_Ladder'?1.5:key==='Cover'?.496:key==='Shield'?.738:isDoor?1.63:optics.includes(key)?9.4:1.824;
             const delta=d[key]-before;
             s[key]=Math.abs(delta)<rate*dt||eased?d[key]:before+Math.sign(delta)*dt*rate;
             this.moving=true;
@@ -206,7 +221,7 @@ export class Controller {
         });
         const depth=d.depth*.01;
         s.slice=d.slice;
-        s.sliceVector=d.slice===1?[0,0,1,2.073-2.084*depth]:d.slice===2?[1,0,0,1.119-2.238*depth]:d.slice===3?[0,-1,0,1.004-4.392*depth]:[0,0,0,20];
+        s.sliceVector=d.slice===1?[0,0,1,(this.app.expedition?2.29-2.3*depth:2.073-2.084*depth)]:d.slice===2?[1,0,0,1.119-2.238*depth]:d.slice===3?[0,-1,0,(this.app.expedition?1.19-4.89*depth:1.004-4.392*depth)]:[0,0,0,20];
         const pose={...s};
         // A numeric position on a winding window denotes actual carriage travel.
         // The soft stops on the binary controls still use an eased trajectory.

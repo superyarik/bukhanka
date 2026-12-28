@@ -3,6 +3,7 @@ import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {MeshoptDecoder} from 'meshoptimizer/decoder';
+import {unpack,attach} from './src/expedition.js';
 import {tag,layout,expand} from './src/streams.js';
 const read=f=>fs.readFileSync(f);
 const index=read('docs/index.html').toString();
@@ -46,6 +47,34 @@ for(const [id,p] of meta.parts.entries()){
 for(const chunk of [...plan.chunks].reverse())expand(plan,chunk,out,data(tag(chunk.id)));
 assert.equal(createHash('sha256').update(out).digest('hex'),record.original);
 console.log('PASS',plan.base.count,'initial vertices,',plan.chunks.length,'packets reconstitute the complete offline vertex buffer');
+// Decode both detail levels. A kit vertex must always identify its own part.
+const kit=unpack(data('expedition'),meta);
+assert.equal(kit.base,6640);
+assert.equal(kit.base-kit.hide.length+kit.parts.length,6819);
+assert.equal(kit.parts.length,806);
+assert.equal(kit.skid.length,13);
+assert.equal(Object.values(kit.seat).length,28);
+assert.equal(new Set(Object.values(kit.seat)).size,7);
+assert.equal(kit.mount.length,kit.parts.length);
+assert.equal(kit.section.length,kit.parts.length);
+assert.ok(kit.paint.orange[0]>kit.paint.orange[1]&&kit.paint.green[1]>kit.paint.green[0]);
+const points=new Uint8Array((meta.vertices+kit.vertices)*20);
+const streams=[new Uint32Array(0),new Uint32Array(0)];
+attach(kit,{...meta,parts:[...meta.parts],materials:{...meta.materials}},{group:[]},points,streams);
+const words=new Uint16Array(points.buffer);
+for(let tier=0;tier<2;tier++){
+    const idx=streams[tier];
+    for(const [i,p] of kit.parts.entries()){
+        const first=p[12+tier], count=p[tier?14:5];
+        assert.ok(count>0&&first+count<=idx.length);
+        for(let j=first;j<first+count;j++)assert.equal(words[10*idx[j]+3],kit.base+i);
+    }
+}
+for(const v of ['orange','green']){
+    assert.ok(items['pic-version-'+v].inline&&introLink(v));
+}
+function introLink(k){return read('README.md').toString().includes('?variant='+k)}
+console.log('PASS UAZ-390995, 6819 parts, shared kit, full and compact geometry');
 const engine=data('motor');
 assert.equal(engine.toString('ascii',0,4),'ZMZ1');
 const start=8+engine.readUInt32LE(4);
@@ -99,7 +128,7 @@ assert.ok(index.includes('filmPlayer'));
 for(const data of [intro,index,screening])assert.doesNotMatch(data,/<iframe|youtu[.]?be/i);
 console.log('PASS native Full HD, 19 chapters, no third-party player');
 
-const keys=Object.keys(items).filter(k=>k.startsWith('pic-')).map(k=>k.slice(4));
+const keys=Object.keys(items).filter(k=>k.startsWith('pic-')&&!k.startsWith('pic-version-')).map(k=>k.slice(4));
 assert.equal(keys.length,27);
 for(const key of keys){
     const pic=read('docs/assets/view-'+key+'.webp');
@@ -112,18 +141,27 @@ for(const key of ['chassis','axles','hood','tunnel','fuelR','fuelL'])assert.ok(k
 for(const key of ['jointF','jointR'])assert.ok(readme('README.md').includes('https://superyarik.github.io/bukhanka/#'+key));
 assert.ok(readme('src/app.js').includes("const screenURL='video/'"));
 assert.ok(!readme('src/app.js').includes('../stills/'));
-console.log('PASS',keys.length,'camera stills, no-WebGL video route and both driveshaft rulers');
+const extraViews=Object.keys(JSON.parse(read('src/expedition_views.json')));
+assert.equal(extraViews.length,12);
+for(const key of extraViews)for(const variant of ['orange','green']){
+    const pic=read('docs/assets/view-'+variant+'-'+key+'.webp');
+    assert.equal(pic.toString('ascii',8,12),'WEBP');
+    assert.equal(pic.readUInt16LE(26)&16383,1440);
+    assert.equal(pic.readUInt16LE(28)&16383,810);
+    assert.ok(items['pic-version-'+variant+'-'+key].inline);
+}
+console.log('PASS',keys.length+2*extraViews.length,'stills, no-WebGL video route and both driveshaft rulers');
 
 // The driving simulator is self-contained and lives outside the static viewer.
-assert.ok(intro.includes('godot/README.md')&&intro.includes('/releases/download/godot-v10.0/UAZ-220695-Godot-v10.0.zip'));
+assert.ok(intro.includes('godot/README.md')&&intro.includes('/releases/download/godot-v11.0/UAZ-Bukhanka-Godot-v11.0.zip'));
 assert.ok(readme('godot/project.godot').includes('run/main_scene="res://test.tscn"'));
-for(const f of ['test.tscn','smoke.gd','test.gd','yard/range.gd','yard/mechanisms.wav','yard/mechanisms.wav.import','yard/driver.glb','pivots.json','colliders.json','Играть.command','run.sh','Play.cmd']){
+for(const f of ['test.tscn','smoke.gd','test.gd','expedition.gd','expedition.gdshader','expedition.json','yard/range.gd','yard/mechanisms.wav','yard/mechanisms.wav.import','yard/driver.glb','pivots.json','colliders.json','Играть.command','run.sh','Play.cmd']){
     assert.ok(read('godot/'+f).length>20,f);
 }
-for(let n=0;n<4;n++){
-    const name='godot/vehicle/UAZ-v10-LOD'+n+'.glb',b=read(name);
+for(const key of ['v10','Expedition'])for(let n=0;n<4;n++){
+    const name='godot/vehicle/UAZ-'+key+'-LOD'+n+'.glb',b=read(name);
     assert.ok(b.toString('ascii',0,4)==='glTF'&&b.readUInt32LE(4)===2&&b.readUInt32LE(8)===b.length);
     assert.ok(read(name+'.import').length>0 && read('godot/vehicle/LOD'+n+'-Lights.png').length>1000);
 }
 assert.ok(!fs.existsSync('docs/godot'));
-console.log('PASS Godot project, four LODs, driver, audio, launchers and standalone archive link');
+console.log('PASS Godot project, both bodies at four LODs, driver, audio, launchers and standalone archive link');
