@@ -8,16 +8,22 @@ import path from 'node:path';
 const root=fileURLToPath(new URL('.',import.meta.url));
 const file=(name,encoding='utf8')=>fs.readFileSync(path.join(root,name),encoding);
 const assets=JSON.parse(file('src/files.json'));
-const app=await build({entryPoints:[path.join(root,'src/app.js')],platform:'browser',format:'iife',target:'es2022',bundle:true,treeShaking:true,minify:true,legalComments:'inline',write:false});
+function version(name){
+    const data=file('docs/'+name,null);
+    const hash=createHash('sha256').update(data).digest('hex').slice(0,12);
+    return name+'?v='+hash;
+}
+// Full-size fallback stills get the same cache invalidation as mesh packets.
+const stills={};
+for(const name of fs.readdirSync(path.join(root,'docs/assets')).sort()){
+    const match=/^view-([\w-]+)\.webp$/.exec(name);
+    if(match)stills[match[1]]=version('assets/'+name);
+}
+const app=await build({define:{UAZ_STILLS:JSON.stringify(stills)},entryPoints:[path.join(root,'src/app.js')],platform:'browser',format:'iife',target:'es2022',bundle:true,treeShaking:true,minify:true,legalComments:'inline',write:false});
 const rows=[];
 for(const [id,{path:url,inline,small}] of Object.entries(assets)){
     if(id==='preview')continue;
     const tag='<script type="application/octet-stream" id="'+id+'"';
-    function version(name){
-        const data=file('docs/'+name,null);
-        const hash=createHash('sha256').update(data).digest('hex').slice(0,12);
-        return name+'?v='+hash;
-    }
     const body=inline?'>'+file('docs/'+url,'base64'):' data-file="'+version(url)+'"'+(small?' data-small="'+version(small)+'"':'')+'>';
     rows.push(tag+body+'</script>');
 }

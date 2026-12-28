@@ -30,7 +30,7 @@ function rotate(m,axis,origin,theta) {
     pivot.copy(origin).applyMatrix4(m).sub(origin).negate();
     return m.setPosition(pivot);
 }
-function channel(target,k,steps) {
+export function channel(target,k,steps) {
     const n=steps.length/12-1;
     const x=clamp(k)*n, r=clamp((x|0)-1,0,n-3), z=x-r;
     // Four-point interpolation keeps rotating parts rigid at fractional input values.

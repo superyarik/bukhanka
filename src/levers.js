@@ -1,12 +1,10 @@
 /** Selector geometry follows fig. 3.2 of the 2024 SGR manual.
- * Slot centres, grip origins and angles use the Blender rest pose in metres.
+ * Each touch target uses the same exported matrix track as its visible knob.
  * The inspection panel is stationary. During driving the shift is automatic.
  */
-import {V,world,clamp,ease,lerp} from './asset.js';
+import {world,mat,channel as sampleTrack,clamp,ease,lerp} from './asset.js';
 const gates={1:[1,1],3:[0,1],5:[-1,1],2:[1,-1],4:[0,-1],R:[-1,-1],N:[0,0]};
-const pivot=[V(.344,-.390,.608),V(-.324,-.309,.608),V(-.403,-.329,.608)];
-const tip=[V(.363,-.328,1.169),V(-.328,-.413,1.050),V(-.448,-.464,1.046)];
-const xAxis=V(1,0,0),yAxis=V(0,1,0);
+const pose=mat();
 const channel=['Shift','Front_Hubs','Low_Range'];
 export class Selectors{
     constructor(a){this.a=a;this.view='levers';this.gear='N';this.xy=[0,0];this.move=null}
@@ -63,12 +61,25 @@ export class Selectors{
         [s.GearX,s.GearY]=this.xy;
     }
     at(i,value){
-        const a=this.a,o=tip[i].clone().sub(pivot[i]);
+        const a=this.a,model=a.model;
+        if(this.asset!==model){
+            this.asset=model;
+            this.handles=channel.map(action=>model.parts.find(p=>p.action===action&&p.name==='Рукоятка КПП'));
+        }
+        const knob=this.handles[i],o=knob.center.clone();
+        // Aim through the ball, above the narrow shank. Sample the same
+        // four-point interpolation as Vehicle.update, first Y, then X.
+        o.z=knob.box.max.z-.40*(knob.box.max.x-knob.box.min.x);
+        const apply=(name,v)=>{
+            const mode=model.rig.modes[name];
+            const track=mode.tracks.find(t=>t.nodes.includes(knob));
+            o.applyMatrix4(sampleTrack(pose,(v-mode.start)/(mode.stop-mode.start),track.m));
+        };
         if(i===0){
             const [x,y]=gates[value];
-            o.applyAxisAngle(xAxis,y*.087266).applyAxisAngle(yAxis,x*.087266);
-        }else o.applyAxisAngle(xAxis,i===1?-.165*(1-value):-.189*value);
-        const p=world(o.add(pivot[i])).project(a.cam.camera);
+            apply('GearY',y);apply('GearX',x);
+        }else apply(channel[i],value);
+        const p=world(o).project(a.cam.camera);
         return [(p.x+1)*a.width/2,(1-p.y)*a.height/2];
     }
     pointerDown(x,y,tap){

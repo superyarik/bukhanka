@@ -31,7 +31,7 @@ function track(data){
     return {points,total,sample};
 }
 export function displayed(p,s){
-    if(s.only==='salon')return (p.mount&&p.section==='floor')||!!p.seat||p.section==='dashboard'||p.section==='cover'||p.group==='Steering'||p.name==='Боковины моторного отсека'||p.name==='Накладка у переднего щита';
+    if(s.only==='salon')return (p.mount&&p.section==='floor')||!!p.seat||p.section==='dashboard'||p.section==='cover'||p.group==='Steering'||p.name==='Боковины моторного отсека'||p.name==='Ковёр перед рычагами'||p.name==='Накладка у переднего щита';
     const b=p.brake;
     if(s.only!=='brakes'||!b||b[0]!==s.corner)return false;
     const type=b[1];

@@ -873,7 +873,7 @@ function fallback(a){
     $('#loadBar').hidden=true;
     status.textContent='Для осмотра в 3D нужен WebGL 2. Можно открыть галерею модели или посмотреть фильм.';
     $('#car').inert=true;
-    const galleryURL='assets/view-';
+    const galleryURL=key=>UAZ_STILLS[key];
     const screenURL='video/';
     const hosted=screenURL==='video/';
     const filmURL=()=>hosted?screenURL+location.search+'#mp4':screenURL;
@@ -940,9 +940,7 @@ function fallback(a){
         full.src=img.src;full.alt=name;frame.removeAttribute('href');
         const local=new Image();
         local.onload=()=>{if(shots[current].key===key){full.src=frame.href=local.src}};
-        local.src=custom
-            ?(galleryURL+a.variant+'-'+key+'.webp')
-            :galleryURL+key+'.webp';
+        local.src=galleryURL(custom?a.variant+'-'+key:key);
         position.textContent=(current+1)+' / '+shots.length;
         present('still',name,frame,bar);
         // Keep keyboard focus in the dialog when the grid button is removed.

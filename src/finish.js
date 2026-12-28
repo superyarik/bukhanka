@@ -64,7 +64,7 @@ float bandPrint(vec2 uv) {
     if(x>15.&&x<93.&&d<6.4){
         int n=int((x-15.)/9.);
         int col=int(mod(x-15.,9.)/1.5);
-        int row=int((y+6.4)/1.82);
+        int row=int((6.4-y)/1.82);
         if(col<4&&row<7){
             int digit=n==0?0x6988e96:n==1?0xe99e888:n==2?0x99acaa9:n==4?0x2622227:
               n==5?(outer?0x6999996:0x691248f):n==6?(outer?0xf88e196:0x691248f):

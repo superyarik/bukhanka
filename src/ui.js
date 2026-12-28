@@ -1,3 +1,4 @@
+import {version} from '../package.json';
 import {lockViews} from './locks.js';
 import {gauges} from './measure.js';
 import {playerHTML,attachFilm} from './film.js';
@@ -13,6 +14,7 @@ import {cameraPreview,permitsView,versions} from './expedition.js';
 import {attachSearch} from './catalog.js';
 import {doors,sideGlass,ports,optics,paint} from './drive.js';
 const icons={search:Search,hero:CarFront,body:DoorOpen,drive:Gauge,light:Lightbulb,parts:Boxes,paint:PaintBucket,plus:Plus,minus:Minus,fit:Scan,orbit:Orbit,sound:Volume2,soundOff:VolumeX,settings:Settings2,cam:Camera,sun:Sun,moon:Moon,point:CircleDot,info:Info,play:Play,pause:Pause,prev:ChevronLeft,next:ChevronRight,reset:RotateCcw,large:Expand,small:Shrink,hide:PanelLeft,layer:Layers3,cams:Grid2x2,x:X,eye:Eye,noeye:EyeOff,film:CirclePlay,refresh:RefreshCw,move:Move3d,download:Download,route:Route,wind:Wind,config:SlidersHorizontal,power:Power,arrow:ArrowUpRight,focus:Focus,brush:Brush,up:ArrowUp,down:ArrowDown,look:ScanEye,spin:Rotate3d,solo:AlignHorizontalJustifyCenter};
+const edition=version.split('.').slice(0,2).join('.');
 export const $=s=>document.querySelector(s);
 icons.horn=Megaphone;icons.plan=DraftingCompass;icons.rule=Ruler;
 icons.trees=Trees;icons.studio=Warehouse;
@@ -439,9 +441,9 @@ export class UI {
         }
         if(key==='info'){
             caption='Буханка';
-            body=(a.expedition?'<p>УАЗ-390995-04 · '+versions[a.variant].name+' · версия 11.1</p><p>Семиместный «Комби» с багажником, лестницей, силовыми бамперами, лебёдкой и запаской на калитке. За пассажирскими креслами расположен отдельный грузовой отсек.</p>'+
+            body=(a.expedition?'<p>УАЗ-390995-04 · '+versions[a.variant].name+' · версия '+edition+'</p><p>Семиместный «Комби» с багажником, лестницей, силовыми бамперами, лебёдкой и запаской на калитке. За пассажирскими креслами расположен отдельный грузовой отсек.</p>'+
               '<div class="dataGrid group"><div><small>Длина</small><b>4 865 мм</b></div><div><small>Ширина без зеркал</small><b>1 940 мм</b></div><div><small>Высота</small><b>2 284 мм</b></div><div><small>Колёсная база</small><b>2 300 мм</b></div></div>':
-              (a.variant==='mint'?'<p>УАЗ-220695 · Mint · 60 лет · версия 11.1</p><p>Девятиместный микроавтобус в двухцветном исполнении 2018 года. Белые стойки и крыша, стальные диски и окантовка решётки. На левом борту юбилейный знак с годом начала производства.</p>':'<p>УАЗ-220695 · версия 11.1</p><p>Пассажирский фургон с двумя ведущими мостами и девятью сиденьями. Кузов восстановлен по фотографиям и схемам. Геометрия рассчитана на съёмку и игры.</p>')+
+              (a.variant==='mint'?'<p>УАЗ-220695 · Mint · 60 лет · версия '+edition+'</p><p>Девятиместный микроавтобус в двухцветном исполнении 2018 года. Белые стойки и крыша, стальные диски и окантовка решётки. На левом борту юбилейный знак с годом начала производства.</p>':'<p>УАЗ-220695 · версия '+edition+'</p><p>Пассажирский фургон с двумя ведущими мостами и девятью сиденьями. Кузов восстановлен по фотографиям и схемам. Геометрия рассчитана на съёмку и игры.</p>')+
               '<div class="dataGrid group"><div><small>Длина</small><b>4 363 мм</b></div><div><small>Ширина без зеркал</small><b>1 940 мм</b></div><div><small>Высота</small><b>2 064 мм</b></div><div><small>Колёсная база</small><b>2 300 мм</b></div></div>')+
               h('Как осматривать')+'<p>Потяните машину, чтобы повернуть её. Прокрутите колесо или сведите пальцы для изменения масштаба. Правая кнопка и два пальца сдвигают камеру.</p>'+
               '<p>Нажмите на дверь, стекло, фару или колесо. Двойное нажатие приближает деталь. В кабине можно осмотреться и приблизить приборы.</p>'+

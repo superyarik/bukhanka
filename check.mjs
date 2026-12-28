@@ -22,6 +22,10 @@ for(const [id,item] of Object.entries(items)){
 }
 const {meta,rig}=JSON.parse(data('model'));
 assert.ok(meta.parts.length>=6640);
+const names=new Set(meta.parts.map(p=>p[0]));
+for(const name of ['Щуп масла','Рукоятка щупа','Ковёр перед рычагами','Корпус печки','Рукоятка КПП','Рукоятка КПП.001','Рукоятка КПП.002'])assert.ok(names.has(name),name);
+for(const legacy of ['Кольцо щупа','Накладка у переднего щита'])assert.ok(!names.has(legacy),legacy);
+console.log('PASS revised cabin, three handles, heater and oil gauge');
 const gearsets=Object.values(rig.extras.gears);
 assert.deepEqual(['T','F','R'].map(unit=>gearsets.filter(v=>v[0]===unit).length),[199,112,112]);
 assert.deepEqual(rig.extras.layout.axleTeeth,[37,8]);
@@ -143,6 +147,12 @@ console.log('PASS native Full HD, 19 chapters, no third-party player');
 
 const keys=Object.keys(items).filter(k=>k.startsWith('pic-')&&!k.startsWith('pic-version-')).map(k=>k.slice(4));
 assert.equal(keys.length,27);
+const photos=fs.readdirSync('docs/assets').filter(name=>/^view-[\w-]+\.webp$/.test(name));
+assert.equal(photos.length,78);
+for(const name of photos){
+    const digest=createHash('sha256').update(read('docs/assets/'+name)).digest('hex').slice(0,12);
+    assert.ok(index.includes('assets/'+name+'?v='+digest),name);
+}
 for(const key of keys){
     const pic=read('docs/assets/view-'+key+'.webp');
     assert.equal(pic.toString('ascii',8,12),'WEBP');
@@ -193,7 +203,12 @@ assert.equal(album,51);
 console.log('PASS',live,'variant previews and',keys.length+album,'gallery stills');
 
 // The driving simulator is self-contained and lives outside the static viewer.
-assert.ok(intro.includes('godot/README.md')&&intro.includes('/releases/download/godot-v11.1/UAZ-Bukhanka-Godot-v11.1.zip'));
+const version=JSON.parse(readme('package.json')).version.split('.').slice(0,2).join('.');
+const download='/releases/download/godot-v'+version+'/UAZ-Bukhanka-Godot-v'+version+'.zip';
+assert.ok(intro.includes('godot/README.md')&&intro.includes(download+')')&&intro.includes(download+'.sha256)'));
+assert.ok(readme('godot/README.md').includes(download+')'));
+assert.ok(readme('godot/project.godot').includes('v'+version));
+for(const key of ['engine','levers','shifter'])assert.ok(intro.includes('https://superyarik.github.io/bukhanka/#'+key));
 assert.ok(readme('godot/project.godot').includes('run/main_scene="res://test.tscn"'));
 for(const f of ['test.tscn','smoke.gd','test.gd','expedition.gd','expedition.gdshader','mint.gdshader','expedition.json','vehicle/UAZ-390995-Trim.glb','vehicle/UAZ-390995-Trim.glb.import','yard/range.gd','yard/mechanisms.wav','yard/mechanisms.wav.import','yard/driver.glb','pivots.json','colliders.json','Играть.command','run.sh','Play.cmd']){
     assert.ok(read('godot/'+f).length>20,f);

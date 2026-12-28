@@ -2,6 +2,12 @@
 
 [**Открыть модель на телефоне или компьютере**](https://superyarik.github.io/bukhanka/) · [**Запустить в Godot**](#за-рулём-в-godot)
 
+### Кабина и двигатель · 11.2
+
+Откройте [моторный отсек](https://superyarik.github.io/bukhanka/#engine). Справа на виде сверху видна красная рукоятка масляного щупа. Его трубка уходит за выпускной коллектор и входит в блок цилиндров.
+
+Перед укороченной крышкой двигателя теперь видны пол и отопитель под панелью. Перетащите [рычаг КПП](https://superyarik.github.io/bukhanka/#shifter) или переключите [два рычага раздаточной коробки](https://superyarik.github.io/bukhanka/#levers). Кабина обновлена во всех пяти комплектациях, в том числе на полигоне Godot.
+
 ### Пять версий «Буханки»
 
 [**Пассажирская**](https://superyarik.github.io/bukhanka/) · [**Mint · 60 лет**](https://superyarik.github.io/bukhanka/?variant=mint) · [**Оранжевая**](https://superyarik.github.io/bukhanka/?variant=orange) · [**Защитная**](https://superyarik.github.io/bukhanka/?variant=green) · [**Зелёный Раптор**](https://superyarik.github.io/bukhanka/?variant=raptor) · [**Открыть грузовой отсек**](https://superyarik.github.io/bukhanka/?variant=orange#cargo)
@@ -30,7 +36,7 @@ https://github.com/user-attachments/assets/f43ebde4-3862-4a92-a563-4616849f1d1c
 
 Для пассажирской машины доступны 27 ракурсов, для Mint — 29, для каждой «Экспедиции» — 33, для «65 лет» — 34. Миниатюры меняются вместе с машиной. Без WebGL 2 открывается галерея выбранной версии. Фильм работает и без 3D.
 
-Загляните в кабину. [На приёмнике выставлено FM 103,7](https://superyarik.github.io/bukhanka/#radio). [Рычаг КПП](https://superyarik.github.io/bukhanka/#shifter) можно перевести в любую передачу и рассмотреть движение ручки вблизи.
+В кабине можно приблизить [радиоприёмник, настроенный на FM 103,7](https://superyarik.github.io/bukhanka/#radio).
 
 Поверните машину одним пальцем или мышью. Сведите пальцы или прокрутите колесо, чтобы изменить масштаб. Двумя пальцами можно сдвинуть камеру. Коснитесь двери, чтобы открыть её. Двойное нажатие приближает выбранную деталь.
 
@@ -77,7 +83,7 @@ https://github.com/user-attachments/assets/f43ebde4-3862-4a92-a563-4616849f1d1c
 
 ## За рулём в Godot
 
-[**Скачать полигон ZIP · 79 МБ**](https://github.com/superyarik/bukhanka/releases/download/godot-v11.1/UAZ-Bukhanka-Godot-v11.1.zip) · [Исходники и управление](godot/README.md) · [SHA-256](https://github.com/superyarik/bukhanka/releases/download/godot-v11.1/UAZ-Bukhanka-Godot-v11.1.zip.sha256)
+[**Скачать полигон 11.2 · ZIP · 79 МБ**](https://github.com/superyarik/bukhanka/releases/download/godot-v11.2/UAZ-Bukhanka-Godot-v11.2.zip) · [Исходники и управление](godot/README.md) · [SHA-256](https://github.com/superyarik/bukhanka/releases/download/godot-v11.2/UAZ-Bukhanka-Godot-v11.2.zip.sha256)
 
 1. Распакуйте архив целиком и откройте [Godot 4.8 Standard](https://godotengine.org/download/archive/4.8-stable/).
 2. Нажмите **Импорт**, выберите `project.godot` и дождитесь импорта. Если вы клонировали репозиторий, файл лежит в [godot/](godot/).
