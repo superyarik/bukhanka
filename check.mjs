@@ -156,6 +156,12 @@ assert.ok(readme('src/app.js').includes("const screenURL='video/'"));
 assert.ok(!readme('src/app.js').includes('../stills/'));
 const extraViews=JSON.parse(read('src/expedition_views.json'));
 assert.equal(Object.keys(extraViews).length,14);
+const quickViews=new Set(['hero','cab','cabin','engine','shaft','bottom']);
+assert.ok(!index.includes('uazPrefetch'));
+assert.ok(index.includes('assets/b-expedition.bin?v='));
+assert.ok(index.indexOf('id="pic-version-mint-hero"')<index.indexOf('id="loadBar"'));
+assert.ok(!index.includes('<!--posters-->'));
+for(const k of keys)assert.equal(items['pic-'+k].inline,quickViews.has(k),k);
 let album=0,live=0;
 const kitCams=[...read('src/camera.js').toString().split('export const kitViews={')[1].split('};')[0].matchAll(/^ +([A-Za-z]+):\['/gm)].map(m=>m[1]);
 assert.equal(kitCams.length,8);
@@ -163,7 +169,7 @@ for(const variant of ['orange','green','raptor','mint']){
     for(const k of [...kitCams,...keys]){
         if(!permitsView(k,variant))continue;
         const id='pic-version-'+variant+'-live-'+k;
-        assert.ok(items[id]?.inline,id);
+        assert.equal(items[id]?.inline,quickViews.has(k),id);
         const pic=read('docs/'+items[id].path);
         assert.equal(pic.readUInt16LE(26)&16383,352);
         assert.equal(pic.readUInt16LE(28)&16383,198);
@@ -181,7 +187,7 @@ for(const variant of ['orange','green','raptor','mint'])for(const [key,[,,only]]
     assert.equal(pic.toString('ascii',8,12),'WEBP');
     assert.equal(pic.readUInt16LE(26)&16383,1440);
     assert.equal(pic.readUInt16LE(28)&16383,810);
-    assert.ok(items['pic-version-'+variant+'-'+key].inline);
+    assert.equal(items['pic-version-'+variant+'-'+key].inline,key==='hero',variant+'-'+key);
 }
 assert.equal(album,51);
 console.log('PASS',live,'variant previews and',keys.length+album,'gallery stills');

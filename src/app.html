@@ -99,9 +99,10 @@
   <button id="showUI" class="frosted" data-do="screen" data-icon="small" aria-label="Показать управление" hidden></button>
   <dialog id="modal" aria-labelledby="modalHeading"><div id="modalHead"><h2 id="modalHeading"></h2><button data-do="dismiss" data-icon="x" aria-label="Закрыть"></button></div><div id="modalBody"></div></dialog>
   <section id="loading" aria-label="Подготовка модели">
-    <div id="preview" style="background-image:url(data:image/webp;base64,[[data:startup.webp]])"></div>
+    <div hidden id="preview" style="background-image:url(data:image/webp;base64,[[data:startup.webp]])"></div>
     <div id="loadWrap">
-      <div id="loadName">УАЗ-220695</div>
+      <div hidden id="loadName">УАЗ-220695</div>
+      <!--posters-->
       <div id="loadBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Сборка модели" aria-valuenow="0"><b></b></div>
       <div id="loadState" aria-live="polite">Загружаем геометрию</div>
     </div>

@@ -4,12 +4,14 @@ import {MeshoptDecoder} from 'meshoptimizer/decoder';
 
 import {versions,permitsView,isCombi} from './versions.js';
 export {versions,permitsView,isCombi};
+// Quick views are embedded. A gallery file is requested only when its picture is displayed.
+export const previewURL=pic=>pic.dataset.file||'data:image/webp;base64,'+pic.textContent.trim();
 export function cameraPreview(key,variant='stock'){
     const id=variant==='stock'?'pic-'+key:'pic-version-'+variant+'-live-'+key;
     const pic=document.getElementById(id);
     // The staged preview build has no live stills yet. Never substitute a different vehicle.
     if(!pic)return '';
-    return 'data:image/webp;base64,'+pic.textContent.trim();
+    return previewURL(pic);
 }
 export function unpack(bytes,meta){
     if(!bytes)return null;

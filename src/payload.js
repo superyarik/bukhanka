@@ -9,9 +9,7 @@ export async function readBytes(src,small=false){
     const key=src.id,bar=document.getElementById('loadBar');
     for(let i=0;i<2;++i){
         try {
-            const pending=window.uazPrefetch?.get(url);
-            if(pending)window.uazPrefetch.delete(url);
-            const response=(pending&&await pending)||await fetch(url,{cache:i?'reload':'default',credentials:'omit'});
+            const response=await fetch(url,{cache:i?'reload':'default',credentials:'omit'});
             if(!response.ok)throw Error('HTTP '+response.status+' · '+key);
             if((key!=='b-points'&&key!=='b-core')||!response.body||!bar)return new Uint8Array(await response.arrayBuffer());
             const total=Number(response.headers.get('Content-Length'));

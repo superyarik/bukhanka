@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {versions,versionControls,currentVersion,shareVersion,permitsView,isCombi} from './expedition.js';
+import {versions,versionControls,currentVersion,shareVersion,permitsView,isCombi,previewURL} from './expedition.js';
 import {Inspection} from './inspection.js';
 import {Tape} from './measure.js';
 import {Lap} from './lap.js';
@@ -70,12 +70,13 @@ class Viewer {
     async init(){
         progress(.07,'Подготавливаем студию');
         this.renderer=new T.WebGLRenderer({canvas:surface,alpha:true,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
-        // Never start bitmap decodes if the browser will use the no-WebGL gallery.
+        // Once WebGL is available, start both body meshes before the texture requests.
+        const geometry=vehicle(p=>progress(p,p<.47?'Загружаем геометрию':'Собираем подвижные детали'));
         const maps=preloadStudio(this.small);
         this.renderer.toneMapping=T.NeutralToneMapping;
         this.renderer.outputColorSpace=T.SRGBColorSpace;
         this.renderer.setClearColor(0,0);
-        const asset=await vehicle(p=>progress(p,p<.47?'Загружаем геометрию':'Собираем подвижные детали'));
+        const asset=await geometry;
         this.model=asset;asset.activate(this.variant);this.versions=versionControls(this);this.model.detail(this.small);
         progress(.819,'Настраиваем отражения');
         await tick();
@@ -888,7 +889,7 @@ function fallback(a){
         const pic=$(custom?'#pic-version-'+a.variant+'-'+key:'#pic-'+key);
         if(!pic)continue;
         const img=new Image();
-        img.src='data:image/webp;base64,'+pic.textContent.trim();
+        img.src=previewURL(pic);
         img.alt='';
         const item=document.createElement('button');item.className='shot';
         item.dataset.camera=key;
@@ -998,14 +999,6 @@ function fallback(a){
 
 }
 const viewerApp=new Viewer();
-if(viewerApp.variant!=='stock'){
-    const pic=$('#pic-version-'+viewerApp.variant+'-hero');
-    if(pic){
-        $('#preview').style.backgroundImage='url(data:image/webp;base64,'+pic.textContent.trim()+')';
-        $('#preview').classList.add('expedition');
-        $('#loadName').textContent=versions[viewerApp.variant].code+' · '+versions[viewerApp.variant].name;
-    }
-}
 $('#chrome').inert=true;
 if(location.hash==='#verify')window.inspectUAZ=viewerApp;
 viewerApp.init().catch(e=>{
