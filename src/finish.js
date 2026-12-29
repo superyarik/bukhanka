@@ -269,6 +269,34 @@ if(weather.x<0.&&coatMode==0.&&id==1&&restPoint.z>1.92){
     gloss=mix(gloss,.796,frost);
     coat*=1.-frost;
 }
+// The moulded optics stay in part space through posing and the exploded view.
+// Fade sub-pixel ridges before they alias on the phone or during a drive.
+bool amber051=(id==32||id==46);
+bool pf051=(id==42||amber051)&&restPoint.y<-.898&&restPoint.z>.73&&restPoint.z<.87;
+bool up051=amber051&&abs(restPoint.y-.385)<.045&&abs(restPoint.z-1.862)<.045;
+vec2 lens051=vec2(0.);
+vec3 slope051=vec3(0.,0.,1.);
+if((pf051||up051)&&coatMode==0.){
+    vec2 plane=pf051?vec2(abs(restPoint.x)-.658,restPoint.z-.799):vec2(restPoint.y-.385,restPoint.z-1.859);
+    plane*=1000.;
+    lens051=vec2(plane.x,pf051?abs(plane.y)-22.1:plane.y-3.);
+    float r=length(lens051);
+    float rings=sat(3.04-r*.115);
+    float wall=pf051?1.-smoothstep(.927,.929,-restPoint.y):1.-smoothstep(.845,.850,abs(restPoint.x));
+    float radial=atan(plane.y,plane.x+.00001)*151.;
+    vec2 v=lens051/max(.01,r);
+    vec3 phase=vec3(lens051.x*2.97,r*2.276,radial);
+    vec3 gate=1.-smoothstep(vec3(.84),vec3(3.36),fwidth(phase));
+    vec3 ripple=sin(phase)*gate;
+    float h=mix(mix(ripple.x,ripple.y,rings),ripple.z,wall);
+    vec3 dh=cos(phase)*gate;
+    vec2 flank=vec2(-plane.y,plane.x)/max(.01,length(plane));
+    slope051.xy=-.19*mix(mix(vec2(dh.x,0.),v*dh.y,rings),flank*dh.z,wall);
+    albedo*=sat(r*.126+.50)*((id==42?.75:.86)-r*.006)+.172*h;
+    gloss=.169;
+    alloy=id==42?.41:.36;
+    coat=.38;
+}
 if(id==41||id==40)glow=vec3(1.,.809,.504)*lamps.x*(id==41?14.:3.65);
 if(id==42)glow=vec3(1.,.74,.346)*extras.x*1.905;
 if(id==43)glow=vec3(1.,.007,.001)*extras.x*1.937;
@@ -436,7 +464,7 @@ export async function makePaint(asset,small,maps) {
                 .replace('vec4 diffuseColor = vec4( diffuse, opacity );',start)
                 .replace('#include <roughnessmap_fragment>','float roughnessFactor=gloss;')
                 .replace('#include <metalnessmap_fragment>','float metalnessFactor=alloy;')
-                .replace('#include <normal_fragment_maps>','if(id==1&&coatMode==0.)normal=microNormal(normal,-vViewPosition,enamelUV,bump);')
+                .replace('#include <normal_fragment_maps>','if(id==1&&coatMode==0.)normal=microNormal(normal,-vViewPosition,enamelUV,bump);else if((pf051||up051)&&coatMode==0.)normal=microNormal(normal,-vViewPosition,lens051,slope051);')
                 .replace('#include <lights_physical_fragment>',T.ShaderChunk.lights_physical_fragment.replace('material.clearcoat = clearcoat;','material.clearcoat=coat;').replace('material.clearcoatRoughness = clearcoatRoughness;','material.clearcoatRoughness=gloss*.552;'))
                 .replace('#include <opaque_fragment>',end+'\n#include <opaque_fragment>');
         };

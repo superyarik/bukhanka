@@ -56,7 +56,8 @@ console.log('PASS',plan.base.count,'initial vertices,',plan.chunks.length,'packe
 // The coordinate system uses metres, with the nose facing -Y.
 for(const [label,forward,diameter,axis] of [
     ['Чашка фары',865,211,596],['Окантовка оптики',903.8,215,596],
-    ['Рассеиватель фары',921.5,172,596],['Кольцо подфарника',901,126,658]
+    ['Рассеиватель фары',921.5,172,596],['Кольцо подфарника',902.2,116.8,658],
+    ['Прокладка подфарника',896.05,125.6,658],['Указатель',933.97,110.6,658],['Габарит',933.97,110.6,658]
 ]){
     for(const sign of [-1,1]){
         const name=label+(sign===1?'.001':'');
@@ -77,6 +78,58 @@ for(const [label,forward,diameter,axis] of [
     }
 }
 console.log('PASS left and right lamp cups, bezels, lenses and marker rings, full and compact');
+// Decode the actual indexed positions at both detail levels. Check the post
+// against the stamped nose in XZ, including any triangles hidden by the lamp.
+function vertices(name,small) {
+    const p=meta.parts.find(q=>q[0]===name);
+    assert.ok(p,name);
+    const [indices,start,n]=small?[light,p[13],p[14]]:[full,p[12],p[5]];
+    assert.ok(n>0&&n%3===0,name);
+    const result=[];
+    for(const i of indices.subarray(start,start+n)) {
+        const xyz=3+10*i;
+        assert.equal(out[xyz],p[2]);
+        result.push([0,1,2].map(j=>1000*(p[6+j]+p[9+j]*out[xyz+j-3]/65535)));
+    }
+    return result;
+}
+for(const small of [true,false]){
+    const panel=vertices('Передок',small);
+    for(const sign of [-1,1]){
+        const suffix=sign<0?'':'.001';
+        const post=vertices('Вкладыш стойки'+suffix,small);
+        let tests=0;
+        for(const [x,y,z] of new Map(post.map(p=>[p.join(),p])).values()){
+            let front=Infinity;
+            for(let i=0;i<panel.length;i+=3){
+                const a=panel[i],b=panel[i+1],c=panel[i+2];
+                if(x<Math.min(a[0],b[0],c[0])||x>Math.max(a[0],b[0],c[0])||
+                    z<Math.min(a[2],b[2],c[2])||z>Math.max(a[2],b[2],c[2]))continue;
+                const dx=x-a[0],dz=z-a[2],bx=b[0]-a[0],bz=b[2]-a[2],cx=c[0]-a[0],cz=c[2]-a[2];
+                const det=bx*cz-bz*cx;
+                if(Math.abs(det)<1e-8)continue;
+                const u=(dx*cz-dz*cx)/det,v=(dz*bx-dx*bz)/det;
+                if(u>=0&&v>=0&&u+v<=1)front=Math.min(front,a[1]+u*(b[1]-a[1])+v*(c[1]-a[1]));
+            }
+            if(Number.isFinite(front)){tests++;assert.ok(y-front>1,'pillar breaks hood '+[x,y,z,front])}
+        }
+        assert.ok(tests>7);
+        const ring=vertices('Кант повторителя'+suffix,small);
+        const glass=vertices('Повторитель'+suffix,small);
+        const window=vertices(sign<0?'Резиновый уплотнитель.005':'Резиновый уплотнитель.001',small);
+        const radial=([,y,z])=>Math.hypot(y-385,z-1859);
+        const r=Math.max(...ring.map(radial));
+        assert.ok(r>=35&&r<35.5);
+        assert.ok(Math.max(...glass.map(p=>sign*p[0]))>858);
+        assert.ok(Math.min(...window.map(radial))-r>7.);
+        const trough=vertices('Герметик желоба',small);
+        assert.ok(trough.every(p=>p[2]>1859+r+5.9));
+        const hem=vertices(sign<0?'Загиб порога.003':'Загиб порога.007',small);
+        const delta=hem.map(([,y,z])=>z-495-(y-2705)*68/374);
+        assert.ok(Math.min(...delta)>-.8&&Math.max(...delta)<10);
+    }
+}
+console.log('PASS concealed pillars, rear hems, repeaters below gutter on both sides, full and compact');
 // Decode both detail levels. A kit vertex must always identify its own part.
 const kit=unpack(data('expedition'),meta);
 assert.equal(kit.base,6640);
@@ -171,9 +224,9 @@ for(const data of [intro,index,screening])assert.doesNotMatch(data,/<iframe|yout
 console.log('PASS native Full HD, 19 chapters, no third-party player');
 
 const keys=Object.keys(items).filter(k=>k.startsWith('pic-')&&!k.startsWith('pic-version-')).map(k=>k.slice(4));
-assert.equal(keys.length,27);
+assert.equal(keys.length,31);
 const photos=fs.readdirSync('docs/assets').filter(name=>/^view-[\w-]+\.webp$/.test(name));
-assert.equal(photos.length,78);
+assert.equal(photos.length,82);
 for(const name of photos){
     const digest=createHash('sha256').update(read('docs/assets/'+name)).digest('hex').slice(0,12);
     assert.ok(index.includes('assets/'+name+'?v='+digest),name);
@@ -212,7 +265,7 @@ for(const variant of ['orange','green','raptor','mint']){
         live++;
     }
 }
-assert.equal(live,129);
+assert.equal(live,145);
 const mintViews=JSON.parse(read('src/mint_views.json'));
 assert.equal(Object.keys(mintViews).length,11);
 for(const variant of ['orange','green','raptor','mint'])for(const [key,[,,only]] of Object.entries(variant==='mint'?mintViews:extraViews)){
@@ -233,7 +286,7 @@ const download='/releases/download/godot-v'+version+'/UAZ-Bukhanka-Godot-v'+vers
 assert.ok(intro.includes('godot/README.md')&&intro.includes(download+')')&&intro.includes(download+'.sha256)'));
 assert.ok(readme('godot/README.md').includes(download+')'));
 assert.ok(readme('godot/project.godot').includes('v'+version));
-for(const key of ['engine','levers','shifter','headlight','left'])assert.ok(intro.includes('https://superyarik.github.io/bukhanka/#'+key));
+for(const key of ['engine','levers','shifter','headlight','left','pillar','marker','repeater','sill'])assert.ok(intro.includes('https://superyarik.github.io/bukhanka/#'+key));
 assert.ok(readme('godot/project.godot').includes('run/main_scene="res://test.tscn"'));
 for(const f of ['test.tscn','smoke.gd','test.gd','expedition.gd','expedition.gdshader','mint.gdshader','expedition.json','vehicle/UAZ-390995-Trim.glb','vehicle/UAZ-390995-Trim.glb.import','yard/range.gd','yard/mechanisms.wav','yard/mechanisms.wav.import','yard/driver.glb','pivots.json','colliders.json','Играть.command','run.sh','Play.cmd']){
     assert.ok(read('godot/'+f).length>20,f);

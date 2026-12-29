@@ -2,9 +2,13 @@
 
 [**Открыть модель на телефоне или компьютере**](https://superyarik.github.io/bukhanka/) · [**Запустить в Godot**](#за-рулём-в-godot)
 
-### Передние фары · 11.3
+### Кузов и оптика · 11.4
 
-[Приблизьте фару](https://superyarik.github.io/bukhanka/#headlight) или посмотрите на [профиль машины](https://superyarik.github.io/bukhanka/#left). Теперь чашка скрыта за передней панелью. Вокруг чёрного ободка виден скос окрашенного металла. Глубина посадки восстановлена по фотографиям. Изменения есть у всех пяти машин, в том числе в Godot.
+Приблизьте [фару](https://superyarik.github.io/bukhanka/#headlight) и поверните машину к [виду сбоку](https://superyarik.github.io/bukhanka/#left). Углубление вокруг ободка плавно расширяется к решётке. У [подфарника](https://superyarik.github.io/bukhanka/#marker) наружный край площадки чуть выступает из крыла. В разделе «Свет» включите габариты и поворотники, чтобы увидеть обе секции в работе.
+
+[Боковой повторитель](https://superyarik.github.io/bukhanka/#repeater) стоит под водостоком. Между основанием и уплотнителем окна осталось около 9 мм. На [передней стойке](https://superyarik.github.io/bukhanka/#pillar) над петлёй теперь видна гладкая панель. [Нижняя кромка за задним колесом](https://superyarik.github.io/bukhanka/#sill) повторяет наклон борта.
+
+Все четыре правки есть у пяти машин в браузере и в Godot. Форма панели восстановлена по [фотографиям детали](https://zapchasti-vasileva3.ru/shop/UID_7143.html) и [машины в сборе](https://uaz.cz/en/gallery/vehicles/uaz/uaz-2206-country-van). Конструкцию оптики можно сверить с [рисунками 102 и 103 в каталоге УАЗ](https://www.uazcomplect.ru/upload/directory/catalog_buhanka_2001.pdf#page=226). Размеры здесь относятся к 3D-модели.
 
 ### Кабина и двигатель
 
@@ -38,7 +42,7 @@ https://github.com/user-attachments/assets/f43ebde4-3862-4a92-a563-4616849f1d1c
 
 [**Плеер с главами**](https://superyarik.github.io/bukhanka/video/) · [Скачать Full HD · 250 МБ](https://github.com/superyarik/bukhanka/releases/download/v10.0.1/Bukhanka-FullHD.mp4) · [MP4 · 49 МБ](https://github.com/superyarik/bukhanka/raw/refs/heads/main/docs/Bukhanka.mp4)
 
-Для пассажирской машины доступны 27 ракурсов, для Mint — 29, для каждой «Экспедиции» — 33, для «65 лет» — 34. Миниатюры меняются вместе с машиной. Без WebGL 2 открывается галерея выбранной версии. Фильм работает и без 3D.
+Для пассажирской машины доступны 31 ракурс, для Mint — 33, для каждой «Экспедиции» — 37, для «65 лет» — 38. Миниатюры меняются вместе с машиной. Без WebGL 2 открывается галерея выбранной версии. Фильм работает и без 3D.
 
 В кабине можно приблизить [радиоприёмник, настроенный на FM 103,7](https://superyarik.github.io/bukhanka/#radio).
 
@@ -87,7 +91,7 @@ https://github.com/user-attachments/assets/f43ebde4-3862-4a92-a563-4616849f1d1c
 
 ## За рулём в Godot
 
-[**Скачать полигон 11.3 · ZIP · 79 МБ**](https://github.com/superyarik/bukhanka/releases/download/godot-v11.3/UAZ-Bukhanka-Godot-v11.3.zip) · [Исходники и управление](godot/README.md) · [SHA-256](https://github.com/superyarik/bukhanka/releases/download/godot-v11.3/UAZ-Bukhanka-Godot-v11.3.zip.sha256)
+[**Скачать полигон 11.4 · ZIP · 79 МБ**](https://github.com/superyarik/bukhanka/releases/download/godot-v11.4/UAZ-Bukhanka-Godot-v11.4.zip) · [Исходники и управление](godot/README.md) · [SHA-256](https://github.com/superyarik/bukhanka/releases/download/godot-v11.4/UAZ-Bukhanka-Godot-v11.4.zip.sha256)
 
 1. Распакуйте архив целиком и откройте [Godot 4.8 Standard](https://godotengine.org/download/archive/4.8-stable/).
 2. Нажмите **Импорт**, выберите `project.godot` и дождитесь импорта. Если вы клонировали репозиторий, файл лежит в [godot/](godot/).

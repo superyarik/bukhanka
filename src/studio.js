@@ -182,7 +182,7 @@ function lampGlare(scene,model) {
     tex.magFilter=T.LinearFilter;tex.needsUpdate=true;
     const items=[];
     for(const sign of [-1,1]){
-        for(const [x,y,z,kind,size,tint] of [[.596,-.9215,1.045,'lamps',1.09,0xffddb4],[.658,-.926,.822,'turn',.48,0xff881a],[.839,3.33,.967,'stop',.54,0xff2411]]){
+        for(const [x,y,z,kind,size,tint] of [[.596,-.9215,1.045,'lamps',1.09,0xffddb4],[.658,-.936,.8211,'turn',.48,0xff881a],[.839,3.33,.967,'stop',.54,0xff2411]]){
             const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,color:tint,blending:T.AdditiveBlending,transparent:true,depthWrite:false,depthTest:kind==='stop'}));
             sprite.position.copy(world(V(sign*x,y,z)));
             sprite.scale.setScalar(size);

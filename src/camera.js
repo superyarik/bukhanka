@@ -19,6 +19,10 @@ export const views={
     right:['Правый борт',[-8.019,1.176,1.013],[0,1.176,1.013],23],
     wheel:['Колесо',[-2.028,-.799,.584],[-.764,0,.393],42],
     headlight:['Фара',[-1.16,-1.774,1.215],[-.531,-.906,1.017],27],
+    marker:['Подфарник',[-1.064,-1.112,.851],[-.655,-.887,.799],30],
+    pillar:['Передняя стойка',[1.251,-1.192,1.389],[.851,-.699,1.293],27],
+    repeater:['Повторитель',[1.38,.543,1.910],[.825,.405,1.849],26],
+    sill:['Задняя кромка',[1.743,3.084,.417],[.874,2.908,.565],28],
     cab:['Кабина',[.4,.221,1.68],[.075,-.967,1.113],69,true],
     driver:['За рулём',[.47,.167,1.688],[.402,-2.047,1.472],54,true],
     dash:['Приборы',[.051,.095,1.46],[-.105,-.507,1.193],27,true],
@@ -155,12 +159,15 @@ export class CameraRig {
         }else {
             let factor=Math.max(.768,1.196*h/cw,.729*h/ch);
             if(scene==='front')factor=Math.max(.891,.813*h/cw,.754*h/ch);
-            if(Object.hasOwn(kitViews,scene)||['wheel','headlight','fuelR','fuelL','axles','focus','shield'].includes(scene))factor=Math.max(.933,.867*h/cw,.835*h/ch);
+            if(Object.hasOwn(kitViews,scene)||['wheel','headlight','marker','pillar','repeater','sill','fuelR','fuelL','axles','focus','shield'].includes(scene))factor=Math.max(.933,.867*h/cw,.835*h/ch);
             // The broad wings extend 80 mm either side of the centre, with the left tip nearer the lens.
             if(scene==='mintBadge')factor=Math.max(factor,1.08*h/cw);
+            // Keep the entire front door hinge inside the portrait crop.
+            if(scene==='pillar')factor=Math.max(factor,1.102*h/cw);
             if(!whole&&scene==='hero'&&!this.app.narrow)factor*=1.078;
             let d=this.distance*factor;
             at.copy(this.look);
+            if(scene==='pillar'&&cw<ch)at.addScaledVector(V(.78,0,-.63),.045*(1-cw/ch));
             if(model.isCombi&&['hero','front','rear','left','right'].includes(scene))at.y+=.12;
             if((s.only||s.explode>0||scene==='parts')&&scene!=='focus'){
                 const box=model.bounds.getCenter(center);

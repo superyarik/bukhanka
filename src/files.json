@@ -87,12 +87,24 @@
     "path": "assets/pic-levers.webp",
     "inline": false
   },
+  "pic-marker": {
+    "path": "assets/pic-marker.webp",
+    "inline": false
+  },
+  "pic-pillar": {
+    "path": "assets/pic-pillar.webp",
+    "inline": false
+  },
   "pic-radio": {
     "path": "assets/pic-radio.webp",
     "inline": false
   },
   "pic-rear": {
     "path": "assets/pic-rear.webp",
+    "inline": false
+  },
+  "pic-repeater": {
+    "path": "assets/pic-repeater.webp",
     "inline": false
   },
   "pic-right": {
@@ -113,6 +125,10 @@
   },
   "pic-shifter": {
     "path": "assets/pic-shifter.webp",
+    "inline": false
+  },
+  "pic-sill": {
+    "path": "assets/pic-sill.webp",
     "inline": false
   },
   "pic-tunnel": {
@@ -317,6 +333,14 @@
     "path": "assets/pic-version-green-live-levers.webp",
     "inline": false
   },
+  "pic-version-green-live-marker": {
+    "path": "assets/pic-version-green-live-marker.webp",
+    "inline": false
+  },
+  "pic-version-green-live-pillar": {
+    "path": "assets/pic-version-green-live-pillar.webp",
+    "inline": false
+  },
   "pic-version-green-live-protection": {
     "path": "assets/pic-version-green-live-protection.webp",
     "inline": false
@@ -327,6 +351,10 @@
   },
   "pic-version-green-live-rear": {
     "path": "assets/pic-version-green-live-rear.webp",
+    "inline": false
+  },
+  "pic-version-green-live-repeater": {
+    "path": "assets/pic-version-green-live-repeater.webp",
     "inline": false
   },
   "pic-version-green-live-right": {
@@ -347,6 +375,10 @@
   },
   "pic-version-green-live-shifter": {
     "path": "assets/pic-version-green-live-shifter.webp",
+    "inline": false
+  },
+  "pic-version-green-live-sill": {
+    "path": "assets/pic-version-green-live-sill.webp",
     "inline": false
   },
   "pic-version-green-live-stitch": {
@@ -493,8 +525,16 @@
     "path": "assets/pic-version-mint-live-levers.webp",
     "inline": false
   },
+  "pic-version-mint-live-marker": {
+    "path": "assets/pic-version-mint-live-marker.webp",
+    "inline": false
+  },
   "pic-version-mint-live-mintBadge": {
     "path": "assets/pic-version-mint-live-mintBadge.webp",
+    "inline": false
+  },
+  "pic-version-mint-live-pillar": {
+    "path": "assets/pic-version-mint-live-pillar.webp",
     "inline": false
   },
   "pic-version-mint-live-radio": {
@@ -503,6 +543,10 @@
   },
   "pic-version-mint-live-rear": {
     "path": "assets/pic-version-mint-live-rear.webp",
+    "inline": false
+  },
+  "pic-version-mint-live-repeater": {
+    "path": "assets/pic-version-mint-live-repeater.webp",
     "inline": false
   },
   "pic-version-mint-live-right": {
@@ -523,6 +567,10 @@
   },
   "pic-version-mint-live-shifter": {
     "path": "assets/pic-version-mint-live-shifter.webp",
+    "inline": false
+  },
+  "pic-version-mint-live-sill": {
+    "path": "assets/pic-version-mint-live-sill.webp",
     "inline": false
   },
   "pic-version-mint-live-tunnel": {
@@ -669,6 +717,14 @@
     "path": "assets/pic-version-orange-live-levers.webp",
     "inline": false
   },
+  "pic-version-orange-live-marker": {
+    "path": "assets/pic-version-orange-live-marker.webp",
+    "inline": false
+  },
+  "pic-version-orange-live-pillar": {
+    "path": "assets/pic-version-orange-live-pillar.webp",
+    "inline": false
+  },
   "pic-version-orange-live-protection": {
     "path": "assets/pic-version-orange-live-protection.webp",
     "inline": false
@@ -679,6 +735,10 @@
   },
   "pic-version-orange-live-rear": {
     "path": "assets/pic-version-orange-live-rear.webp",
+    "inline": false
+  },
+  "pic-version-orange-live-repeater": {
+    "path": "assets/pic-version-orange-live-repeater.webp",
     "inline": false
   },
   "pic-version-orange-live-right": {
@@ -699,6 +759,10 @@
   },
   "pic-version-orange-live-shifter": {
     "path": "assets/pic-version-orange-live-shifter.webp",
+    "inline": false
+  },
+  "pic-version-orange-live-sill": {
+    "path": "assets/pic-version-orange-live-sill.webp",
     "inline": false
   },
   "pic-version-orange-live-stitch": {
@@ -869,6 +933,14 @@
     "path": "assets/pic-version-raptor-live-levers.webp",
     "inline": false
   },
+  "pic-version-raptor-live-marker": {
+    "path": "assets/pic-version-raptor-live-marker.webp",
+    "inline": false
+  },
+  "pic-version-raptor-live-pillar": {
+    "path": "assets/pic-version-raptor-live-pillar.webp",
+    "inline": false
+  },
   "pic-version-raptor-live-protection": {
     "path": "assets/pic-version-raptor-live-protection.webp",
     "inline": false
@@ -879,6 +951,10 @@
   },
   "pic-version-raptor-live-rear": {
     "path": "assets/pic-version-raptor-live-rear.webp",
+    "inline": false
+  },
+  "pic-version-raptor-live-repeater": {
+    "path": "assets/pic-version-raptor-live-repeater.webp",
     "inline": false
   },
   "pic-version-raptor-live-right": {
@@ -899,6 +975,10 @@
   },
   "pic-version-raptor-live-shifter": {
     "path": "assets/pic-version-raptor-live-shifter.webp",
+    "inline": false
+  },
+  "pic-version-raptor-live-sill": {
+    "path": "assets/pic-version-raptor-live-sill.webp",
     "inline": false
   },
   "pic-version-raptor-live-stitch": {

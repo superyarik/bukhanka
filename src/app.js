@@ -264,7 +264,7 @@ class Viewer {
                 here.style.left=(pt.x+1)*this.width*.5+'px';
                 here.style.top=(1-pt.y)*this.height*.5+'px';
             }
-            viewer.classList.toggle('close',s.lap||s.land||this.cam.interior||this.cam.zoom<.861||['headlight','fuelR','fuelL','wheel','focus','winch','protection','basket'].includes(name));
+            viewer.classList.toggle('close',s.lap||s.land||this.cam.interior||this.cam.zoom<.861||['headlight','marker','pillar','repeater','sill','fuelR','fuelL','wheel','focus','winch','protection','basket'].includes(name));
             this.updateMarks(s);this.tape.update();this.bench.map();
         }
     }
