@@ -193,8 +193,7 @@
   },
   "b-Normal": {
     "path": "assets/b-Normal.webp",
-    "inline": false,
-    "small": "assets/b-Normal-s.webp"
+    "inline": false
   },
   "b-NormalOld": {
     "path": "assets/b-NormalOld.webp",

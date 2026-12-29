@@ -5,7 +5,7 @@ import {readBytes} from './payload.js';
 import {west} from './street_light.js';
 
 const uniform=value=>({value});
-export const boneCode=`
+const vertexCode=`
 attribute float memberIndex;
 attribute vec2 surfaceInfo;
 uniform highp sampler2D extents;
@@ -20,6 +20,8 @@ vec3 unpackUnitNormal(vec2 oct){
     if(n.z<0.)n.xy=(1.-abs(n.yx))*(step(0.,oct)*2.-1.);
     return normalize(n);
 }
+`;
+const poses=`
 uniform highp sampler2D partPose;
 mat4 memberPose(float part){
     int id=int(part+.5);
@@ -27,11 +29,13 @@ mat4 memberPose(float part){
     return mat4(texelFetch(partPose,uv0,0),texelFetch(partPose,uv0+ivec2(1,0),0),texelFetch(partPose,uv0+ivec2(2,0),0),texelFetch(partPose,uv0+ivec2(3,0),0));
 }
 `;
+export const boneCode=vertexCode+poses;
 const shared=`
 uniform vec4 sliceVector;
 varying float cutting;
-varying float grille;
+varying float sheetId;
 uniform float grilleIndex;
+uniform float kitBegin;
 varying vec3 restPoint;
 varying vec4 swatch;
 varying vec4 finish;
@@ -119,6 +123,38 @@ float droplets(vec2 pt,float t,float dry){
     float rim=1.-smoothstep(aa,aa+.04,abs(dist-rad));
     return (round0*(.2+.411*sat(pos.y/.12))+.311*rim)*smoothstep(.04,.48,cycle*dry)*sat(2.-aa*5.);
 }
+uniform mat3 normalMatrix;
+// The 5 die profiles are sampled from shape.py, in the unused strip of the
+// existing normal map. UV and position are both measured before door motion.
+vec3 pressedNormal(vec3 base,float face){
+    vec3 p=restPoint;
+    float tile;
+    vec2 q;
+    if(p.y>3.&&enamelUV.x>.7){
+        // The rear corners wrap round the body. The UV carries the original
+        // parameter of the loft, as opposed to the final, foreshortened X.
+        float u=abs(3.42-5.46*enamelUV.y);
+        tile=4.;
+        q=(vec2(p.z,u)-vec2(.976,.862))/vec2(.229,.130);
+    }else if(p.y>2.77&&enamelUV.x<.7){
+        tile=3.;
+        q=(p.zy-vec2(1.647,2.909))/vec2(.222,.137);
+    }else if(p.x<-.895&&abs(p.y-.632)<.115){
+        tile=2.;
+        q=(p.zy-vec2(1.182,.632))/vec2(.112,.115);
+    }else if(abs(p.x)>.895&&(p.y<.35||p.x<0.)){
+        tile=step(1.,p.y);
+        q=(p.yz-vec2(mix(.186,1.664,tile),1.275))/vec2(.119,.064);
+    }else return base;
+    float edge=max(abs(q.x),abs(q.y));
+    if(edge>=1.)return base;
+    vec2 st=(vec2(12.+tile*200.,926.)+vec2(96.,47.)*(1.+q))/1024.;
+    vec3 n=texture2D(stipple,st).xyz*2.-1.;
+    // The side samples are off the right-hand door, the tail off the left rear.
+    n.x*=sign(p.x)*(tile==4.?1.:-1.);
+    vec3 lit=normalMatrix*mat3(memberPose(sheetId))*n;
+    return normalize(mix(normalize(lit)*face,base,smoothstep(.82,1.,edge)));
+}
 vec3 microNormal(vec3 N,vec3 p,vec2 v,vec3 n) {
   vec3 a=dFdx(p),b=dFdy(p);
   vec2 du=dFdx(v),dv=dFdy(v);
@@ -143,6 +179,7 @@ float bead=0.;
 bool mint=expedition>2.5;
 // The rest mesh is upstream of the hinge, suspension and exploded-view transforms.
 float aaMint=clamp(.6*fwidth(restPoint.z),.00013,.012);
+float grille=float(abs(sheetId-grilleIndex)<.25);
 float isWhite=mint?max(grille,smoothstep(mintUpper.w-aaMint,mintUpper.w+aaMint,restPoint.z)):0.;
 vec3 enamel=mix(lacquer,mintUpper.rgb,isWhite);
 if(id==11&&expedition>.5&&(abs(restPoint.x)>.43||restPoint.y>1.5))
@@ -162,7 +199,18 @@ if(id==1){
     albedo=mix(albedo,mud,.755*dust);
     albedo=mix(albedo,vec3(.121,.122,.111),chip);
     albedo=mix(albedo,rust,oxide);
-    albedo*=mix(.76+.24*om.r,1.,blown);
+    // The thin rolled edge is heavily occluded. Interpolating that value
+    // across the next row of vertices would project the triangulation onto the paint.
+    // The four Combi sheets reuse lower paint UVs and have independent lighting islands.
+    float skinAO=om.r;
+    if(sheetId>kitBegin-.5){
+        float rear=step(3.,restPoint.y);
+        float tile=1.-step(0.,restPoint.x)+rear*2.;
+        vec2 st=vec2(.007+.25*tile+.16*(restPoint.z-.45),
+                     .893+.104*mix(restPoint.y-1.812,abs(restPoint.x),rear));
+        skinAO=texture2D(packedORM,st).r;
+    }
+    contact=mix(skinAO,1.,blown);
     float damage=sat(dust+chip+oxide);
     gloss=clamp(om.g+damage*.487,.206,.95);
     alloy=sat(om.b+.516*chip*(1.-oxide));
@@ -386,7 +434,7 @@ async function surfaceMap(k,compact) {
     const src=document.getElementById('b-'+k);
     const bytes=await readBytes(src,compact);
     const blob=new Blob([bytes],{type:'image/webp'});
-    const size=compact?(k==='Wear'||k==='NormalOld'?2048:1024):0;
+    const size=compact?(k==='Wear'||k==='NormalOld'?2048:k==='ORM'?1536:1024):0;
     let tex;
     if(window.createImageBitmap){
         const bitmap=await createImageBitmap(blob,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none',...(size?{resizeWidth:size,resizeHeight:size,resizeQuality:'medium'}:{})});
@@ -422,6 +470,7 @@ export async function makePaint(asset,small,maps) {
     const tones=asset.meta.kit?.twoTone;
     u.mintUpper=uniform(new T.Vector4(...(tones?.white||[1,1,1]),tones?.line||0));
     u.grilleIndex=uniform(tones?.grille??-1);
+    u.kitBegin=uniform(asset.meta.kit?.base??asset.parts.length);
     Object.assign(u,await (maps||prepareChannels(small)));
     u.mire=uniform(0);
     u.streetMap=uniform(null);u.streetSun=uniform(null);u.street=uniform(new T.Vector4());
@@ -439,7 +488,7 @@ export async function makePaint(asset,small,maps) {
                 mat4 rest=memberPose(memberIndex);
                 state=vec4(rest[0].w,rest[1].w,rest[2].w,rest[3].w);
                 vec3 objectNormal=mat3(rest)*unpackUnitNormal(normal.xy);
-                grille=float(abs(memberIndex-grilleIndex)<.25);
+                sheetId=memberIndex;
                 restPoint=restCoord(position);
                 if(state.z>1.){
                     mat4 section=memberPose(state.z+floor(uv.x*65535.+.5));
@@ -460,11 +509,18 @@ export async function makePaint(asset,small,maps) {
                 vec3 transformed=state.w>.5?(rest*vec4(restPoint,1.)).xyz:vec3(0.);
                 cutting=dot(transformed,sliceVector.xyz)-sliceVector.w;
                 `);
-            shader.fragmentShader=shared+functions+shader.fragmentShader
+            shader.fragmentShader=shared+poses+functions+shader.fragmentShader
                 .replace('vec4 diffuseColor = vec4( diffuse, opacity );',start)
                 .replace('#include <roughnessmap_fragment>','float roughnessFactor=gloss;')
                 .replace('#include <metalnessmap_fragment>','float metalnessFactor=alloy;')
-                .replace('#include <normal_fragment_maps>','if(id==1&&coatMode==0.)normal=microNormal(normal,-vViewPosition,enamelUV,bump);else if((pf051||up051)&&coatMode==0.)normal=microNormal(normal,-vViewPosition,lens051,slope051);')
+                .replace('#include <normal_fragment_maps>',`
+                    if(id==1){
+                        normal=pressedNormal(normal,faceDirection);
+                        nonPerturbedNormal=normal;
+                        if(coatMode==0.)normal=microNormal(normal,-vViewPosition,enamelUV,bump);
+                    }else if((pf051||up051)&&coatMode==0.)
+                        normal=microNormal(normal,-vViewPosition,lens051,slope051);
+                `)
                 .replace('#include <lights_physical_fragment>',T.ShaderChunk.lights_physical_fragment.replace('material.clearcoat = clearcoat;','material.clearcoat=coat;').replace('material.clearcoatRoughness = clearcoatRoughness;','material.clearcoatRoughness=gloss*.552;'))
                 .replace('#include <opaque_fragment>',end+'\n#include <opaque_fragment>');
         };

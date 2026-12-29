@@ -52,6 +52,43 @@ for(const [id,p] of meta.parts.entries()){
 for(const chunk of [...plan.chunks].reverse())expand(plan,chunk,out,data(tag(chunk.id)));
 assert.equal(createHash('sha256').update(out).digest('hex'),record.original);
 console.log('PASS',plan.base.count,'initial vertices,',plan.chunks.length,'packets reconstitute the complete offline vertex buffer');
+// Check the maps actually referenced by the page. A lossy normal map causes
+// block-shaped reflections, even when the mesh is correct.
+const grain=bytes('Normal');
+assert.equal(grain.toString('ascii',12,16),'VP8L');
+assert.equal(grain[20],0x2f);
+const dimension=grain.readUInt32LE(21);
+assert.deepEqual([1+(dimension&16383),1+((dimension>>>14)&16383)],[1024,1024]);
+assert.ok(!items['b-Normal'].small);
+for(const [map,size] of [[bytes('ORM'),3072],[read('docs/'+items['b-ORM'].small),1536]]){
+    assert.equal(map.toString('ascii',12,16),'VP8 ');
+    assert.deepEqual([map.readUInt16LE(26),map.readUInt16LE(28)],[size,size]);
+}
+// Tangent on the exterior paint must follow the side sheet and the stamped
+// nose. A normal averaged with the return points too far along the opening.
+const signed=new Int16Array(out.buffer,out.byteOffset,out.length);
+for(const compact of [false,true])for(const name of ['Кабина Л','Кабина П','Передок']){
+    const p=meta.parts.find(q=>q[0]===name);
+    const [indices,start,n]=compact?[light,p[13],p[14]]:[full,p[12],p[5]];
+    const front=name==='Передок';
+    let count=0;
+    for(const i of new Set(indices.subarray(start,start+n))){
+        const j=10*i;
+        if(out[j+6]!==1)continue;
+        const [x,y,z]=[0,1,2].map(k=>p[k+6]+out[j+k]*p[k+9]/65535);
+        if(front?!(Math.abs(x)>.251&&Math.abs(x)<.453&&z>.68&&z<.95):
+            !(y<-.18&&z>1.46&&z<1.835))continue;
+        let a=signed[j+4]/2047,b=signed[j+5]/2047;
+        const c=1-Math.abs(a)-Math.abs(b);
+        if(c<0)[a,b]=[(a<0?-1:1)*(1-Math.abs(b)),(b<0?-1:1)*(1-Math.abs(a))];
+        const len=Math.hypot(a,b,c);
+        assert.ok(front?(-b>.96*len&&Math.abs(a)<.13*len):
+            (Math.sign(x)*a>.98*len&&Math.abs(b)<.065*len),name+' normal at '+[x,y,z]);
+        count++;
+    }
+    assert.ok(count>7,name+' paint sample');
+}
+console.log('PASS contact maps, lossless enamel, window frames and grille normals at both detail levels');
 // Measure the actual indexed front surface of both headlights at both resolutions.
 // The coordinate system uses metres, with the nose facing -Y.
 for(const [label,forward,diameter,axis] of [
