@@ -1,5 +1,13 @@
 import * as T from 'three';
 import {V,world,local,clamp,tau,ease,lerp} from './asset.js';
+// Direct links to the glazing and the blind rear pressing. The gallery keeps
+// its existing contact sheets. The same close-ups work on all five variants.
+const bodyDetails={
+    ventR:['Правая форточка',[-2.086,-.291,1.679],[-.835,-.208,1.661],25.5],
+    ventL:['Левая форточка',[2.086,-.291,1.679],[.835,-.208,1.661],25.5],
+    rearCornerR:['Правая задняя стойка',[-2.065,3.717,1.603],[-.835,2.852,1.628],24.9],
+    rearCornerL:['Левая задняя стойка',[2.065,3.717,1.603],[.835,2.852,1.628],24.9]
+};
 export const kitViews={
     mintBadge:['Знак «1958»',[1.230,.513,1.323],[.931,.608,1.254],29],
     badge:['Знак «65 лет»',[1.276,.506,1.255],[.933,.608,1.214],25],
@@ -11,7 +19,7 @@ export const kitViews={
     carrier:['Лестница и калитка',[.67,7.352,1.545],[0,3.175,1.219],37]
 };
 export const views={
-    ...kitViews,
+    ...kitViews,...bodyDetails,
     hero:['Снаружи',[-5.65,-4.78,2.77],[0,1.14,.91],26],
     front:['Спереди',[0,-7.347,1.038],[0,1.094,1.038],21],
     rear:['Сзади',[4.917,7.605,2.684],[0,1.182,.923],26.5],
@@ -159,7 +167,7 @@ export class CameraRig {
         }else {
             let factor=Math.max(.768,1.196*h/cw,.729*h/ch);
             if(scene==='front')factor=Math.max(.891,.813*h/cw,.754*h/ch);
-            if(Object.hasOwn(kitViews,scene)||['wheel','headlight','marker','pillar','repeater','sill','fuelR','fuelL','axles','focus','shield'].includes(scene))factor=Math.max(.933,.867*h/cw,.835*h/ch);
+            if(Object.hasOwn(bodyDetails,scene)||Object.hasOwn(kitViews,scene)||['wheel','headlight','marker','pillar','repeater','sill','fuelR','fuelL','axles','focus','shield'].includes(scene))factor=Math.max(.933,.867*h/cw,.835*h/ch);
             // The broad wings extend 80 mm either side of the centre, with the left tip nearer the lens.
             if(scene==='mintBadge')factor=Math.max(factor,1.08*h/cw);
             // Keep the entire front door hinge inside the portrait crop.

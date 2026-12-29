@@ -10,6 +10,8 @@
 
 Все четыре правки есть у пяти машин в браузере и в Godot. Форма панели восстановлена по [фотографиям детали](https://zapchasti-vasileva3.ru/shop/UID_7143.html) и [машины в сборе](https://uaz.cz/en/gallery/vehicles/uaz/uaz-2206-country-van). Конструкцию оптики можно сверить с [рисунками 102 и 103 в каталоге УАЗ](https://www.uazcomplect.ru/upload/directory/catalog_buhanka_2001.pdf#page=226). Размеры здесь относятся к 3D-модели.
 
+Откройте крупным планом [правую форточку](https://superyarik.github.io/bukhanka/#ventR) или [левую](https://superyarik.github.io/bukhanka/#ventL). В меню «Кузов» выберите «Стёкла» и поверните форточку. Сравнить выштамповки под водостоком можно [справа](https://superyarik.github.io/bukhanka/#rearCornerR) и [слева](https://superyarik.github.io/bukhanka/#rearCornerL).
+
 ### Кабина и двигатель
 
 Откройте [моторный отсек](https://superyarik.github.io/bukhanka/#engine). Справа на виде сверху видна красная рукоятка масляного щупа. Его трубка уходит за выпускной коллектор и входит в блок цилиндров.

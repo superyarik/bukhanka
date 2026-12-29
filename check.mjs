@@ -67,6 +67,13 @@ for(const [map,size] of [[bytes('ORM'),3072],[read('docs/'+items['b-ORM'].small)
 // Tangent on the exterior paint must follow the side sheet and the stamped
 // nose. A normal averaged with the return points too far along the opening.
 const signed=new Int16Array(out.buffer,out.byteOffset,out.length);
+function decodedNormal(offset){
+    let a=signed[offset+4]/2047,b=signed[offset+5]/2047;
+    const c=1-Math.abs(a)-Math.abs(b);
+    if(c<0)[a,b]=[(a<0?-1:1)*(1-Math.abs(b)),(b<0?-1:1)*(1-Math.abs(a))];
+    const len=Math.hypot(a,b,c);
+    return [a/len,b/len,c/len];
+}
 for(const compact of [false,true])for(const name of ['Кабина Л','Кабина П','Передок']){
     const p=meta.parts.find(q=>q[0]===name);
     const [indices,start,n]=compact?[light,p[13],p[14]]:[full,p[12],p[5]];
@@ -78,17 +85,53 @@ for(const compact of [false,true])for(const name of ['Кабина Л','Каби
         const [x,y,z]=[0,1,2].map(k=>p[k+6]+out[j+k]*p[k+9]/65535);
         if(front?!(Math.abs(x)>.251&&Math.abs(x)<.453&&z>.68&&z<.95):
             !(y<-.18&&z>1.46&&z<1.835))continue;
-        let a=signed[j+4]/2047,b=signed[j+5]/2047;
-        const c=1-Math.abs(a)-Math.abs(b);
-        if(c<0)[a,b]=[(a<0?-1:1)*(1-Math.abs(b)),(b<0?-1:1)*(1-Math.abs(a))];
-        const len=Math.hypot(a,b,c);
-        assert.ok(front?(-b>.96*len&&Math.abs(a)<.13*len):
-            (Math.sign(x)*a>.98*len&&Math.abs(b)<.065*len),name+' normal at '+[x,y,z]);
+        const [a,b]=decodedNormal(j);
+        assert.ok(front?(-b>.96&&Math.abs(a)<.13):
+            (Math.sign(x)*a>.98&&Math.abs(b)<.065),name+' normal at '+[x,y,z]);
         count++;
     }
     assert.ok(count>7,name+' paint sample');
 }
 console.log('PASS contact maps, lossless enamel, window frames and grille normals at both detail levels');
+// The glass and the 4.8 mm return use separate normals. The twelve support loops
+// of the rear stampings must survive the initial compact stream as well.
+for(const p of meta.parts.filter(p=>p[3]===1||/^Угол [ЛП]$/.test(p[0]))){
+    const glass=p[3]===1;
+    assert.equal(p[5],p[14],p[0]+' compact draw');
+    for(const [buffer,pos,count] of [[full,p[12],p[5]],[light,p[13],p[14]]]){
+        const idx=buffer.subarray(pos,pos+count);
+        const point=i=>[0,1,2].map(k=>p[k+6]+out[10*i+k]*p[k+9]/65535);
+        if(glass){
+            const basis=Math.min(Math.abs(p[6]),Math.abs(p[6]+p[9]))>.80&&p[9]<.1?0:1;
+            const face=new Set(),edge=new Set();
+            for(let i=0;i<idx.length;i+=3){
+                const [a,b,c]=Array.from(idx.subarray(i,i+3),point);
+                const [x,y,z]=b.map((v,k)=>v-a[k]),[X,Y,Z]=c.map((v,k)=>v-a[k]);
+                const cross=[y*Z-z*Y,z*X-x*Z,x*Y-y*X];
+                const rim=Math.abs(cross[basis])<.7*Math.hypot(...cross);
+                for(const j of idx.subarray(i,i+3)){
+                    (rim?edge:face).add(j);
+                    if(!rim&&basis===0)assert.ok(Math.abs(decodedNormal(10*j)[1])<.001,p[0]+' lateral tilt');
+                }
+            }
+            assert(face.size>edge.size&&edge.size>0,p[0]);
+            for(const i of edge)assert.ok(!face.has(i),p[0]+' blended glass edge');
+        }else{
+            // Count all four tangent runs, excluding both the lip and the hidden inner sheet.
+            const rows=[0,0,0,0];
+            for(const i of new Set(idx)){
+                if(out[10*i+6]!==1)continue;
+                const [,y,z]=point(i),u=y-2.909,v=z-1.647;
+                if(Math.abs(u)<.062&&Math.abs(Math.abs(v)-.1965)<.012)rows[+(v>0)]++;
+                if(Math.abs(v)<.138&&Math.abs(Math.abs(u)-.121)<.012)rows[2+Number(u>0)]++;
+            }
+            assert.ok(Math.min(...rows)>60,p[0]+' sparse stamping '+rows);
+        }
+    }
+}
+assert.equal(meta.parts.filter(p=>p[3]===1).length,17);
+assert.equal(meta.parts.filter(p=>/^Угол [ЛП]$/.test(p[0])).length,2);
+console.log('PASS 17 independent glass rims and two formed corners at both detail levels');
 // Measure the actual indexed front surface of both headlights at both resolutions.
 // The coordinate system uses metres, with the nose facing -Y.
 for(const [label,forward,diameter,axis] of [
@@ -323,7 +366,7 @@ const download='/releases/download/godot-v'+version+'/UAZ-Bukhanka-Godot-v'+vers
 assert.ok(intro.includes('godot/README.md')&&intro.includes(download+')')&&intro.includes(download+'.sha256)'));
 assert.ok(readme('godot/README.md').includes(download+')'));
 assert.ok(readme('godot/project.godot').includes('v'+version));
-for(const key of ['engine','levers','shifter','headlight','left','pillar','marker','repeater','sill'])assert.ok(intro.includes('https://superyarik.github.io/bukhanka/#'+key));
+for(const key of ['engine','levers','shifter','headlight','left','pillar','marker','repeater','sill','ventL','ventR','rearCornerL','rearCornerR'])assert.ok(intro.includes('https://superyarik.github.io/bukhanka/#'+key));
 assert.ok(readme('godot/project.godot').includes('run/main_scene="res://test.tscn"'));
 for(const f of ['test.tscn','smoke.gd','test.gd','expedition.gd','expedition.gdshader','mint.gdshader','expedition.json','vehicle/UAZ-390995-Trim.glb','vehicle/UAZ-390995-Trim.glb.import','yard/range.gd','yard/mechanisms.wav','yard/mechanisms.wav.import','yard/driver.glb','pivots.json','colliders.json','Играть.command','run.sh','Play.cmd']){
     assert.ok(read('godot/'+f).length>20,f);

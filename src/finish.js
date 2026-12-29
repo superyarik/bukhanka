@@ -124,7 +124,7 @@ float droplets(vec2 pt,float t,float dry){
     return (round0*(.2+.411*sat(pos.y/.12))+.311*rim)*smoothstep(.04,.48,cycle*dry)*sat(2.-aa*5.);
 }
 uniform mat3 normalMatrix;
-// The 5 die profiles are sampled from shape.py, in the unused strip of the
+// Small die profiles are sampled from shape.py in the unused strip of the
 // existing normal map. UV and position are both measured before door motion.
 vec3 pressedNormal(vec3 base,float face){
     vec3 p=restPoint;
@@ -134,11 +134,8 @@ vec3 pressedNormal(vec3 base,float face){
         // The rear corners wrap round the body. The UV carries the original
         // parameter of the loft, as opposed to the final, foreshortened X.
         float u=abs(3.42-5.46*enamelUV.y);
-        tile=4.;
-        q=(vec2(p.z,u)-vec2(.976,.862))/vec2(.229,.130);
-    }else if(p.y>2.77&&enamelUV.x<.7){
         tile=3.;
-        q=(p.zy-vec2(1.647,2.909))/vec2(.222,.137);
+        q=(vec2(p.z,u)-vec2(.976,.862))/vec2(.229,.130);
     }else if(p.x<-.895&&abs(p.y-.632)<.115){
         tile=2.;
         q=(p.zy-vec2(1.182,.632))/vec2(.112,.115);
@@ -151,7 +148,7 @@ vec3 pressedNormal(vec3 base,float face){
     vec2 st=(vec2(12.+tile*200.,926.)+vec2(96.,47.)*(1.+q))/1024.;
     vec3 n=texture2D(stipple,st).xyz*2.-1.;
     // The side samples are off the right-hand door, the tail off the left rear.
-    n.x*=sign(p.x)*(tile==4.?1.:-1.);
+    n.x*=sign(p.x)*(tile==3.?1.:-1.);
     vec3 lit=normalMatrix*mat3(memberPose(sheetId))*n;
     return normalize(mix(normalize(lit)*face,base,smoothstep(.82,1.,edge)));
 }
@@ -230,7 +227,10 @@ if(id==1){
     alloy=.146;
     coat=.647;
     float gu=grain(restPoint*49.)*ageing;
-    albedo=mix(albedo,vec3(.11,.091,.053),gu*.19);
+    // The gasket occludes diffuse light. Multiplying the specular reflection
+    // by the same vertex factor projected the rim triangles onto the glass.
+    albedo=mix(albedo,vec3(.11,.091,.053),gu*.19)*contact;
+    contact=1.;
 }else if(id==40||id==49) {
     gloss=id==49?.118:.069;alloy=.376;coat=.931;
     albedo=id==49?vec3(.036,.054,.047):vec3(.602,.656,.577);
