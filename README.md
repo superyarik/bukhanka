@@ -2,6 +2,14 @@
 
 [**Открыть модель на телефоне или компьютере**](https://superyarik.github.io/bukhanka/) · [**Запустить в Godot**](#за-рулём-в-godot)
 
+### Рулевой привод · 11.5
+
+В «Обзоре» откройте [«Рулевой привод»](https://superyarik.github.io/bukhanka/#steering) и нажмите **«Крутить руль»**. Переключите **«Валы» → «Сошка» → «Тяги»**. Две крестовины передают вращение от руля на вход редуктора. Сошка качается вдоль машины, продольная тяга поворачивает левый кулак, а поперечная связывает его с правым.
+
+Поставьте анимацию на паузу и измените **ход** и **крен моста**. Редуктор остаётся на раме, а мост перемещается вместе с колёсами. При повороте внутреннее колесо отклоняется сильнее наружного. На [«Экспедиции»](https://superyarik.github.io/bukhanka/?variant=orange#steering) в режиме «Тяги» можно снять и вернуть трубчатую защиту. Поворот колёс при этом продолжается.
+
+Компоновка сверена по [руководству УАЗ](https://www.uaz.ru/data/uploads/uaz/originals/manual-sgr-okt-2024.pdf#page=111), [фотографиям днища](https://antikorclub.ru/uaz_3909) и [переднему мосту с тягами](https://autodetal4x4.ru/product/most-perednij-uaz-452-spajser-tyaga-soshki-pod-gur-37-8/). Формы и часть размеров восстановлены по фотографиям. Зазоры относятся к модели. Гидравлический контур усилителя в симуляцию не входит.
+
 ### Кузов и оптика · 11.4
 
 Приблизьте [фару](https://superyarik.github.io/bukhanka/#headlight) и поверните машину к [виду сбоку](https://superyarik.github.io/bukhanka/#left). Углубление вокруг ободка плавно расширяется к решётке. У [подфарника](https://superyarik.github.io/bukhanka/#marker) наружный край площадки чуть выступает из крыла. В разделе «Свет» включите габариты и поворотники, чтобы увидеть обе секции в работе.
@@ -93,7 +101,7 @@ https://github.com/user-attachments/assets/f43ebde4-3862-4a92-a563-4616849f1d1c
 
 ## За рулём в Godot
 
-[**Скачать полигон 11.4 · ZIP · 79 МБ**](https://github.com/superyarik/bukhanka/releases/download/godot-v11.4/UAZ-Bukhanka-Godot-v11.4.zip) · [Исходники и управление](godot/README.md) · [SHA-256](https://github.com/superyarik/bukhanka/releases/download/godot-v11.4/UAZ-Bukhanka-Godot-v11.4.zip.sha256)
+[**Скачать полигон 11.5 · ZIP · 81 МБ**](https://github.com/superyarik/bukhanka/releases/download/godot-v11.5/UAZ-Bukhanka-Godot-v11.5.zip) · [Исходники и управление](godot/README.md) · [SHA-256](https://github.com/superyarik/bukhanka/releases/download/godot-v11.5/UAZ-Bukhanka-Godot-v11.5.zip.sha256)
 
 1. Распакуйте архив целиком и откройте [Godot 4.8 Standard](https://godotengine.org/download/archive/4.8-stable/).
 2. Нажмите **Импорт**, выберите `project.godot` и дождитесь импорта. Если вы клонировали репозиторий, файл лежит в [godot/](godot/).

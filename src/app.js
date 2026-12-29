@@ -477,7 +477,7 @@ class Viewer {
             highway:()=>this.changeRoute(false),urban:()=>this.changeRoute(true),
             lap:()=>this.lap.open(),lapPlay:()=>this.lap.toggle(),lapPrev:()=>this.lap.seek(Math.round(this.lap.frame)),lapNext:()=>this.lap.seek(Math.round(this.lap.frame)+2),
             mirrors:()=>this.mirrors.open(),mirrorFocus:()=>this.mirrors.view(),mirrorReset:()=>this.mirrors.reset(),
-            brakes:()=>this.bench.open('brakes'),salon:()=>this.bench.open('salon'),
+            brakes:()=>this.bench.open('brakes'),steerRig:()=>this.bench.open('brakes','gap'),salon:()=>this.bench.open('salon'),
             motor:()=>this.bench.open('motor'),
             motNext:()=>this.bench.motor.step(1),motPrev:()=>this.bench.motor.step(-1),
             motFire:()=>this.bench.motor.next(),

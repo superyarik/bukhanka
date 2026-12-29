@@ -279,7 +279,7 @@ export async function makeStudio(renderer,model,small,source=preloadStudio(small
         scene.environment=route&&exterior?exterior:texture;
         scene.environmentRotation.y=route?(s.yaw||0):0.;
         if(road)road.visible(route,s,renderer,camera);
-        if(route||s.slice||s.single!=null||showLap)ground.floor.visible=false;
+        if(s.noGround||route||s.slice||s.single!=null||showLap)ground.floor.visible=false;
         const dark=!!s.dark;
         const chassis=camera.position.y<.122||s.cut==='chassis'||s.cut==='drive'||s.cut==='power';
         const extra=s.explode>.07||s.only||s.slice;

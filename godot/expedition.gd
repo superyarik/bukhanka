@@ -172,7 +172,9 @@ func load_level(lod: int):
             node=host.visuals[lod][WHEELS.find(name_key)]
         else:
             node=stock.find_child(name_key,true,false) as MeshInstance3D
-            assert(node!=null and node.position.distance_to(part.position)<.00005,name_key)
+            assert(node!=null,name_key)
+            var seat:Vector3=host.linkage.rest.get(name_key,node.position)
+            assert(seat.distance_to(part.position)<.00005,name_key)
         var overrides:=[]
         if node.mesh:
             for j in node.mesh.get_surface_count():
@@ -198,7 +200,7 @@ func load_level(lod: int):
             assigned.append(mat)
         record.kit=[part.mesh,assigned]
         bindings.append(record)
-    assert(bindings.size()==15 and attachments.size()==2)
+    assert(bindings.size()==15+host.linkage.levels[lod].size() and attachments.size()==2)
     levels.append({"bindings":bindings,"enamel":enamel,"solid":solid,"joints":attachments,
         "trim":fit_trim(lod,original,attachments)})
     kit.free()

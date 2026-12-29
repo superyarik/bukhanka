@@ -183,6 +183,10 @@ export class Vehicle {
             for(const x of [a.x,b.x])for(const y of [a.y,b.y])for(const z of [a.z,b.z])points.push(x,y,z);
             this.support.push({points,part:p});
         }
+        // Identify the moving members by their exported Blender parents.
+        for(const [key,ids] of Object.entries(rig.pins)){
+            for(const i of ids)this.parts[i].mechanism=key;
+        }
         this.coupled=solver(rig,this.parts);
         this.train=geartrain(rig,this.parts);
         this.flex=lineRig(this);
@@ -317,7 +321,7 @@ export class Vehicle {
                 for(const p of tr.nodes)p.matrix.premultiply(m);
             }
         }
-        this.coupled(s);
+        this.steeringAngles=this.coupled(s);
         this.train(s);
         if(s.engine)for(const d of this.rig.motors) {
             rotate(m,d.axis,d.o,s.engine*d.ratio);
@@ -341,7 +345,8 @@ export class Vehicle {
             else if(s.visible)on=s.visible(p,s);
             else if(s.only==='rearPair')on=p.section==='Door_RL'||p.section==='Door_RR'||p.section==='back';
             else if(s.only)on=s.only===p.section;
-            else if(s.cut==='chassis')on=running.has(p.section);
+            else if(s.cut==='chassis')on=running.has(p.section)||
+                (!!s.frontKit&&p.section==='frontB'&&(!p.guard||s.frontKit==='on'));
             else if(s.cut==='drive')on=mechanical.has(p.section);
             else if(s.cut==='power')on=chassisOnly.has(p.section);
             else if(s.cut==='roof')on=!freeRoof.has(p.section);
@@ -380,7 +385,13 @@ export class Vehicle {
         }
         if(s.LiftF||s.LiftR||s.BankF||s.BankR)for(const p of this.leaves){
             const tag=p.center.y<1?'F':'R';
-            this.poseData[16*p.i+11]=(s['Lift'+tag]||0)*.001-Math.sign(p.center.x)*.44*Math.sin((s['Bank'+tag]||0)*Math.PI/180);
+            const b=Math.sin((s['Bank'+tag]||0)*Math.PI/180),lift=(s['Lift'+tag]||0)*.001;
+            // Keep the service switch in the integer part. The front spring
+            // pad follows the axle as a rigid section, including its roll.
+            if(tag==='F'){
+                this.poseData[16*p.i+7]+=.125+b;
+                this.poseData[16*p.i+11]=lift;
+            }else this.poseData[16*p.i+11]=lift-Math.sign(p.center.x)*.44*b;
         }
         this.flex(s);
         if(box.isEmpty()){

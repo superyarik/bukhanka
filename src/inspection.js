@@ -7,7 +7,7 @@ import {world,V,tau,clamp,lerp,wrap,ease} from './asset.js';
 
 const bviews={
     wheel:'Колесо в сборе',open:'Без колеса',drum:'Под барабаном',
-    pistons:'Поршни',disc:'Диск',back:'Изнутри',gap:'Зазор у рессор'
+    pistons:'Поршни',disc:'Диск',back:'Изнутри',gap:'Рулевой привод'
 };
 const tags=['Door_Side','Door_RL','Door_RR'];
 import {Motor} from './motor.js';
@@ -15,6 +15,8 @@ const names=['salon','brakes','transfer','motor'];
 const formats=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
 const mm=x=>formats.format(x)+' мм';
 const shoe=x=>Math.abs(x)<.005?0:x;
+const inColumn=p=>p.group==='Steering'||/^(Steer_|Cross_|Pitman$)/.test(p.mechanism||'')
+    ||/^(Картер рулевого механизма|Втулка вала сошки)$/.test(p.name);
 const racks=new Set(['claw','seal','inlet','cylinder','piston','slide']);
 function track(data){
     let total=0;
@@ -85,9 +87,13 @@ export class Inspection {
                 drum:[[1.329,-.211,.543],[.71,0,.372],31],
                 disc:[[1.189,-.341,.603],[.728,.006,.374],32],
                 pistons:[[1.016,.226,.515],[.662,.123,.37],28],
-                gap:[[.466,-.712,-.62],[.372,-.129,.37],43]
+                gap:({
+                    rods:a.expedition?[[.595,-1.186,-1.121],[.286,-.346,.413],41]:[[.636,-1.121,-1.032],[.425,-.257,.415],38],
+                    pitman:[[.942,-1.063,.041],[.495,-.576,.523],37],
+                    shafts:[[2.044,-1.126,1.258],[.49,-.451,.875],44]
+                })[this.steerView]
             })[this.layer];
-            const at=([x,y,z])=>[sign*x,y+(this.front?0:2.30),z];
+            const at=([x,y,z])=>[(this.gap&&this.steerView!=='rods'?1:sign)*x,y+(this.front?0:2.30),z];
             cam.load('focus',true,[bviews[this.layer],at(eye),at(target),fov]);
         }
         a.request();
@@ -111,6 +117,7 @@ export class Inspection {
             this.axle=view==='drum'?'R':'F';this.side='L';
             this.layer=view||'open';
             this.press=0;this.speed=0;this.rev=0;this.steer=this.gap?23:0;
+            this.steerView='rods';this.steerShield='on';this.axleLift=0;this.axleBank=0;
         }
         a.ui.change(key,false);
         this.setView();a.ui.refresh();
@@ -146,15 +153,25 @@ export class Inspection {
         }else if(k==='pressure')this.press=v*.01;
         else if(k==='rotor'){this.rev=v/360;this.speed=0}
         else if(k==='wheelAngle')this.steer=v;
+        else if(k==='axleLift')this.axleLift=v;
+        else if(k==='axleBank')this.axleBank=v;
         if(k!=='pressure'||this.shoes)this.running=false;
         this.a.ui.refresh();this.a.request();
     }
     choose(k,v){
-        this.running=false;this.speed=0;
+        // Changing the viewpoint or unbolting the guard leaves the phase
+        // and wheel angle intact. Only controls that set a pose stop playback.
+        if(k==='steerShield'){
+            this.steerShield=v;
+            this.a.ui.refresh();this.a.request();return;
+        }
+        if(!(this.gap&&(k==='steerView'||k==='brakeSide')))this.running=false;
+        this.speed=0;
         if(k==='brakeAxle'){
             this.axle=v;this.layer=this.front?'open':'drum';this.steer=0;
         }
         if(k==='brakeSide')this.side=v;
+        if(k==='steerView')this.steerView=v;
         if(k==='brakeLayer'){
             this.layer=v;this.steer=this.gap?23:0;
         }
@@ -206,7 +223,15 @@ export class Inspection {
             s.Tyres=s.travel=s.frontTravel=this.rev*tau*.369;
             s.ShaftF=s.ShaftR=wrap(this.rev*4.625)*tau*.369/4.625;
             if(!this.gap){s.only='brakes';s.visible=displayed;s.corner=this.corner;s.layer=this.layer}
-            else s.cut='chassis';
+            else{
+                s.cut='chassis';
+                s.LiftF=this.axleLift;s.BankF=this.axleBank;
+                if(this.steerView==='shafts'){s.visible=inColumn;s.noGround=true}
+                if(this.steerView==='rods'&&this.a.expedition){
+                    s.frontKit=this.steerShield;
+                    s.Shield=0;
+                }
+            }
         }
     }
     sync(icon){
@@ -214,8 +239,14 @@ export class Inspection {
         if(this.casing)return this.box.sync(icon);
         if(!this.active)return;
         const play=document.querySelector('[data-do="benchPlay"]');
-        const text=this.running?'Пауза':this.salon?'Пройти':this.gap?'Повернуть руль':this.shoes?'Нажать педаль':'Вращать';
+        const text=this.running?'Пауза':this.salon?'Пройти':this.gap?'Крутить руль':this.shoes?'Нажать педаль':'Вращать';
         if(play&&play.textContent!==text)play.innerHTML=icon(this.running?'pause':'play')+'<span>'+text+'</span>';
+        if(this.gap&&this.a.model.steeringAngles){
+            const {wheel,arm}=this.a.model.steeringAngles;
+            const fmt=x=>formats.format(Math.round(x*10)/10||0)+'°';
+            const a=document.getElementById('armSpin'),w=document.getElementById('wheelSpin');
+            if(a&&w){a.textContent=fmt(arm);w.textContent=fmt(wheel)}
+        }
         const read=document.getElementById('pistonTravel');
         if(read)read.textContent=mm(shoe(this.press*(this.front?.22:.564378)));
     }

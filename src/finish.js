@@ -3,6 +3,7 @@ import * as T from 'three';
 import {V,clamp} from './asset.js';
 import {readBytes} from './payload.js';
 import {west} from './street_light.js';
+import steer from './steer.json' with {type:'json'};
 
 const uniform=value=>({value});
 const vertexCode=`
@@ -29,7 +30,29 @@ mat4 memberPose(float part){
     return mat4(texelFetch(partPose,uv0,0),texelFetch(partPose,uv0+ivec2(1,0),0),texelFetch(partPose,uv0+ivec2(2,0),0),texelFetch(partPose,uv0+ivec2(3,0),0));
 }
 `;
-export const boneCode=vertexCode+poses;
+// Match the three Blender shape keys on the front leaf pack. The weight
+// and its first derivative are continuous at the seat and at both eyes.
+const springCode=`
+void deflect(inout vec3 p,inout vec3 n,float bank,float lift){
+    if(bank==0.){
+        float t=(p.y-2.3)/.551;
+        p.z+=lift*max(0.,1.-t*t);
+        if(abs(t)<1.)n.y+=2.*t*lift*n.z/.551;
+    }else{
+        float t=clamp((abs(p.y)-${steer.springLand})/(${steer.springFlexEnd}-${steer.springLand}),0.,1.);
+        float w=(1.-t*t)*(1.-t*t);
+        float dw=-4.*t*(1.-t*t)*sign(p.y)/(${steer.springFlexEnd}-${steer.springLand});
+        float s=bank-.125, c=sqrt(1.-s*s)-1.;
+        mat2 r=mat2(c,-s,s,c);
+        vec2 d=r*vec2(p.x,p.z-.369)+vec2(0.,lift);
+        p.xz+=w*d;
+        n.xz=transpose(inverse(mat2(1.)+w*r))*n.xz;
+        n.y-=dot(dw*d,n.xz);
+    }
+    n=normalize(n);
+}
+`;
+export const boneCode=vertexCode+poses+springCode;
 const shared=`
 uniform vec4 sliceVector;
 varying float cutting;
@@ -58,21 +81,20 @@ uniform vec2 beltPhase;
 // Industrial stencil on the outer face, phased by actual pitch-line travel.
 float bandPrint(vec2 uv) {
     bool outer=uv.y>.5;
-    float t=(uv.x-(outer?beltPhase.y:beltPhase.x))*(outer?1054.:1220.);
-    float x=mod(t,outer?263.5:305.);
+    float t=(uv.x-(outer?beltPhase.y:beltPhase.x))*(outer?${steer.pumpBelt}:1220.);
+    float x=mod(t,outer?${steer.pumpBelt/4}:305.);
     float y=(uv.y-(outer?.75:.25))*(21.36/.46);
     float d=abs(y);
     float stripe=min(abs(x-3.)-1.6,min(abs(x-8.)-.77,abs(x-10.6)-.76));
     float aa=clamp(fwidth(t),.13,4.);
     float ink=(1.-smoothstep(-aa,aa,stripe))*(1.-smoothstep(8.,9.2,d));
-    if(x>15.&&x<93.&&d<6.4){
+    if(x>15.&&x<(outer?42.:93.)&&d<6.4){
         int n=int((x-15.)/9.);
         int col=int(mod(x-15.,9.)/1.5);
         int row=int((6.4-y)/1.82);
         if(col<4&&row<7){
             int digit=n==0?0x6988e96:n==1?0xe99e888:n==2?0x99acaa9:n==4?0x2622227:
-              n==5?(outer?0x6999996:0x691248f):n==6?(outer?0xf88e196:0x691248f):
-              n==7?(outer?0x11359f1:0x6999996):0;
+              n==5||n==6?0x691248f:n==7?0x6999996:0;
             ink=max(ink,float((digit>>(27-(row*4+col)))&1)*(1.-smoothstep(.7,3.,aa)));
         }
     }
@@ -487,19 +509,18 @@ export async function makePaint(asset,small,maps) {
                 .replace('#include <beginnormal_vertex>',`
                 mat4 rest=memberPose(memberIndex);
                 state=vec4(rest[0].w,rest[1].w,rest[2].w,rest[3].w);
-                vec3 objectNormal=mat3(rest)*unpackUnitNormal(normal.xy);
+                vec3 objectNormal=unpackUnitNormal(normal.xy);
                 sheetId=memberIndex;
                 restPoint=restCoord(position);
                 if(state.z>1.){
                     mat4 section=memberPose(state.z+floor(uv.x*65535.+.5));
                     restPoint=(section*vec4(restPoint,1.)).xyz;
                     objectNormal=mat3(section)*objectNormal;
-                }else if(state.z!=0.){
-                    float t=(restPoint.y-step(1.,restPoint.y)*2.3)/.551;
-                    restPoint.z+=state.z*max(0.,1.-t*t);
-                    objectNormal.y+=2.*t*state.z*objectNormal.z/.551;
-                    objectNormal=normalize(objectNormal);
+                }else if(state.z!=0.||fract(state.y)!=0.){
+                    deflect(restPoint,objectNormal,fract(state.y),state.z);
+                    state.y=floor(state.y);
                 }
+                objectNormal=mat3(rest)*objectNormal;
                 int id=int(surfaceInfo.x+.5);
                 swatch=texelFetch(palette,ivec2(id,0),0);
                 finish=vec4(surfaceInfo.x,texelFetch(palette,ivec2(id,1),0).r,mod(surfaceInfo.y,256.)/255.,floor(surfaceInfo.y/256.)/255.);
@@ -533,7 +554,7 @@ export async function makePaint(asset,small,maps) {
         u.sliceVector.value.fromArray(state.sliceVector||[0,0,0,20]);
         u.weather.value.set(road?(state.land%4===2?1:state.land%4===3?-1:0):0,state.tourTime||0,state.weep||0,state.wipers||0);
         u.ageing.value=wear;
-        u.beltPhase.value.set((state.engine||0)*66/1220%1,(state.engine||0)*63/1054%1);
+        u.beltPhase.value.set((state.engine||0)*66/1220%1,(state.engine||0)*63/steer.pumpBelt%1);
         const isolate=state.single!=null ? 1 : state.only==='brakes' ? .74 : state.only ? .36 : state.service ? .21 : 0;
         u.blown.value=isolate+(1-isolate)*(.57*clamp(explode/.68)+.43*clamp((explode-.68)/.32));
         u.mire.value=road&&state.land===4?(state.mire||0):0;
@@ -563,9 +584,9 @@ export function inkPass(model,paint,scene){
             mat4 q=memberPose(memberIndex);
             vec3 p=restCoord(position);
             if(q[2].w>1.)p=(memberPose(q[2].w+floor(uv.x*65535.+.5))*vec4(p,1.)).xyz;
-            else if(q[2].w!=0.){
-                float t=(p.y-step(1.,p.y)*2.3)/.551;
-                p.z+=q[2].w*max(0.,1.-t*t);
+            else if(q[2].w!=0.||fract(q[1].w)!=0.){
+                vec3 n=vec3(0.,0.,1.);
+                deflect(p,n,fract(q[1].w),q[2].w);
             }
             vec3 point=(q*vec4(p,1.)).xyz;
             keep=dot(point,sliceVector.xyz)-sliceVector.w;

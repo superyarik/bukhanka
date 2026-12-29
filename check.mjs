@@ -366,14 +366,31 @@ const download='/releases/download/godot-v'+version+'/UAZ-Bukhanka-Godot-v'+vers
 assert.ok(intro.includes('godot/README.md')&&intro.includes(download+')')&&intro.includes(download+'.sha256)'));
 assert.ok(readme('godot/README.md').includes(download+')'));
 assert.ok(readme('godot/project.godot').includes('v'+version));
-for(const key of ['engine','levers','shifter','headlight','left','pillar','marker','repeater','sill','ventL','ventR','rearCornerL','rearCornerR'])assert.ok(intro.includes('https://superyarik.github.io/bukhanka/#'+key));
+for(const key of ['steering','engine','levers','shifter','headlight','left','pillar','marker','repeater','sill','ventL','ventR','rearCornerL','rearCornerR'])assert.ok(intro.includes('https://superyarik.github.io/bukhanka/#'+key));
 assert.ok(readme('godot/project.godot').includes('run/main_scene="res://test.tscn"'));
-for(const f of ['test.tscn','smoke.gd','test.gd','expedition.gd','expedition.gdshader','mint.gdshader','expedition.json','vehicle/UAZ-390995-Trim.glb','vehicle/UAZ-390995-Trim.glb.import','yard/range.gd','yard/mechanisms.wav','yard/mechanisms.wav.import','yard/driver.glb','pivots.json','colliders.json','Играть.command','run.sh','Play.cmd']){
+for(const f of ['test.tscn','smoke.gd','test.gd','steering.gd','steering.json','expedition.gd','expedition.gdshader','mint.gdshader','expedition.json','vehicle/UAZ-390995-Trim.glb','vehicle/UAZ-390995-Trim.glb.import','yard/range.gd','yard/mechanisms.wav','yard/mechanisms.wav.import','yard/driver.glb','pivots.json','colliders.json','Играть.command','run.sh','Play.cmd']){
     assert.ok(read('godot/'+f).length>20,f);
 }
+assert.match(readme('godot/steering.gd.uid').trim(),/^uid:\/\/[a-z0-9]+$/);
+const linkage=JSON.parse(readme('src/steer.json'));
+const physics=JSON.parse(readme('godot/steering.json'));
+for(const [k,value] of Object.entries(linkage))assert.deepEqual(physics[k],value,'Steering mismatch: '+k);
+assert.equal(linkage.sectorRatio,17.6);
+assert.equal(physics.pivots.length,4);
+for(const [n,p] of physics.pivots.entries()){
+    for(const k of ['Pitman','Drag_Link','Steering_Link','Axle_F','Kingpin_L','Kingpin_R','Prop_F','Sleeve_F'])
+        assert.ok(p[k]?.length===3 && p[k].every(Number.isFinite),k);
+    assert.equal(Boolean(p.Leaf_F),n<3);
+    if(n<2)assert.ok(p.Cross_Lower && p.Cross_Upper && p.Steer_Input);
+}
+assert.ok(readme('godot/test.gd').includes('res://steering.gd'));
+console.log('PASS steering geometry shared between Three.js and all four Godot LODs');
 for(const key of ['v10','Expedition'])for(let n=0;n<4;n++){
     const name='godot/vehicle/UAZ-'+key+'-LOD'+n+'.glb',b=read(name);
     assert.ok(b.toString('ascii',0,4)==='glTF'&&b.readUInt32LE(4)===2&&b.readUInt32LE(8)===b.length);
+    const scene=JSON.parse(b.toString('utf8',20,20+b.readUInt32LE(12)));
+    const names=new Set(scene.nodes.map(node=>node.name));
+    for(const k of Object.keys(physics.pivots[n]))assert.ok(names.has(k),name+' missing '+k);
     assert.ok(read('godot/vehicle/LOD'+n+'-Mint.png').length>1000);
     assert.ok(read(name+'.import').length>0 && read('godot/vehicle/LOD'+n+'-Lights.png').length>1000);
 }

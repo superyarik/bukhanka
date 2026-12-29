@@ -1,6 +1,6 @@
 config_version=5
 [application]
-config/name="УАЗ Буханка • v11.4 / Полигон"
+config/name="УАЗ Буханка • v11.5 / Полигон"
 run/main_scene="res://test.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 [display]

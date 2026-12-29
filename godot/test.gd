@@ -4,6 +4,7 @@ const OFFSET = Vector3(0, -0.75, 1.15)
 const OPEN = {"Door_FL": -73., "Door_FR": 73., "Door_Side": 89., "Door_RL": -93., "Door_RR": 93.}
 const BANDS = [10., 23., 48.]
 var rig := VehicleBody3D.new()
+var linkage := preload("res://steering.gd").new()
 var tires: Array[VehicleWheel3D] = []
 var body_levels: Array[Node3D] = []
 var visuals := []
@@ -206,6 +207,7 @@ func _ready():
         rig.add_child(level)
         level.position = OFFSET
         body_levels.append(level)
+        linkage.register_level(level,n)
         optics.append(circuit_material(level,n))
         for key in pivots:
             if key=="Body":continue
@@ -491,7 +493,8 @@ func sync_animation():
         var t:=ease_open
         if edition.enabled and key in ["Door_RL","Door_RR"]:t=edition.fraction("Doors",ease_open)
         drive_axis(view,key,deg_to_rad(pivots[key].degrees)*t)
-    drive_axis(view,"Steering",rig.steering*16.197)
+    var hand:=linkage.update(active,rig.steering,OFFSET,tires,visuals[active])
+    drive_axis(view,"Steering",hand)
     for side in ["L","R"]:
         var key := "Wiper_"+str(side)
         drive_axis(view,key,deg_to_rad(pivots[key].degrees)*.5*(1.-cos(sweep)))
