@@ -151,7 +151,27 @@ function footprint(renderer,model,small) {
     }
     return {floor,update,u};
 }
-function lampGlare(scene) {
+function lampGlare(scene,model) {
+    // The glare forms in the camera. Testing the whole billboard against the
+    // body cuts a sharp crescent through the halo at oblique viewing angles.
+    // Instead test the visible part of the lens against the front accessories.
+    const guard={state:{},compact:true,raw:model.raw,indexStreams:model.indexStreams,
+        parts:model.parts.filter(p=>p.mount==='Body'&&p.box.min.y<-.922&&p.box.max.z>.65&&p.box.min.z<1.38)};
+    const ray=new T.Ray(), samples=[[0,0],[-1,0],[1,0],[0,-1],[0,1],[-.65,-.65],[.65,.65],[-.65,.65],[.65,-.65]];
+    function transmission(item,eye){
+        if(!model.isCombi)return 1;
+        if(item.eye.distanceToSquared(eye)<1e-8)return item.transmission;
+        item.eye.copy(eye);
+        const turn=item.kind==='turn',at=item.sprite.position;
+        let open=0;
+        for(const [x,y] of samples){
+            ray.origin.set(at.x+x*(turn?.036:.064),at.y+y*(turn?.016:.064),at.z);
+            ray.direction.subVectors(eye,ray.origin).normalize();
+            const obstacle=model.pick.call(guard,ray);
+            if(!obstacle||obstacle.point.distanceToSquared(ray.origin)>eye.distanceToSquared(ray.origin))open++;
+        }
+        return item.transmission=open/samples.length;
+    }
     const flare=new Uint8Array(4*128*128);
     for(let i=0;i<128;i++)for(let j=0;j<128;j++){
         const d=Math.hypot(i-63.5,j-63.5)/64.;
@@ -162,21 +182,25 @@ function lampGlare(scene) {
     tex.magFilter=T.LinearFilter;tex.needsUpdate=true;
     const items=[];
     for(const sign of [-1,1]){
-        for(const [x,y,z,kind,size,tint] of [[.596,-.977,1.045,'lamps',1.09,0xffddb4],[.658,-.981,.799,'turn',.48,0xff881a],[.839,3.33,.967,'stop',.54,0xff2411]]){
-            const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,color:tint,blending:T.AdditiveBlending,transparent:true,depthWrite:false}));
+        for(const [x,y,z,kind,size,tint] of [[.596,-.9215,1.045,'lamps',1.09,0xffddb4],[.658,-.926,.822,'turn',.48,0xff881a],[.839,3.33,.967,'stop',.54,0xff2411]]){
+            const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,color:tint,blending:T.AdditiveBlending,transparent:true,depthWrite:false,depthTest:kind==='stop'}));
             sprite.position.copy(world(V(sign*x,y,z)));
             sprite.scale.setScalar(size);
             sprite.renderOrder=6;scene.add(sprite);
-            items.push({sprite,kind,sign});
+            items.push({sprite,kind,sign,eye:V(Infinity,0,0)});
         }
     }
     return (s,camera)=>{
-        for(const {sprite,sign,kind} of items) {
+        for(const item of items) {
+            const {sprite,sign,kind}=item;
+            if(!s){sprite.visible=false;continue}
             const f=V().subVectors(camera.position,sprite.position).normalize().z;
             const face=kind==='stop'?-f:f;
             const light=kind==='lamps'?s.Lamps:kind==='turn'?(sign<0?s.right:s.left):s.Brake;
-            sprite.visible=!!(light&&!s.slice&&face>0&&!s.only&&!s.explode&&(!s.cut||s.cut==='roof'));
-            sprite.material.opacity=clamp(face*1.237)*(.59+(s.dark?.286:0))*(light||0);
+            sprite.visible=!!(light&&!s.slice&&face>0&&s.single==null&&!s.only&&!s.explode&&(!s.cut||s.cut==='roof'));
+            if(!sprite.visible)continue;
+            const visible=kind==='stop'?1:transmission(item,camera.position);
+            sprite.material.opacity=visible*clamp(face*1.237)*(.59+(s.dark?.286:0))*light;
         }
     };
 }
@@ -222,7 +246,7 @@ export async function makeStudio(renderer,model,small,source=preloadStudio(small
     const edges=inkPass(model,paint,scene),trace=highlighter(renderer,model);
     const ground=footprint(renderer,model,small);
     scene.add(ground.floor);
-    const glow=lampGlare(scene);
+    const glow=lampGlare(scene,model);
     function sun(color,power,x,y,z){
         const l=new T.DirectionalLight(color,power);
         l.position.set(x,y,z);
@@ -256,7 +280,6 @@ export async function makeStudio(renderer,model,small,source=preloadStudio(small
         scene.environmentRotation.y=route?(s.yaw||0):0.;
         if(road)road.visible(route,s,renderer,camera);
         if(route||s.slice||s.single!=null||showLap)ground.floor.visible=false;
-        glow(s,camera);
         const dark=!!s.dark;
         const chassis=camera.position.y<.122||s.cut==='chassis'||s.cut==='drive'||s.cut==='power';
         const extra=s.explode>.07||s.only||s.slice;
@@ -309,7 +332,11 @@ export async function makeStudio(renderer,model,small,source=preloadStudio(small
             rim.intensity=dark?.744:1.021;
             scene.environmentIntensity*=(.833+.318*q);
         }
-        s.rearView?.pass(scene,camera,car);
+        if(s.rearView){
+            glow(null,camera);
+            s.rearView.pass(scene,camera,car);
+        }
+        glow(s,camera);
         renderer.render(scene,camera);
         trace(camera,s);
         s.rearView?.hide();

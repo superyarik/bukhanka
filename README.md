@@ -2,7 +2,11 @@
 
 [**Открыть модель на телефоне или компьютере**](https://superyarik.github.io/bukhanka/) · [**Запустить в Godot**](#за-рулём-в-godot)
 
-### Кабина и двигатель · 11.2
+### Передние фары · 11.3
+
+[Приблизьте фару](https://superyarik.github.io/bukhanka/#headlight) или посмотрите на [профиль машины](https://superyarik.github.io/bukhanka/#left). Теперь чашка скрыта за передней панелью. Вокруг чёрного ободка виден скос окрашенного металла. Глубина посадки восстановлена по фотографиям. Изменения есть у всех пяти машин, в том числе в Godot.
+
+### Кабина и двигатель
 
 Откройте [моторный отсек](https://superyarik.github.io/bukhanka/#engine). Справа на виде сверху видна красная рукоятка масляного щупа. Его трубка уходит за выпускной коллектор и входит в блок цилиндров.
 
@@ -83,7 +87,7 @@ https://github.com/user-attachments/assets/f43ebde4-3862-4a92-a563-4616849f1d1c
 
 ## За рулём в Godot
 
-[**Скачать полигон 11.2 · ZIP · 79 МБ**](https://github.com/superyarik/bukhanka/releases/download/godot-v11.2/UAZ-Bukhanka-Godot-v11.2.zip) · [Исходники и управление](godot/README.md) · [SHA-256](https://github.com/superyarik/bukhanka/releases/download/godot-v11.2/UAZ-Bukhanka-Godot-v11.2.zip.sha256)
+[**Скачать полигон 11.3 · ZIP · 79 МБ**](https://github.com/superyarik/bukhanka/releases/download/godot-v11.3/UAZ-Bukhanka-Godot-v11.3.zip) · [Исходники и управление](godot/README.md) · [SHA-256](https://github.com/superyarik/bukhanka/releases/download/godot-v11.3/UAZ-Bukhanka-Godot-v11.3.zip.sha256)
 
 1. Распакуйте архив целиком и откройте [Godot 4.8 Standard](https://godotengine.org/download/archive/4.8-stable/).
 2. Нажмите **Импорт**, выберите `project.godot` и дождитесь импорта. Если вы клонировали репозиторий, файл лежит в [godot/](godot/).

@@ -224,7 +224,7 @@ func _ready():
     for s in [-1,1]:
         var light := SpotLight3D.new()
         rig.add_child(light)
-        light.position = Vector3(s*.596,.295,2.159)
+        light.position = OFFSET + Vector3(s*.596,1.045,.9625)
         light.rotation_degrees = Vector3(-10.,180.+s*2.,0.)
         light.spot_range = 21.
         light.spot_angle = 33.

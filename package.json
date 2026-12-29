@@ -1,7 +1,7 @@
 {
   "name": "uaz-bukhanka-inspector",
   "description": "Interactive UAZ-220695 Mint, UAZ-390995 Expedition and 65th anniversary",
-  "version": "11.2.0",
+  "version": "11.3.0",
   "private": true,
   "type": "module",
   "scripts": {

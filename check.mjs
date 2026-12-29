@@ -35,12 +35,12 @@ assert.ok(rig.motors.length>=6);
 assert.ok(meta.triangles>meta.mobile);
 await MeshoptDecoder.ready;
 const out=new Uint16Array(meta.vertices*10);
-let light;
+let light,full;
 for(const [id,n] of [['tri',meta.triangles],['light',meta.mobile]]){
     const idx=new Uint32Array(3*n);
     MeshoptDecoder.decodeIndexBuffer(new Uint8Array(idx.buffer),idx.length,4,data(id));
     for(let i=0;i<idx.length;i++)if(idx[i]>=meta.vertices)throw Error('Missing vertex in '+id);
-    if(id==='light')light=idx;
+    if(id==='light')light=idx;else full=idx;
 }
 const plan=layout(meta,rig,light);
 const record=JSON.parse(read('src/stream.json'));
@@ -52,6 +52,31 @@ for(const [id,p] of meta.parts.entries()){
 for(const chunk of [...plan.chunks].reverse())expand(plan,chunk,out,data(tag(chunk.id)));
 assert.equal(createHash('sha256').update(out).digest('hex'),record.original);
 console.log('PASS',plan.base.count,'initial vertices,',plan.chunks.length,'packets reconstitute the complete offline vertex buffer');
+// Measure the actual indexed front surface of both headlights at both resolutions.
+// The coordinate system uses metres, with the nose facing -Y.
+for(const [label,forward,diameter,axis] of [
+    ['Чашка фары',865,211,596],['Окантовка оптики',903.8,215,596],
+    ['Рассеиватель фары',921.5,172,596],['Кольцо подфарника',901,126,658]
+]){
+    for(const sign of [-1,1]){
+        const name=label+(sign===1?'.001':'');
+        const id=meta.parts.findIndex(p=>p[0]===name);
+        assert.ok(id>=0,name);
+        const p=meta.parts[id];
+        assert.ok(Math.abs((p[6]+p[9]*.5)*1000-sign*axis)<.1,name);
+        assert.ok(Math.abs(p[9]*1000-diameter)<.1,name);
+        for(const [index,start,count] of [[full,p[12],p[5]],[light,p[13],p[14]]]){
+            let minY=Infinity;
+            for(let i=start;i<start+count;i++){
+                const v=index[i]*10;
+                assert.equal(out[v+3],id);
+                minY=Math.min(minY,p[7]+p[10]*out[v+1]/65535);
+            }
+            assert.ok(Math.abs(minY*1000+forward)<.4,name+' '+minY);
+        }
+    }
+}
+console.log('PASS left and right lamp cups, bezels, lenses and marker rings, full and compact');
 // Decode both detail levels. A kit vertex must always identify its own part.
 const kit=unpack(data('expedition'),meta);
 assert.equal(kit.base,6640);
@@ -208,7 +233,7 @@ const download='/releases/download/godot-v'+version+'/UAZ-Bukhanka-Godot-v'+vers
 assert.ok(intro.includes('godot/README.md')&&intro.includes(download+')')&&intro.includes(download+'.sha256)'));
 assert.ok(readme('godot/README.md').includes(download+')'));
 assert.ok(readme('godot/project.godot').includes('v'+version));
-for(const key of ['engine','levers','shifter'])assert.ok(intro.includes('https://superyarik.github.io/bukhanka/#'+key));
+for(const key of ['engine','levers','shifter','headlight','left'])assert.ok(intro.includes('https://superyarik.github.io/bukhanka/#'+key));
 assert.ok(readme('godot/project.godot').includes('run/main_scene="res://test.tscn"'));
 for(const f of ['test.tscn','smoke.gd','test.gd','expedition.gd','expedition.gdshader','mint.gdshader','expedition.json','vehicle/UAZ-390995-Trim.glb','vehicle/UAZ-390995-Trim.glb.import','yard/range.gd','yard/mechanisms.wav','yard/mechanisms.wav.import','yard/driver.glb','pivots.json','colliders.json','Играть.command','run.sh','Play.cmd']){
     assert.ok(read('godot/'+f).length>20,f);
