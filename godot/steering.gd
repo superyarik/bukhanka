@@ -28,8 +28,11 @@ var lift:=0.
 var roll:=0.
 var last:=Vector2.ZERO
 var shaft:=0.
+var rear_shaft:=0.
+var last_rear:=Vector2.ZERO
 var started:=false
-var neutral_tube:Basis
+var neutral_tubes:Dictionary={}
+var drive_axis:=Y
 var frames:Dictionary = {}
 var spring_weights:=PackedFloat32Array([0.,0.,0.,0.,0.])
 
@@ -52,7 +55,11 @@ func _init():
     angles=point(spec.shaftTilts)
     wheel_x=JSON.parse_string(FileAccess.get_file_as_string("res://pivots.json")).Wheel_FL.position[0]
     link_squared=(rest.Kingpin_L+tip-(pin+arm)).length_squared()
-    neutral_tube=tube(rest.Input_F,rest.Output_F,X).transposed()
+    var tilt:float=spec.get("shaftTilt",0.)
+    drive_axis=Y*cos(tilt)-Z*sin(tilt)
+    for tag in ["_F","_R"]:
+        if rest.has("Input"+tag):
+            neutral_tubes[tag]=tube(rest["Input"+tag],rest["Output"+tag],X)
 
 func register_level(level:Node3D,lod:int):
     var nodes:={}
@@ -145,17 +152,22 @@ func suspension(axle:Transform3D,side:String):
     var scale_on_axis:=Basis(X+ext*axis.x,Z+ext*axis.y,-Y+ext*axis.z)
     frames[bar]=Transform3D(joint(Basis.IDENTITY,Y,arm0,arm1)*scale_on_axis,rest[bar])
 
-func driveline(axle:Transform3D,angle:float):
-    var a:Vector3=rest.Input_F
-    var b:Vector3=axle*(rest.Output_F-rest.Axle_F)
-    var drive:=Basis(Y,angle)
+func driveline(tag:String,b:Vector3,angle:float):
+    var a:Vector3=rest["Input"+tag]
+    var drive:=Basis(drive_axis,angle)
     var current:=tube(a,b,drive.x)
-    var spin:=current*neutral_tube
-    var pinion:=current.y.cross(-Y).normalized()
-    frames.Input_F=Transform3D(drive,a)
-    frames.Output_F=Transform3D(Basis(pinion,(-Y).cross(pinion),-Y),b)
-    frames.Sleeve_F=Transform3D(spin,b)
-    frames.Prop_F=Transform3D(spin,a)
+    var base:Basis=neutral_tubes[tag]
+    var spin:=current*base.transposed()
+    var pinion:=current.y.cross(-Y if tag=="_F" else Y).normalized()
+    frames["Input"+tag]=Transform3D(drive,a)
+    frames["Output"+tag]=Transform3D(Basis(pinion,(-Y).cross(pinion),-Y),b)
+    frames["Sleeve"+tag]=Transform3D(spin,b)
+    frames["Prop"+tag]=Transform3D(spin,a)
+    # 9.20. Each spider has a pin carried by the flange and an
+    # orthogonal one carried by the tube, including on the rear drum.
+    var inverse:=Basis(X,base.y,X.cross(base.y)).transposed()
+    frames["CrossA"+tag]=Transform3D(Basis(drive.x,current.y,drive.x.cross(current.y))*inverse,a)
+    frames["CrossB"+tag]=Transform3D(Basis(pinion,current.y,pinion.cross(current.y))*inverse,b)
 
 func solve(h:float,bank:float,front_shaft:float):
     lift=h
@@ -171,7 +183,10 @@ func solve(h:float,bank:float,front_shaft:float):
     frames.Steering_Link=Transform3D(joint(axle.basis,Z,X,l-r),r)
     suspension(axle,"L")
     suspension(axle,"R")
-    driveline(axle,front_shaft)
+    driveline("_F",axle*(rest.Output_F-rest.Axle_F),front_shaft)
+    if rest.has("Output_R"):
+        # Rear differential and springs share Body in this game model.
+        driveline("_R",rest.Output_R,rear_shaft)
     frames.Leaf_F=Transform3D(Basis.IDENTITY,rest.Leaf_F)
     var f:Array=spec.leafKeys
     spring_weights[0]=maxf(h,0.)/f[0]
@@ -197,11 +212,15 @@ func update(lod:int,steer:float,offset:Vector3,tires:Array,meshes:Array) -> floa
     var a:Transform3D=tires[0].transform
     var b:Transform3D=tires[1].transform
     var phase_now:=Vector2(spin_of(a.basis),spin_of(b.basis))
+    var rear_now:=Vector2(spin_of(tires[2].transform.basis),spin_of(tires[3].transform.basis))
     var initialized:=minf(a.origin.y,b.origin.y)<-.32
     if started and initialized:
         var movement:=angle_difference(last.x,phase_now.x)+angle_difference(last.y,phase_now.y)
         shaft=wrapf(shaft+movement*.5*spec.finalDrive,-PI,PI)
+        var rear:=angle_difference(last_rear.x,rear_now.x)+angle_difference(last_rear.y,rear_now.y)
+        rear_shaft=wrapf(rear_shaft+rear*.5*spec.finalDrive,-PI,PI)
     last=phase_now
+    last_rear=rear_now
     started=initialized
     # Reconstruct a rigid axle from the two measured suspension heights.
     # Account for the offset between each kingpin and the actual wheel centre.

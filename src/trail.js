@@ -78,10 +78,29 @@ export function reflection(model,paint,small) {
     const geo=new T.BufferGeometry();
     for(const [k,attr] of Object.entries(model.geom.attributes))geo.setAttribute(k,attr);
     const indices=[],ix=model.indexStreams[1].faces.array;
+    // At 464 px a 4.4 m side view spans about 9.5 mm per texel (SGR fig. 1.5).
+    // Cluster the reflection indices only, within one rigid part at a time.
+    // Keep the original buffers for picking, inspection and the two vehicle LODs.
+    const cells=new Map(),scale=1/((small?.012:.009)*65535),q=model.raw;
+    const span=new T.Vector3();
+    function representative(i){
+        const k=i*10;
+        const key=Math.round(q[k]*span.x)+1024*(Math.round(q[k+1]*span.y)+1024*Math.round(q[k+2]*span.z));
+        const prev=cells.get(key);
+        if(prev!==undefined)return prev;
+        cells.set(key,i);return i;
+    }
     for(const p of model.parts){
         if(p.radius<.103&&p.layer===0)continue;
         if(Math.abs(p.center.x)<.506&&p.center.z>.759&&p.center.y>-.39&&p.center.y<2.96&&p.radius<.519)continue;
-        for(let i=p.lp;i<p.lp+p.nl;i++)indices.push(ix[i]);
+        cells.clear();
+        p.box.getSize(span).multiplyScalar(scale);
+        const start=indices.length,end=p.lp+p.nl;
+        for(let i=p.lp;i<end;i+=3){
+            const a=representative(ix[i]),b=representative(ix[i+1]),c=representative(ix[i+2]);
+            if(a!==b&&b!==c&&c!==a)indices.push(a,b,c);
+        }
+        if(indices.length===start)for(let i=p.lp;i<end;i++)indices.push(ix[i]);
     }
     geo.setIndex(indices);
     const mat=new T.ShaderMaterial({

@@ -61,13 +61,16 @@ function tieRod(frames,s,readout){
     frames.Cross_Lower=pin(frames.Steer_Input,input,low);
     frames.Cross_Upper=pin(frames.Steer_Head,head,high);
 }
-function shaft(frames,s,key){
+function shaft(frames,s,key,layout,readout){
     const front=key==='F';
     const axle=frames['axle'+key];
-    const a=front?v(-.212394644388809,.735,.4073504879272357):v(0,1.302,.415);
-    const b=offset(axle,front?v(-.221,.227,0):v(0,-.227,0));
+    const mm=p=>v(...p).multiplyScalar(.001);
+    const a=layout?mm(layout['takeoff'+key]):front?v(-.212394644388809,.735,.4073504879272357):v(0,1.302,.415);
+    const local=layout?.['pinion'+key];
+    const b=offset(axle,local?mm(local):front?v(-.221,.227,0):v(0,-.227,0));
     const sg=front?-1:1;
-    const input=frames['Input_'+key]=mat().makeRotationX(-sg*PI/2).multiply(mat().makeRotationZ(sg*(s['Shaft'+key]||0)*4.625/.369)).setPosition(a);
+    const turn=(s['Shaft'+key]||0)*4.625/.369;
+    const input=frames['Input_'+key]=mat().makeRotationX(-sg*PI/2-(layout?.tilt||0)).multiply(mat().makeRotationZ(sg*turn)).setPosition(a);
     const longitudinal=diff(b,a).normalize();
     const pin=x.clone().transformDirection(input);
     // Opposite trunnions are orthogonal. Project each on the plane normal
@@ -79,6 +82,14 @@ function shaft(frames,s,key){
     const normal=v(0,sg,0);
     const U=cross(Y,normal);
     frames['Output_'+key]=mat().makeBasis(U,cross(normal,U),normal).setPosition(b);
+    if(layout?.axis){
+        // The intermediate yokes are in phase. Each cross has one
+        // trunnion on the flange and one on the telescopic shaft.
+        frames['CrossA_'+key]=mat().makeBasis(pin,Y,cross(pin,Y)).setPosition(a);
+        frames['CrossB_'+key]=mat().makeBasis(U,Y,cross(U,Y)).setPosition(b);
+        const error=atan2(-U.z,U.x)-turn;
+        if(readout)readout['pinion'+key]=atan2(sin(error),cos(error));
+    }
 }
 function shocks(frames,key,sign){
     const tag=key+(sign>0?'L':'R');
@@ -101,11 +112,11 @@ function stabilizers(out,s){
     }
     out.Valve_Rod=between(mat().setPosition(.341,2.123,.421),offset(out.axleR,v(.274,-.061,-.002)),.213);
 }
-export function frames(s,readout=null) {
+export function frames(s,readout=null,layout=null) {
     const out={};
     for(const key of ['F','R']){
         out['axle'+key]=mat().makeRotationY((s['Bank'+key]||0)*rad).setPosition(0,key==='F'?0:2.3,.369+(s['Lift'+key]||0)*.001);
-        shaft(out,s,key);
+        shaft(out,s,key,layout,readout);
         shocks(out,key,1);shocks(out,key,-1);
     }
     tieRod(out,s,readout);
@@ -113,7 +124,8 @@ export function frames(s,readout=null) {
     return out;
 }
 export function solver(rig,parts){
-    const basis=frames({});
+    const layout=rig.extras?.layout;
+    const basis=frames({},null,layout);
     const groups=[];
     for(const [key,indices] of Object.entries(rig.pins||{})){
         if(!basis[key])throw Error('Missing coupling '+key);
@@ -122,9 +134,9 @@ export function solver(rig,parts){
     const readout={wheel:0,arm:0};
     return state=>{
         if(!state.Steer&&!state.LiftF&&!state.LiftR&&!state.BankF&&!state.BankR&&!state.ShaftF&&!state.ShaftR){
-            readout.wheel=readout.arm=0;return readout;
+            readout.pinionF=readout.pinionR=readout.wheel=readout.arm=0;return readout;
         }
-        const now=frames(state,readout);
+        const now=frames(state,readout,layout);
         for(const {key,inv,objects} of groups){
             const result=now[key].multiply(inv);
             for(const p of objects)p.matrix.copy(result);

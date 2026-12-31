@@ -21,13 +21,17 @@ for(const [id,item] of Object.entries(items)){
     }
 }
 const {meta,rig}=JSON.parse(data('model'));
-assert.ok(meta.parts.length>=6640);
+assert.equal(meta.parts.length,6518);
 const names=new Set(meta.parts.map(p=>p[0]));
 for(const name of ['Щуп масла','Рукоятка щупа','Ковёр перед рычагами','Корпус печки','Рукоятка КПП','Рукоятка КПП.001','Рукоятка КПП.002'])assert.ok(names.has(name),name);
 for(const legacy of ['Кольцо щупа','Накладка у переднего щита'])assert.ok(!names.has(legacy),legacy);
 console.log('PASS revised cabin, three handles, heater and oil gauge');
 const gearsets=Object.values(rig.extras.gears);
-assert.deepEqual(['T','F','R'].map(unit=>gearsets.filter(v=>v[0]===unit).length),[199,112,112]);
+assert.deepEqual(['T','F','R'].map(unit=>gearsets.filter(v=>v[0]===unit).length),[179,108,108]);
+for(const unit of ['T','F','R']){
+    const teeth=gearsets.filter(v=>v[0]===unit&&v[4]).map(v=>v[4]).sort((a,b)=>a-b);
+    assert.deepEqual(teeth,unit==='T'?[24,27,34,34,37]:[8,10,10,10,10,16,16,37]);
+}
 assert.deepEqual(rig.extras.layout.axleTeeth,[37,8]);
 assert.equal(rig.extras.layout.finalDrive,4.625);
 assert.ok(meta.sheets.length>=62);
@@ -173,6 +177,25 @@ function vertices(name,small) {
     }
     return result;
 }
+// SGR 9.2, 9.19–20 and the 055 short-wheelbase fit. Test the actual
+// streamed vertices in mm, not just the authoring file or the labels.
+const {axis,tilt,takeoffR}=rig.extras.layout;
+assert.ok(Math.abs(tilt*180/Math.PI-5.20132)<.001);
+assert.ok(Math.hypot(axis[0],axis[1]-Math.cos(tilt),axis[2]+Math.sin(tilt))<1e-6);
+assert.ok(Math.abs(takeoffR[2]-545+(takeoffR[1]+44.595)*Math.tan(tilt))<.01);
+for(const small of [true,false]){
+    for(const name of ['Коллектор','Щуп масла'])assert.ok(vertices(name,small).every(v=>v[0]>0),name);
+    for(const name of ['Ресивер','Дроссель'])assert.ok(vertices(name,small).every(v=>v[0]<0),name);
+    assert.ok(vertices('Картер двигателя',small).every(v=>v[1]>37));
+    const core=vertices('Радиатор',small);
+    assert.ok(core.every(v=>v[1]>-261&&v[1]<-182));
+    const u=core.map(([x,y,z])=>[x,y*axis[1]+z*axis[2],z*axis[1]-y*axis[2]]);
+    for(const [j,expected] of [509,44,374].entries()){
+        const values=u.map(p=>p[j]);
+        assert.ok(Math.abs(Math.max(...values)-Math.min(...values)-expected)<.1,'core axis '+j);
+    }
+}
+console.log('PASS intake, exhaust, sump, driveline and radiator in both streams');
 for(const small of [true,false]){
     const panel=vertices('Передок',small);
     for(const sign of [-1,1]){
@@ -212,11 +235,11 @@ for(const small of [true,false]){
 console.log('PASS concealed pillars, rear hems, repeaters below gutter on both sides, full and compact');
 // Decode both detail levels. A kit vertex must always identify its own part.
 const kit=unpack(data('expedition'),meta);
-assert.equal(kit.base,6640);
-assert.equal(kit.base-kit.hide.length+kit.parts.length-kit.mint.length-kit.jubilee.length,6819);
-assert.equal(kit.base-kit.hide.length+kit.parts.length-kit.mint.length-kit.classic.length,6827);
+assert.equal(kit.base,meta.parts.length);
+assert.equal(kit.base-kit.hide.length+kit.parts.length-kit.mint.length-kit.jubilee.length,6697);
+assert.equal(kit.base-kit.hide.length+kit.parts.length-kit.mint.length-kit.classic.length,6705);
 assert.equal(kit.parts.length,929);
-assert.equal(kit.base+kit.mint.length,6675);
+assert.equal(kit.base+kit.mint.length,6553);
 assert.equal(kit.mint.filter(i=>kit.parts[i][0].startsWith('Юбилей')).length,35);
 assert.equal(meta.parts[kit.twoTone.grille][0],'Рамка решётки');
 assert.equal(kit.twoTone.line,1.364);
@@ -249,7 +272,7 @@ for(const v of ['orange','green','raptor','mint']){
     assert.ok(items['pic-version-'+v].inline&&introLink(v));
 }
 function introLink(k){return read('README.md').toString().includes('?variant='+k)}
-console.log('PASS UAZ-220695 and UAZ-390995, 6640 / 6675 / 6819 / 6827 parts, full and compact geometry');
+console.log('PASS UAZ-220695 and UAZ-390995, 6518 / 6553 / 6697 / 6705 parts, full and compact geometry');
 const engine=data('motor');
 assert.equal(engine.toString('ascii',0,4),'ZMZ1');
 const start=8+engine.readUInt32LE(4);
@@ -278,7 +301,9 @@ assert.equal(film,'Bukhanka.mp4');
 assert.ok(episodes.some(c=>c.frame===1656&&c.title.includes('103,7')));
 assert.equal(createHash('sha256').update(read('docs/'+film)).digest('hex'),'a4c0ed2b54d8ab99d1bbeb5efb3ef5b16b0a7942e5c38bc2e9b705a54152f898');
 assert.equal(meta.parts.find(p=>p[0]==='Радио')[5],1596);
-for(const p of meta.parts.filter(p=>p[0]==='Радио'||/^Память(\.|$)/.test(p[0])||[3185,3189,3192].includes(p[2])||rig.extras.levers[p[2]]))assert.equal(p[5],p[14]);
+const labels=['Обозначение.001','Обозначение.002','Обозначение.003'];
+for(const name of labels)assert.ok(names.has(name),name);
+for(const p of meta.parts.filter(p=>p[0]==='Радио'||/^Память(\.|$)/.test(p[0])||labels.includes(p[0])||rig.extras.levers[p[2]]))assert.equal(p[5],p[14],p[0]);
 assert.ok(!index.includes('[[data:'));
 console.log('PASS',meta.parts.length,'parts,',meta.triangles,'triangles,',meta.mobile,'compact,',meta.sheets.length,'drawings');
 const readme=file=>read(file).toString('utf8');
@@ -361,11 +386,17 @@ assert.equal(album,51);
 console.log('PASS',live,'variant previews and',keys.length+album,'gallery stills');
 
 // The driving simulator is self-contained and lives outside the static viewer.
-const version=JSON.parse(readme('package.json')).version.split('.').slice(0,2).join('.');
+const packageVersion=JSON.parse(readme('package.json')).version;
+assert.equal(JSON.parse(readme('package-lock.json')).version,packageVersion);
+assert.ok(index.includes(packageVersion));
+const version=packageVersion.split('.').slice(0,2).join('.');
 const download='/releases/download/godot-v'+version+'/UAZ-Bukhanka-Godot-v'+version+'.zip';
 assert.ok(intro.includes('godot/README.md')&&intro.includes(download+')')&&intro.includes(download+'.sha256)'));
 assert.ok(readme('godot/README.md').includes(download+')'));
+assert.ok(readme('godot/README.md').includes(download+'.sha256)'));
 assert.ok(readme('godot/project.godot').includes('v'+version));
+assert.ok(readme('godot/project.godot').includes('config/version="'+version+'"'));
+for(const key of ['chassis','belts','jointF','jointR','hood'])assert.ok(intro.includes('https://superyarik.github.io/bukhanka/#'+key));
 for(const key of ['steering','engine','levers','shifter','headlight','left','pillar','marker','repeater','sill','ventL','ventR','rearCornerL','rearCornerR'])assert.ok(intro.includes('https://superyarik.github.io/bukhanka/#'+key));
 assert.ok(readme('godot/project.godot').includes('run/main_scene="res://test.tscn"'));
 for(const f of ['test.tscn','smoke.gd','test.gd','steering.gd','steering.json','expedition.gd','expedition.gdshader','mint.gdshader','expedition.json','vehicle/UAZ-390995-Trim.glb','vehicle/UAZ-390995-Trim.glb.import','yard/range.gd','yard/mechanisms.wav','yard/mechanisms.wav.import','yard/driver.glb','pivots.json','colliders.json','Играть.command','run.sh','Play.cmd']){
@@ -378,7 +409,8 @@ for(const [k,value] of Object.entries(linkage))assert.deepEqual(physics[k],value
 assert.equal(linkage.sectorRatio,17.6);
 assert.equal(physics.pivots.length,4);
 for(const [n,p] of physics.pivots.entries()){
-    for(const k of ['Pitman','Drag_Link','Steering_Link','Axle_F','Kingpin_L','Kingpin_R','Prop_F','Sleeve_F'])
+    const shafts=['F','R'].flatMap(end=>['Prop','Sleeve','Input','Output','CrossA','CrossB'].map(k=>k+'_'+end));
+    for(const k of ['Pitman','Drag_Link','Steering_Link','Axle_F','Kingpin_L','Kingpin_R',...shafts])
         assert.ok(p[k]?.length===3 && p[k].every(Number.isFinite),k);
     assert.equal(Boolean(p.Leaf_F),n<3);
     if(n<2)assert.ok(p.Cross_Lower && p.Cross_Upper && p.Steer_Input);

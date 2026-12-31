@@ -72,23 +72,25 @@ export class Tape {
             a.d.cut='drive';
             // Use each cross's own rest centre and animated frame. A point on the
             // tube or an old flange position traces a false circle when the shaft spins.
-            const joint=(suffix,label)=>{
-                const part=list.find(p=>p.fullName==='Крестовина'+suffix);
+            const joint=(end,label)=>{
+                const ids=a.model.rig.pins['Cross'+end+(f?'_F':'_R')];
+                const part=ids.map(i=>list[i]).find(p=>p.name==='046900-2201025-01 • крестовина');
                 return {part,rest:part.center.clone(),label};
             };
-            points=[joint(f?'':'.002','Раздаточная коробка'),joint(f?'.001':'.003','Ведущий мост')];
+            points=[joint('A','Раздаточная коробка'),joint('B','Ведущий мост')];
             a.cam.look.copy(world(points[0].rest.clone().lerp(points[1].rest,.5)));
             a.cam.zoom=a.narrow?.404:.413;
         }else if(name==='side'){
             a.camera('hero',true);
             a.cam.az=-1.145;a.cam.pitch=1.044;
-            const p=list[2077];const pt=p.center.toArray();
+            const p=list.find(p=>p.fullName==='Ручка двери.001');const pt=p.center.toArray();
             points=[computed(null,pt,'Ручка при закрытой двери'),computed(p,pt,'Положение ручки')];
             a.drive.set('Door_Side',1);
         }else if(name==='glass'){
             a.camera('left',true);a.cam.look.copy(world(V(.846,-.025,1.374)));a.cam.zoom=.356;
-            const p=list[26],pt=[.83,.092,1.799];
-            points=[computed(list[2205],pt,'Стекло вверху'),computed(p,pt,'Кромка стекла')];
+            const p=list.find(p=>p.fullName==='Стекло • Кабина Л'),pt=[.83,.092,1.799];
+            const door=list.find(p=>p.fullName==='Ручка двери.002');
+            points=[computed(door,pt,'Стекло вверху'),computed(p,pt,'Кромка стекла')];
             a.drive.set('Door_FL',0);
             a.drive.set('GlassL',1);
         }

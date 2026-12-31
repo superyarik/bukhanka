@@ -594,17 +594,21 @@ class Viewer {
         this.request();
     }
     setupMarks(){
-        const lampPin=id=>{
-            const {center,box}=this.model.parts[id];
-            return [id,[center.x,box.min.y,center.z],[0,-1,0]];
+        // The indices in the packed scene change when an upstream assembly is rebuilt.
+        const byName=new Map(this.model.parts.filter(p=>!p.mount).map(p=>[p.fullName,p]));
+        const lampPin=name=>{
+            const {center,box}=byName.get(name);
+            return [name,[center.x,box.min.y,center.z],[0,-1,0]];
         };
         const pins=[
-            [2068,[-.975,.182,1.259],[-1,0,0]],[2205,[.975,.182,1.259],[1,0,0]],[2077,[-.974,1.669,1.26],[-1,0,0]],
-            lampPin(2588),lampPin(2725),
-            [21,[0,-.939,1.091],[0,-1,0]],[22,[-.235,3.271,1.251],[0,1,0]],[23,[.235,3.27,1.251],[0,1,0]],
-            [89,[-.878,2.3,.369],[-1,0,0]],[101,[.878,2.3,.369],[1,0,0]],[2282,[.944,1.164,.824],[1,0,0]],[2154,[-.944,.618,.824],[-1,0,0]],
-            [25,[0,1.33,2.085],[0,0,1]]
-        ];
+            ['Ручка двери',[-.975,.182,1.259],[-1,0,0]],['Ручка двери.002',[.975,.182,1.259],[1,0,0]],
+            ['Ручка двери.001',[-.974,1.669,1.26],[-1,0,0]],
+            lampPin('Рассеиватель фары'),lampPin('Рассеиватель фары.001'),
+            ['Воздухозаборник',[0,-.939,1.091],[0,-1,0]],['Корма П',[-.235,3.271,1.251],[0,1,0]],['Корма Л',[.235,3.27,1.251],[0,1,0]],
+            ['Ступица.002',[-.878,2.3,.369],[-1,0,0]],['Ступица.003',[.878,2.3,.369],[1,0,0]],
+            ['Пробка бака.001',[.944,1.164,.824],[1,0,0]],['Пробка бака',[-.944,.618,.824],[-1,0,0]],
+            ['Панель крыши',[0,1.33,2.085],[0,0,1]]
+        ].map(([name,point,normal])=>[byName.get(name).i,point,normal]);
         // Replaced rear skins no longer own the original door markers.
         for(const [name,point] of [
             ['Перекладина лестницы.002',[-.498,3.356,1.421]],
@@ -632,12 +636,12 @@ class Viewer {
         const [left,top,right,bottom]=this.gutters();
         const w=this.width,h=this.height;
         for(const pin of this.pins) {
-            const {b,point,normal,p,id}=pin;
+            const {b,point,normal,p}=pin;
             const key=p.action;
             const at=point.clone().applyMatrix4(p.matrix);
             const face=normal.clone().transformDirection(p.matrix);
             let good=p.visible&&V().subVectors(from,at).normalize().dot(face)>.302&&!seen.has(key);
-            if(key==='Lamps'&&((from.x<0&&id===2725)||(from.x>=0&&id===2588)))good=false;
+            if(key==='Lamps'&&(from.x<0)!==(point.x<0))good=false;
             const pt=world(at).project(cam);
             const x=(pt.x+1)*w*.5,y=(1-pt.y)*h*.5;
             if(x<left+13||x>w-right-13||y<top+8||y>h-bottom||pt.z>1||pt.z<0)good=false;

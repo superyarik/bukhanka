@@ -7,7 +7,7 @@ const names={T:'Раздатка',F:'Передний мост',R:'Задний 
 const ratio=37*34/(24*27);
 const metres=tau*.369/4.625;
 const places={
-    T:[[.31,-.42,.85],[-.105,1.034,.414],.539],
+    T:[[-.171,-.337,.925],[-.085,1.213,.376],.537],
     F:[[.239,.535,.647],[-.210,.051,.365],.389],
     R:[[-.239,-.535,.647],[-.008,2.249,.365],.389],
     A:[[1.228,-.632,2.39],[-.106,1.152,.361],2.934],
@@ -15,8 +15,8 @@ const places={
     pinR:[[-.37,-.342,.667],[-.013,2.238,.374],.214],
     satF:[[.326,.238,.765],[-.211,0,.365],.144],
     satR:[[-.326,-.238,.765],[-.01,2.3,.365],.144],
-    mesh:[[-.088,.14,.845],[-.105,1.093,.405],.344],
-    low:[[.179,-.177,.76],[-.051,.947,.405],.23]
+    mesh:[[-.51,.20,.662],[-.092,1.260,.365],.344],
+    low:[[-.239,-.11,.752],[-.041,1.177,.398],.23]
 };
 const faces={T:{T:'Весь узел',mesh:'Выходы на мосты',low:'Вилка и понижение'},F:{F:'Весь узел',pinF:'Зацепление 8 / 37',satF:'Четыре сателлита'},R:{R:'Весь узел',pinR:'Зацепление 8 / 37',satR:'Четыре сателлита'},A:{A:'Оба кардана'}};
 const mode={hi:.726,mid:.234,lo:.059};
@@ -82,7 +82,7 @@ export class Transmission {
         this.layer='open';this.view=this.unit;
         this.playing=!a.reduced;
         for(const [name,ids] of Object.entries(a.model.rig.pins)){
-            if(!/^(Input|Output|Shaft|Sleeve)_/.test(name))continue;
+            if(!/^(Input|Output|Shaft|Sleeve|Cross[AB])_/.test(name))continue;
             for(const i of ids)if(!a.model.parts[i].gear)a.model.parts[i].driveEnd=name.slice(-1);
         }
         this.frameView();

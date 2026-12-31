@@ -19,5 +19,6 @@
     "springHalfF": 0.625,
     "springLand": 0.076,
     "springFlexEnd": 0.593,
-    "pumpBelt": 1075.3621489
+    "pumpBelt": 1190,
+    "crankRadius": 65
 }

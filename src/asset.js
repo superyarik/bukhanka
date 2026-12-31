@@ -322,7 +322,7 @@ export class Vehicle {
             }
         }
         this.steeringAngles=this.coupled(s);
-        this.train(s);
+        this.train(s,this.steeringAngles);
         if(s.engine)for(const d of this.rig.motors) {
             rotate(m,d.axis,d.o,s.engine*d.ratio);
             for(const id of d.ids)this.parts[id].matrix.premultiply(m);

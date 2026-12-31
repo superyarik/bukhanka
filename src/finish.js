@@ -81,8 +81,8 @@ uniform vec2 beltPhase;
 // Industrial stencil on the outer face, phased by actual pitch-line travel.
 float bandPrint(vec2 uv) {
     bool outer=uv.y>.5;
-    float t=(uv.x-(outer?beltPhase.y:beltPhase.x))*(outer?${steer.pumpBelt}:1220.);
-    float x=mod(t,outer?${steer.pumpBelt/4}:305.);
+    float t=(uv.x-(outer?beltPhase.y:beltPhase.x))*(outer?${steer.pumpBelt.toFixed(4)}:1220.);
+    float x=mod(t,outer?${(steer.pumpBelt/4).toFixed(4)}:305.);
     float y=(uv.y-(outer?.75:.25))*(21.36/.46);
     float d=abs(y);
     float stripe=min(abs(x-3.)-1.6,min(abs(x-8.)-.77,abs(x-10.6)-.76));
@@ -554,7 +554,8 @@ export async function makePaint(asset,small,maps) {
         u.sliceVector.value.fromArray(state.sliceVector||[0,0,0,20]);
         u.weather.value.set(road?(state.land%4===2?1:state.land%4===3?-1:0):0,state.tourTime||0,state.weep||0,state.wipers||0);
         u.ageing.value=wear;
-        u.beltPhase.value.set((state.engine||0)*66/1220%1,(state.engine||0)*63/steer.pumpBelt%1);
+        const beltTravel=(state.engine||0)*steer.crankRadius;
+        u.beltPhase.value.set(beltTravel/1220%1,beltTravel/steer.pumpBelt%1);
         const isolate=state.single!=null ? 1 : state.only==='brakes' ? .74 : state.only ? .36 : state.service ? .21 : 0;
         u.blown.value=isolate+(1-isolate)*(.57*clamp(explode/.68)+.43*clamp((explode-.68)/.32));
         u.mire.value=road&&state.land===4?(state.mire||0):0;

@@ -30,7 +30,9 @@ export function geartrain(rig,parts){
         const [u,k]=p.gear;
         (groups[u][k]??=[]).push(p);
     }
-    const ctr=d.centres.map(([a,b])=>point(a*unit,0,b*unit));
+    const ctr=d.stations?d.stations.map(p=>point(...p).multiplyScalar(unit)):
+                         d.centres.map(([a,b])=>point(a*unit,0,b*unit));
+    const axis=d.axis?point(...d.axis).normalize():Y;
     const anchors={};
     for(const k of ['F','R']){
         const front=k==='F',origin=point(...d['origin'+k]).multiplyScalar(unit);
@@ -39,7 +41,7 @@ export function geartrain(rig,parts){
     }
     const T=m(),newAxle=m(),diff=m(),turn=m(),pose=m();
     const put=(list,matrix)=>{for(const p of list)p.matrix.copy(matrix)};
-    return s=>{
+    return (s,anglesAtAxles)=>{
         const {front,road}=distances(s);
         if(!road&&!front&&!s.Low_Range&&(s.Front_Hubs??1)===1&&!s.BankR&&!s.BankF&&!s.LiftF&&!s.LiftR&&!s.Split_F&&!s.Split_R&&!s.arcs&&!s.feedPhase)return;
         const a=angles(s,d);
@@ -49,13 +51,17 @@ export function geartrain(rig,parts){
             ['feed',a.input,0,0],['low',a.input,0,fk],['forkRange',0,0,fk],
             ['back',a.rear,0,0],['front',a.front,2,0],
             ['mid',a.mid,1,0],['select',a.mid,1,sf],['forkAxle',0,1,sf]]){
-            at(T,Y,ctr[which],angle);T.elements[13]+=slide;
+            at(T,axis,ctr[which],angle);
+            T.elements[12]+=axis.x*slide;
+            T.elements[13]+=axis.y*slide;
+            T.elements[14]+=axis.z*slide;
             put(groups.T[key],T);
         }
         for(const k of ['F','R']){
             const group=groups[k],{origin,planet,beam}=anchors[k];
             const bank=deg(s,'Bank'+k);
-            const theta=(k==='F'?front:road)/R-bank/d.finalDrive;
+            const residual=anglesAtAxles?.['pinion'+k]||0;
+            const theta=(k==='F'?front:road)/R+(residual-bank)/d.finalDrive;
             const delta=((s.arcs?.[k+'L']||0)-(s.arcs?.[k+'R']||0))/(2*R)+deg(s,'Split_'+k);
             at(newAxle,Y,beam,bank);newAxle.elements[14]+=(s['Lift'+k]||0)*unit;
             put(group.still,newAxle);
